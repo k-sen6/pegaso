@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useTheme } from "next-themes";
 import { actualizarRed } from "@/store/red";
 import { procesarPendientes } from "@/lib/outbox";
 import { sincronizarCatalogo } from "@/lib/catalogo";
@@ -10,6 +11,23 @@ import { sincronizarCatalogo } from "@/lib/catalogo";
  * botón atrás de Android, red real y vaciado de la cola offline.
  */
 export function Nativo() {
+  const { resolvedTheme } = useTheme();
+
+  useEffect(() => {
+    void (async () => {
+      const { Capacitor } = await import("@capacitor/core");
+      if (!Capacitor.isNativePlatform()) return;
+      const status = await import("@capacitor/status-bar");
+      try {
+        await status.StatusBar.setStyle({
+          style: resolvedTheme === "light" ? status.Style.Light : status.Style.Dark,
+        });
+      } catch {
+        // Algunos Android ignoran el estilo; el tema nativo sigue siendo oscuro.
+      }
+    })();
+  }, [resolvedTheme]);
+
   useEffect(() => {
     let limpiar: (() => void) | undefined;
     let vivo = true;
@@ -39,15 +57,22 @@ export function Nativo() {
       let quitarAtras: (() => void) | undefined;
 
       if (Capacitor.isNativePlatform()) {
-        const [splash, status, app] = await Promise.all([
+        const [splash, status, app, keyboard] = await Promise.all([
           import("@capacitor/splash-screen"),
           import("@capacitor/status-bar"),
           import("@capacitor/app"),
+          import("@capacitor/keyboard"),
         ]);
 
         try {
+          await keyboard.Keyboard.setStyle({ style: keyboard.KeyboardStyle.Dark });
+          await keyboard.Keyboard.setResizeMode({ mode: keyboard.KeyboardResize.Body });
+        } catch {
+          // La configuración de capacitor.config.ts ya pide resize: body.
+        }
+
+        try {
           await status.StatusBar.setOverlaysWebView({ overlay: true });
-          await status.StatusBar.setStyle({ style: status.Style.Dark });
           await status.StatusBar.setBackgroundColor({ color: "#00000000" });
         } catch {
           // El tema nativo ya es oscuro; algunos Android ignoran el color.

@@ -49,7 +49,9 @@ export function BotonWhatsApp({
       className={cn(
         compacto
           ? "size-10 rounded-full bg-[#25D366] text-white shadow-lg hover:bg-[#1ebe5b]"
-          : "h-11 px-6 bg-[#25D366] text-white hover:bg-[#1ebe5b]",
+          : variant === "outline"
+            ? "h-12 px-6 border-success/40 bg-transparent text-foreground hover:border-success hover:bg-success/10"
+            : "h-12 px-6 bg-[#25D366] text-white hover:bg-[#1ebe5b]",
         className
       )}
     >

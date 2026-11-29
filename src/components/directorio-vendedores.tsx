@@ -53,10 +53,14 @@ export function DirectorioVendedores() {
 
   if (cargando) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-          <div key={i} className="rounded-xl border bg-muted animate-pulse h-64 flex items-center justify-center">
-            <div className="h-24 w-24 rounded-full bg-muted/50 mx-auto" />
+      <div className="divide-y border-y">
+        {[1, 2, 3, 4, 5].map((i) => (
+          <div key={i} className="flex items-center gap-4 py-5">
+            <div className="size-12 animate-pulse rounded-xl bg-muted" />
+            <div className="flex-1 space-y-2">
+              <div className="h-4 w-40 animate-pulse rounded bg-muted" />
+              <div className="h-3 w-56 animate-pulse rounded bg-muted" />
+            </div>
           </div>
         ))}
       </div>
@@ -86,7 +90,7 @@ export function DirectorioVendedores() {
             </button>
           )}
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
           {["todos", "agroalimentario", "textil", "artesania", "servicios", "tic"].map((s) => (
             <button
               key={s}
@@ -94,10 +98,10 @@ export function DirectorioVendedores() {
               onClick={() => setFiltro(s)}
               aria-pressed={filtro === s}
               className={cn(
-                "rounded-full border px-3 py-1.5 text-sm transition-colors",
+                "border-b-2 pb-1 text-sm transition-colors",
                 filtro === s
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground",
+                  ? "border-primary font-medium text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
               {s === "todos"
@@ -121,7 +125,7 @@ export function DirectorioVendedores() {
       </p>
 
       {listados.length > 0 ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="divide-y border-y">
           {listados.map((cooperativa) => (
             <CoopCard key={cooperativa.id} cooperativa={cooperativa} />
           ))}

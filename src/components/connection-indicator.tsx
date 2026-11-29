@@ -1,26 +1,22 @@
 "use client";
 
+import { Wifi, WifiOff } from "lucide-react";
 import { useRed } from "@/store/red";
 import { cn } from "cn";
 
 export function ConnectionIndicator({ className }: { className?: string }) {
   const online = useRed();
+  const Icono = online ? Wifi : WifiOff;
 
   return (
     <span
       role="status"
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs",
+        "inline-flex items-center gap-1.5 px-1 text-xs text-muted-foreground",
         className
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "size-1.5 rounded-full",
-          online ? "bg-success" : "bg-warning"
-        )}
-      />
+      <Icono className={cn("size-3.5", !online && "text-warning")} aria-hidden="true" />
       {online ? "En línea" : "Sin conexión"}
     </span>
   );

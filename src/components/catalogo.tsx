@@ -1,12 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Input, Select } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product-card";
 import { EmptyState } from "@/components/empty-state";
-import { useCatalogoVivo, Sector } from "@/lib/catalogo";
+import { useCatalogoVivo, type Sector } from "@/lib/catalogo";
 import { cn } from "cn";
 
 type Orden = "relevancia" | "precio-asc" | "precio-desc" | "nombre";
@@ -16,6 +16,15 @@ const PRECIOS: { etiqueta: string; max: number | null }[] = [
   { etiqueta: "Hasta 1 000 CUP", max: 1_000 },
   { etiqueta: "Hasta 3 000 CUP", max: 3_000 },
   { etiqueta: "Hasta 6 000 CUP", max: 6_000 },
+];
+
+const SECTORES: { valor: string; etiqueta: string }[] = [
+  { valor: "todos", etiqueta: "Todos" },
+  { valor: "agroalimentario", etiqueta: "Agroalimentario" },
+  { valor: "textil", etiqueta: "Textil" },
+  { valor: "artesania", etiqueta: "Artesanía" },
+  { valor: "servicios", etiqueta: "Servicios" },
+  { valor: "tic", etiqueta: "TIC" },
 ];
 
 function GrupoFiltro({
@@ -30,11 +39,9 @@ function GrupoFiltro({
   alCambiar: (v: string) => void;
 }) {
   return (
-    <div className="space-y-2">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-        {titulo}
-      </p>
-      <div className="flex flex-wrap gap-1.5">
+    <div>
+      <p className="mb-2 text-xs font-medium text-muted-foreground">{titulo}</p>
+      <div className="flex flex-wrap gap-x-5 gap-y-2">
         {opciones.map((op) => (
           <button
             key={op.valor}
@@ -42,10 +49,10 @@ function GrupoFiltro({
             onClick={() => alCambiar(op.valor)}
             aria-pressed={activo === op.valor}
             className={cn(
-              "rounded-full border px-3 py-1.5 text-sm font-medium transition-all duration-200",
+              "border-b-2 pb-1 text-sm transition-colors",
               activo === op.valor
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border text-muted-foreground hover:border-primary/40 hover:text-primary hover:bg-accent",
+                ? "border-primary font-medium text-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             )}
           >
             {op.etiqueta}
@@ -63,18 +70,24 @@ export function Catalogo() {
     fotosPorProducto,
   } = useCatalogoVivo();
   const [texto, setTexto] = useState("");
-  const [sector, setSectorq] = useState<"todos" | Sector>("todos");
+  const [sector, setSector] = useState<"todos" | Sector>("todos");
   const [provincia, setProvincia] = useState("todas");
   const [precioMax, setPrecioMax] = useState<null | number>(null);
   const [orden, setOrden] = useState<Orden>("relevancia");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const s = params.get("sector");
+    if (s) setSector(s);
+    const p = params.get("provincia");
+    if (p) setProvincia(p);
+  }, []);
 
   const provincias = useMemo(
     () =>
       Array.from(
         new Set(
-          PRODUCTOS.map(
-            (p) => cooperativas.get(p.vendedor_id)?.provincia
-          ).filter(Boolean)
+          PRODUCTOS.map((p) => cooperativas.get(p.vendedor_id)?.provincia).filter(Boolean)
         )
       ).sort() as string[],
     [PRODUCTOS, cooperativas]
@@ -88,14 +101,11 @@ export function Catalogo() {
       if (sector !== "todos" && producto.sector !== sector) return false;
       if (provincia !== "todas" && coop.provincia !== provincia) return false;
       if (precioMax !== null && producto.precio_cup > precioMax) return false;
-      if (
-        t &&
-        !`${producto.nombre} ${producto.descripcion}`.toLowerCase().includes(t)
-      )
+      if (t && !`${producto.nombre} ${producto.descripcion}`.toLowerCase().includes(t))
         return false;
       return true;
     });
-    const ordenados = [...filtrados].sort((a, b) => {
+    return [...filtrados].sort((a, b) => {
       switch (orden) {
         case "precio-asc":
           return a.precio_cup - b.precio_cup;
@@ -107,7 +117,6 @@ export function Catalogo() {
           return Number(b.destacado) - Number(a.destacado);
       }
     });
-    return ordenados;
   }, [texto, sector, provincia, precioMax, orden, PRODUCTOS, cooperativas]);
 
   const hayFiltros =
@@ -117,10 +126,17 @@ export function Catalogo() {
     precioMax !== null ||
     orden !== "relevancia";
 
+  function limpiar() {
+    setTexto("");
+    setSector("todos");
+    setProvincia("todas");
+    setPrecioMax(null);
+    setOrden("relevancia");
+  }
+
   return (
     <div>
-      {/* Buscador destacado */}
-      <div className="relative mb-6">
+      <div className="relative">
         <Search
           className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
@@ -130,97 +146,88 @@ export function Catalogo() {
           onChange={(e) => setTexto(e.target.value)}
           placeholder="Busca mango, guayabera, queso…"
           aria-label="Buscar productos"
-          className="h-[56px] pl-12 pr-4 text-base"
+          className="h-12 pl-12 pr-12"
         />
         {texto && (
           <button
             type="button"
             onClick={() => setTexto("")}
             aria-label="Limpiar búsqueda"
-            className="absolute right-4 top-1/2 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-primary transition-colors"
+            className="absolute right-3 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
           >
-            <X className="size-5" aria-hidden="true" />
+            <X className="size-4" aria-hidden="true" />
           </button>
         )}
       </div>
 
-      {/* Filtros */}
-      <div className="mb-8 grid gap-4 rounded-xl border bg-card p-5 shadow-card">
-        <GrupoFiltro
-          titulo="Sector"
-          activo={sector}
-          alCambiar={(v) => setSectorq(v)}
-          opciones={[
-            { valor: "todos", etiqueta: "Todos" },
-            { valor: "agroalimentario", etiqueta: "Agroalimentario" },
-            { valor: "textil", etiqueta: "Textil" },
-            { valor: "artesania", etiqueta: "Artesanía" },
-            { valor: "servicios", etiqueta: "Servicios" },
-            { valor: "tic", etiqueta: "TIC" },
-          ]}
-        />
-        <GrupoFiltro
-          titulo="Provincia"
-          activo={provincia}
-          alCambiar={setProvincia}
-          opciones={[
-            { valor: "todas", etiqueta: "Toda Cuba" },
-            ...provincias.map((p) => ({ valor: p, etiqueta: p })),
-          ]}
-        />
-        <GrupoFiltro
-          titulo="Precio"
-          activo={precioMax === null ? "sin-limite" : String(precioMax)}
-          alCambiar={(v) =>
-            setPrecioMax(v === "sin-limite" ? null : Number(v))
-          }
-          opciones={PRECIOS.map((p) => ({
-            valor: p.max === null ? "sin-limite" : String(p.max),
-            etiqueta: p.etiqueta,
-          }))}
-        />
-        <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            Ordenar por
-          </p>
-          <select
-            value={orden}
-            onChange={(e) => setOrden(e.target.value as Orden)}
-            className="h-[44px] rounded-lg border bg-card px-4 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring w-full"
-            aria-label="Ordenar resultados"
-          >
-            <option value="relevancia">Relevancia</option>
-            <option value="precio-asc">Precio: más bajo primero</option>
-            <option value="precio-desc">Precio: más alto primero</option>
-            <option value="nombre">Nombre (A–Z)</option>
-          </select>
+      <div className="mt-6 grid gap-6 border-y py-5 lg:grid-cols-12 lg:gap-8">
+        <div className="grid gap-5 sm:grid-cols-2 lg:col-span-8">
+          <GrupoFiltro
+            titulo="Sector"
+            activo={sector}
+            alCambiar={setSector}
+            opciones={SECTORES}
+          />
+          <GrupoFiltro
+            titulo="Provincia"
+            activo={provincia}
+            alCambiar={setProvincia}
+            opciones={[
+              { valor: "todas", etiqueta: "Toda Cuba" },
+              ...provincias.map((p) => ({ valor: p, etiqueta: p })),
+            ]}
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-4 lg:col-span-4">
+          <label className="grid gap-2 text-xs font-medium text-muted-foreground">
+            Precio
+            <Select
+              value={precioMax === null ? "sin-limite" : String(precioMax)}
+              onChange={(e) => setPrecioMax(e.target.value === "sin-limite" ? null : Number(e.target.value))}
+              aria-label="Filtrar por precio"
+              className="text-sm text-foreground"
+            >
+              {PRECIOS.map((p) => (
+                <option key={p.etiqueta} value={p.max === null ? "sin-limite" : String(p.max)}>
+                  {p.etiqueta}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <label className="grid gap-2 text-xs font-medium text-muted-foreground">
+            Orden
+            <Select
+              value={orden}
+              onChange={(e) => setOrden(e.target.value as Orden)}
+              aria-label="Ordenar resultados"
+              className="text-sm text-foreground"
+            >
+              <option value="relevancia">Relevancia</option>
+              <option value="precio-asc">Menor precio</option>
+              <option value="precio-desc">Mayor precio</option>
+              <option value="nombre">Nombre A–Z</option>
+            </Select>
+          </label>
         </div>
       </div>
 
-      {/* Resultados */}
-      <div className="flex items-baseline justify-between gap-2 mb-4">
+      <div className="mt-6 flex items-baseline justify-between gap-3">
         <p className="text-sm text-muted-foreground" role="status">
-          {listados.length} producto{listados.length === 1 ? "" : "s"} encontrado{listados.length === 1 ? "" : "s"}
-          {hayFiltros && (
-            <button
-              type="button"
-              onClick={() => {
-                setTexto("");
-                setSectorq("todos");
-                setProvincia("todas");
-                setPrecioMax(null);
-                setOrden("relevancia");
-              }}
-              className="ml-2 text-sm font-medium text-primary hover:underline underline-offset-4"
-            >
-              Limpiar filtros
-            </button>
-          )}
+          {listados.length} {listados.length === 1 ? "producto" : "productos"}
         </p>
+        {hayFiltros && (
+          <button
+            type="button"
+            onClick={limpiar}
+            className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Limpiar filtros
+          </button>
+        )}
       </div>
 
       {listados.length > 0 ? (
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
           {listados.map((producto) => {
             const coop = cooperativas.get(producto.vendedor_id)!;
             return (
@@ -239,17 +246,7 @@ export function Catalogo() {
           titulo="Sin resultados"
           mensaje="Prueba con otra palabra o quita algún filtro."
           accion={
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setTexto("");
-                setSectorq("todos");
-                setProvincia("todas");
-                setPrecioMax(null);
-              }}
-            >
+            <Button type="button" variant="outline" onClick={limpiar}>
               Ver todo el catálogo
             </Button>
           }

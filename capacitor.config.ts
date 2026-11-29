@@ -1,12 +1,13 @@
 import type { CapacitorConfig } from '@capacitor/cli';
+import { KeyboardResize, KeyboardStyle } from '@capacitor/keyboard';
 
 const config: CapacitorConfig = {
   appId: 'com.pegaso.app',
   appName: 'Pegaso',
   webDir: 'out',
-  backgroundColor: '#020617',
+  backgroundColor: '#0B0F0A',
   android: {
-    backgroundColor: '#020617',
+    backgroundColor: '#0B0F0A',
     allowMixedContent: false,
     captureInput: true,
     webContentsDebuggingEnabled: false,
@@ -20,11 +21,16 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 900,
       launchAutoHide: false,
-      backgroundColor: '#020617',
+      backgroundColor: '#0B0F0A',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,
       splashFullScreen: true,
       splashImmersive: false,
+    },
+    Keyboard: {
+      resize: KeyboardResize.Body,
+      resizeOnFullScreen: true,
+      style: KeyboardStyle.Dark,
     },
     StatusBar: {
       style: 'DARK',

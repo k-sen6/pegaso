@@ -1,45 +1,44 @@
-import { Store, UploadCloud } from "lucide-react";
 import { SesionPanel } from "@/components/sesion-panel";
 import { PerfilTienda } from "@/components/vendor/perfil-tienda";
 import PanelProductosVendedor from "@/components/vendor/panel-productos";
+import { Container } from "@/components/ui/layout";
 
 export const metadata = { title: "Mi cuenta" };
 
 export default function PaginaMiCuenta() {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="text-2xl font-bold tracking-tight">Mi cuenta</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
+    <Container className="max-w-3xl py-10 sm:py-14">
+      <h1 className="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">Mi cuenta</h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
         Perfil de tu tienda y productos publicados.
       </p>
 
       <SesionPanel />
 
-      <div className="mt-8">
-        <PerfilTienda />
-      </div>
+      <section className="mt-10 border-t pt-8" aria-labelledby="perfil">
+        <h2 id="perfil" className="text-xl font-semibold tracking-tight">
+          Perfil de la tienda
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Estos datos aparecen en tu tienda y en el mensaje de WhatsApp.
+        </p>
+        <div className="mt-5">
+          <PerfilTienda />
+        </div>
+      </section>
 
-      <section className="mt-12" aria-labelledby="productos">
-        <h2
-          id="productos"
-          className="flex items-center gap-2 text-lg font-bold tracking-tight"
-        >
-          <UploadCloud className="size-5 text-primary" aria-hidden="true" />
+      <section className="mt-12 border-t pt-8" aria-labelledby="productos">
+        <h2 id="productos" className="text-xl font-semibold tracking-tight">
           Mis productos
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Sube productos con imagen, precio y descripción. Se guardan en tu
           catálogo y se ven en la tienda.
         </p>
-        <div className="mt-4">
+        <div className="mt-5">
           <PanelProductosVendedor mostrarTitulo={false} />
         </div>
       </section>
-
-      <p className="mt-10 flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Store className="size-3.5" aria-hidden="true" />
-        Pegaso · compra local, pago directo al vendedor.
-      </p>
-    </div>
+    </Container>
   );
 }

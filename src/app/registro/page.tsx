@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, Select, Textarea } from "@/components/ui/input";
+import { AuthShell } from "@/components/auth-shell";
 import { registrar, type PerfilVendedor } from "@/lib/auth";
 import { telefonoValido } from "@/lib/whatsapp";
 import { PROVINCIAS, SECTORES } from "@/lib/perfil-opciones";
@@ -59,9 +60,7 @@ export default function PaginaRegistro() {
         direccion: perfil.direccion?.trim(),
       });
       if (requiereConfirmacion) {
-        setAviso(
-          "Cuenta creada. Revisa tu correo y confirma el enlace para poder iniciar sesión."
-        );
+        setAviso("Cuenta creada. Revisa tu correo y confirma el enlace para iniciar sesión.");
         setPassword("");
       } else {
         router.push("/mi-cuenta");
@@ -73,81 +72,101 @@ export default function PaginaRegistro() {
     }
   }
 
-  return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Crear cuenta</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Registra tu tienda para publicar productos.
-      </p>
+  function alEnfocar(e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
+    const el = e.currentTarget;
+    window.setTimeout(() => {
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 250);
+  }
 
-      <form onSubmit={enviar} className="mt-8 grid gap-4">
-        <label className="grid gap-1.5 text-sm">
+  return (
+    <AuthShell
+      title="Crear cuenta"
+      description="Registra tu tienda para publicar productos y recibir pedidos."
+      footer={
+        <p>
+          ¿Ya tienes cuenta?{" "}
+          <Link href="/entrar" className="font-medium text-primary underline-offset-4 hover:underline">
+            Inicia sesión
+          </Link>
+        </p>
+      }
+    >
+      <form onSubmit={enviar} className="grid gap-5">
+        <label className="grid gap-2 text-sm">
           <span className="font-medium">Nombre de la tienda</span>
           <Input
             value={perfil.nombre}
             onChange={(e) => setPerfil({ ...perfil, nombre: e.target.value })}
+            onFocus={alEnfocar}
             placeholder="Ej. Cosecha del Valle"
             autoComplete="organization"
+            required
           />
         </label>
 
-        <div className="grid grid-cols-2 gap-3">
-          <label className="grid gap-1.5 text-sm">
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+          <label className="grid min-w-0 gap-2 text-sm">
             <span className="font-medium">Sector</span>
-            <select
+            <Select
               value={perfil.sector}
               onChange={(e) => setPerfil({ ...perfil, sector: e.target.value })}
-              className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+              onFocus={alEnfocar}
             >
               {SECTORES.map((s) => (
                 <option key={s.valor} value={s.valor}>
                   {s.etiqueta}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
 
-          <label className="grid gap-1.5 text-sm">
+          <label className="grid min-w-0 gap-2 text-sm">
             <span className="font-medium">Provincia</span>
-            <select
+            <Select
               value={perfil.provincia}
               onChange={(e) => setPerfil({ ...perfil, provincia: e.target.value })}
-              className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+              onFocus={alEnfocar}
             >
               {PROVINCIAS.map((p) => (
                 <option key={p} value={p}>
                   {p}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
 
-        <label className="grid gap-1.5 text-sm">
+        <label className="grid gap-2 text-sm">
           <span className="font-medium">Municipio</span>
           <Input
             value={perfil.municipio}
             onChange={(e) => setPerfil({ ...perfil, municipio: e.target.value })}
+            onFocus={alEnfocar}
             placeholder="Ej. Sagua la Grande"
+            required
           />
         </label>
 
-        <label className="grid gap-1.5 text-sm">
+        <label className="grid gap-2 text-sm">
           <span className="font-medium">Descripción (opcional)</span>
-          <Input
+          <Textarea
             value={perfil.descripcion}
             onChange={(e) => setPerfil({ ...perfil, descripcion: e.target.value })}
+            onFocus={alEnfocar}
             placeholder="Qué vendes y cómo trabajas"
+            className="min-h-20"
           />
         </label>
 
-        <label className="grid gap-1.5 text-sm">
+        <label className="grid gap-2 text-sm">
           <span className="font-medium">WhatsApp para clientes</span>
           <Input
             type="tel"
             required
             value={perfil.telefono}
             onChange={(e) => setPerfil({ ...perfil, telefono: e.target.value })}
+            onFocus={alEnfocar}
             placeholder="+53 5 123 4567"
             autoComplete="tel"
             inputMode="tel"
@@ -157,68 +176,67 @@ export default function PaginaRegistro() {
           </span>
         </label>
 
-        <label className="grid gap-1.5 text-sm">
+        <label className="grid gap-2 text-sm">
           <span className="font-medium">Dirección de recogida</span>
           <Input
             required
             value={perfil.direccion ?? ""}
             onChange={(e) => setPerfil({ ...perfil, direccion: e.target.value })}
+            onFocus={alEnfocar}
             placeholder="Calle, número, entre calles, referencia"
             autoComplete="street-address"
           />
-          <span className="text-xs text-muted-foreground">
-            Puedes ajustar el mapa después desde Mi cuenta.
-          </span>
         </label>
 
-        <hr className="my-1 border-border" />
+        <div className="border-t pt-5">
+          <p className="text-sm font-medium">Acceso</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Con este correo entrarás a tu panel desde cualquier dispositivo.
+          </p>
+        </div>
 
-        <label className="grid gap-1.5 text-sm">
+        <label className="grid gap-2 text-sm">
           <span className="font-medium">Correo electrónico</span>
           <Input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            onFocus={alEnfocar}
             placeholder="tu@correo.com"
             autoComplete="email"
+            inputMode="email"
           />
         </label>
 
-        <label className="grid gap-1.5 text-sm">
+        <label className="grid gap-2 text-sm">
           <span className="font-medium">Contraseña</span>
           <Input
             type="password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            onFocus={alEnfocar}
             placeholder="Mínimo 6 caracteres"
             autoComplete="new-password"
           />
         </label>
 
         {error && (
-          <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
             {error}
           </p>
         )}
         {aviso && (
-          <p className="rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary">
+          <p className="rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary" role="status">
             {aviso}
           </p>
         )}
 
-        <Button type="submit" disabled={enviando} className="mt-1 h-9">
+        <Button type="submit" size="lg" disabled={enviando} className="w-full">
           {enviando ? "Creando cuenta…" : "Crear cuenta"}
         </Button>
       </form>
-
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        ¿Ya tienes cuenta?{" "}
-        <Link href="/entrar" className="text-primary hover:underline">
-          Inicia sesión
-        </Link>
-      </p>
-    </div>
+    </AuthShell>
   );
 }

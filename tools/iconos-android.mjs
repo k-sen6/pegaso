@@ -13,7 +13,7 @@ const GLIFO = `
 
 const DEFS = `<defs>
 <linearGradient id="g" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-  <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0284c7"/>
+  <stop offset="0" stop-color="#6E8A4A"/><stop offset="1" stop-color="#4F6B2E"/>
 </linearGradient>
 </defs>`;
 
@@ -37,14 +37,14 @@ function splash(ancho, alto) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${ancho}" height="${alto}" viewBox="0 0 ${ancho} ${alto}">
     <defs>
       <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0284c7"/>
+        <stop offset="0" stop-color="#6E8A4A"/><stop offset="1" stop-color="#4F6B2E"/>
       </linearGradient>
       <radialGradient id="brillo" cx="50%" cy="50%" r="50%">
-        <stop offset="0" stop-color="#0ea5e9" stop-opacity="0.30"/>
-        <stop offset="1" stop-color="#020617" stop-opacity="0"/>
+        <stop offset="0" stop-color="#4F6B2E" stop-opacity="0.22"/>
+        <stop offset="1" stop-color="#0B0F0A" stop-opacity="0"/>
       </radialGradient>
     </defs>
-    <rect width="${ancho}" height="${alto}" fill="#020617"/>
+    <rect width="${ancho}" height="${alto}" fill="#0B0F0A"/>
     <circle cx="${ancho / 2}" cy="${alto / 2}" r="${lado * 1.15}" fill="url(#brillo)"/>
     <g transform="translate(${x} ${y}) scale(${lado / 24})">
       <rect width="24" height="24" rx="5.4" fill="url(#g)"/>
@@ -101,7 +101,7 @@ writeFileSync(
   `${base}/drawable/ic_launcher_background.xml`,
   `<?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-  <gradient android:angle="315" android:startColor="#38bdf8" android:endColor="#0284c7"/>
+  <gradient android:angle="315" android:startColor="#6E8A4A" android:endColor="#4F6B2E"/>
 </shape>
 `
 );

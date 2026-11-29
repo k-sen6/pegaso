@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, MapPin, Navigation, Save, Trash2, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, Select, Textarea } from "@/components/ui/input";
 import { supabase } from "@/lib/supabase";
 import {
   actualizarPerfilVendedor,
@@ -196,34 +196,32 @@ export function PerfilTienda() {
           </label>
           <label className="grid gap-1.5 text-sm">
             <span className="font-medium">Sector</span>
-            <select
+            <Select
               value={form.sector}
               onChange={(e) => setForm({ ...form, sector: e.target.value })}
-              className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
             >
               {SECTORES.map((s) => (
                 <option key={s.valor} value={s.valor}>
                   {s.etiqueta}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1.5 text-sm">
             <span className="font-medium">Provincia</span>
-            <select
+            <Select
               value={form.provincia}
               onChange={(e) => setForm({ ...form, provincia: e.target.value })}
-              className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
             >
               {PROVINCIAS.map((p) => (
                 <option key={p} value={p}>
                   {p}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="grid gap-1.5 text-sm">
             <span className="font-medium">Municipio</span>
@@ -237,11 +235,10 @@ export function PerfilTienda() {
 
         <label className="grid gap-1.5 text-sm">
           <span className="font-medium">Descripción</span>
-          <textarea
+          <Textarea
             value={form.descripcion}
             onChange={(e) => setForm({ ...form, descripcion: e.target.value })}
             rows={3}
-            className="w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
             placeholder="Qué vendes y cómo trabajas"
           />
         </label>
@@ -305,8 +302,8 @@ export function PerfilTienda() {
           )}
           {geo && <p className="text-xs text-muted-foreground">{geo}</p>}
           <p className="text-xs text-muted-foreground">
-            La dirección exacta se muestra en tu tienda y en el enlace de
-            WhatsApp. El directorio solo muestra provincia/municipio.
+            La dirección exacta se muestra en tu tienda. El directorio solo
+            muestra provincia/municipio.
           </p>
         </div>
 

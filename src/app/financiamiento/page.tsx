@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { BadgeCheck, FileDown, PiggyBank } from "lucide-react";
+import { BadgeCheck } from "lucide-react";
+import { Container } from "@/components/ui/layout";
 
 export const metadata = { title: "Financiamiento" };
 
@@ -8,55 +9,56 @@ const CRITERIOS = [
   "Estar legalizada o en proceso como vendedor o trabajador por cuenta propia (NAE).",
   "Sectores priorizados: agroalimentario, energías renovables, TIC e industrias creativas.",
   "Participación destacada de mujeres y jóvenes en la dirección del proyecto.",
-  "2 o más trabajadores asociados, o plan claro de incorporación.",
+  "Dos o más trabajadores asociados, o un plan claro de incorporación.",
 ];
 
 export default function PaginaFinanciamiento() {
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-16 pt-10">
-      <div
-        className="mb-6 rounded-2xl border p-6 sm:p-8"
-        style={{
-          background:
-            "radial-gradient(28rem 14rem at 88% -20%, oklch(0.75 0.10 230 / 0.15), transparent 70%), linear-gradient(to bottom right, oklch(1 0 0 / 0.02), oklch(1 0 0 / 0))",
-        }}
-      >
-        <span className="flex size-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary/25 to-primary/10 text-primary ring-1 ring-primary/20">
-          <PiggyBank className="size-6" aria-hidden="true" />
-        </span>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight">
-          Financiamiento internacional para tu iniciativa
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          El programa <strong>NAE (Nuevos Actores Económicos)</strong> —financiado por la
-          Unión Europea e implementado por el PNUD, la Cooperación Francesa y el MEP—
-          entrega hasta <strong className="text-foreground">40 000 USD por iniciativa</strong> a
-          proyectos priorizados.
-        </p>
-      </div>
+    <Container className="py-10 sm:py-16">
+      <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
+        <div className="lg:col-span-7">
+          <h1 className="text-3xl font-semibold leading-tight tracking-[-0.04em] sm:text-5xl">
+            Financiamiento internacional para tu iniciativa
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
+            El programa <strong className="text-foreground">NAE (Nuevos Actores Económicos)</strong>
+            , financiado por la Unión Europea e implementado por el PNUD, la
+            Cooperación Francesa y el MEP, entrega hasta{" "}
+            <strong className="text-foreground">40 000 USD por iniciativa</strong> a
+            proyectos priorizados.
+          </p>
 
-      <h2 className="mt-6 font-semibold">¿Quién puede aplicar?</h2>
-      <ul className="mt-3 grid gap-2 text-sm text-muted-foreground">
-        {CRITERIOS.map((c) => (
-          <li key={c} className="flex items-start gap-2">
-            <BadgeCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
-            {c}
-          </li>
-        ))}
-      </ul>
-      <h2 className="mt-8 font-semibold">Materiales de preparación</h2>
-      <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-        <FileDown className="size-4 shrink-0 text-primary" aria-hidden="true" />
-        Guía de solvencia documental y modelo de concepto (descarga offline disponible al inscribirte).
-      </p>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Button asChild size="lg">
-          <Link href="/registro" className="h-9 px-4">Evaluar mi elegibilidad</Link>
-        </Button>
-        <Button asChild variant="outline" size="lg">
-          <Link href="/formacion" className="h-9 px-4">Preparar con un curso</Link>
-        </Button>
+          <h2 className="mt-10 text-xl font-semibold tracking-tight">¿Quién puede aplicar?</h2>
+          <ul className="mt-4 divide-y border-y">
+            {CRITERIOS.map((c) => (
+              <li key={c} className="flex items-start gap-3 py-3 text-sm leading-relaxed text-muted-foreground">
+                <BadgeCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+                {c}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild size="lg">
+              <Link href="/registro">Evaluar mi elegibilidad</Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <Link href="/formacion">Preparar con un curso</Link>
+            </Button>
+          </div>
+        </div>
+
+        <aside className="rounded-2xl bg-primary p-6 text-primary-foreground sm:p-8 lg:col-span-5">
+          <p className="text-sm font-medium opacity-80">NAE</p>
+          <p className="mt-4 font-mono text-4xl font-semibold">40 000 USD</p>
+          <p className="mt-1 text-sm opacity-80">máximo por iniciativa</p>
+          <div className="mt-8 grid gap-3 border-t border-primary-foreground/20 pt-6 text-sm leading-relaxed opacity-90">
+            <p>Convocatorias por sector y territorio.</p>
+            <p>Preparación documental y acompañamiento.</p>
+            <p>Sin intermediarios ni pagos por aplicar.</p>
+          </div>
+        </aside>
       </div>
-    </div>
+    </Container>
   );
 }

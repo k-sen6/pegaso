@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { MapPin, ArrowRight, MessageCircle } from "lucide-react";
+import { MapPin, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product-card";
 import { VerificacionBadge } from "@/components/coop-card";
 import { BotonWhatsApp } from "@/components/boton-whatsapp";
+import { Container } from "@/components/ui/layout";
 import { useCatalogoVivo } from "@/lib/catalogo";
 import { enlaceMapa, formatearTelefono, mensajeTienda } from "@/lib/whatsapp";
 
@@ -35,19 +36,19 @@ export default function VendedorClient() {
 
   if (!slug) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-12 text-center">
+      <Container className="py-16 text-center">
         <p className="text-muted-foreground">Vendedor no especificado.</p>
-      </div>
+      </Container>
     );
   }
 
   if (!cooperativa) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-12 text-center">
+      <Container className="py-16 text-center">
         <p className="text-muted-foreground">
           {vivo ? "Este vendedor no está disponible." : "Cargando vendedor…"}
         </p>
-      </div>
+      </Container>
     );
   }
 
@@ -59,75 +60,62 @@ export default function VendedorClient() {
     lat: c.lat,
     lng: c.lng,
   });
-  const tieneProductos = productosVendedor.length > 0;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-14">
-      {/* Cabecera del vendedor */}
-      <div
-        className="mt-6 rounded-2xl border p-6"
-        style={{
-          background:
-            "radial-gradient(24rem 12rem at 85% -30%, oklch(0.75 0.10 230 / 0.16), transparent 70%)",
-        }}
-      >
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex-1 min-w-0">
-            <h1 className="text-3xl font-semibold tracking-tight">{c.nombre}</h1>
-            <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="size-3.5" aria-hidden="true" />
-                {c.sector.charAt(0).toUpperCase() + c.sector.slice(1)} ·{" "}
-                {c.municipio}, {c.provincia}
-              </span>
-              {c.telefono && (
-                <span className="inline-flex items-center gap-1">
-                  <MessageCircle className="size-3.5" aria-hidden="true" />
-                  {formatearTelefono(c.telefono)}
-                </span>
-              )}
-            </p>
-            {c.direccion && (
-              <p className="mt-1 text-sm text-muted-foreground">
-                Recogida: {c.direccion}
-              </p>
-            )}
-            {mapa && (
-              <a
-                href={mapa}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-              >
-                <MapPin className="size-3.5" aria-hidden="true" />
-                Ver ubicación en el mapa
-              </a>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
+    <Container className="py-8 sm:py-12">
+      <header className="grid gap-8 border-b pb-10 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-8">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-3xl font-semibold tracking-[-0.04em] sm:text-5xl">{c.nombre}</h1>
             <VerificacionBadge verificacion={c.verificacion} />
           </div>
+          <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="size-3.5" aria-hidden="true" />
+              {c.municipio}, {c.provincia}
+            </span>
+            <span>{etiquetaSector(c.sector)}</span>
+            {c.telefono && (
+              <span className="inline-flex items-center gap-1">
+                <MessageCircle className="size-3.5" aria-hidden="true" />
+                {formatearTelefono(c.telefono)}
+              </span>
+            )}
+          </p>
+          <p className="mt-4 max-w-2xl text-pretty leading-relaxed text-muted-foreground">
+            {c.descripcion}
+          </p>
+          {c.direccion && (
+            <p className="mt-3 text-sm text-muted-foreground">Recogida: {c.direccion}</p>
+          )}
         </div>
-        <p className="mt-3 max-w-2xl text-pretty text-muted-foreground">
-          {c.descripcion}
-        </p>
-      </div>
 
-      {/* Productos del vendedor */}
-      {tieneProductos && (
-        <section aria-labelledby="productos-vendedor" className="mt-10">
-          <div className="flex items-baseline justify-between gap-2">
+        <dl className="grid grid-cols-2 gap-6 lg:col-span-4 lg:justify-items-end">
+          <div>
+            <dt className="text-xs text-muted-foreground">Productos</dt>
+            <dd className="mt-1 font-mono text-2xl font-semibold">{productosVendedor.length}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground">Sector</dt>
+            <dd className="mt-1 text-sm font-medium">{etiquetaSector(c.sector)}</dd>
+          </div>
+        </dl>
+      </header>
+
+      {productosVendedor.length > 0 ? (
+        <section className="mt-10" aria-labelledby="productos-vendedor">
+          <div className="flex items-end justify-between gap-3">
             <h2 id="productos-vendedor" className="text-xl font-semibold tracking-tight">
-              Productos de {c.nombre} ({productosVendedor.length})
+              Productos
             </h2>
             <Link
               href="/productos"
-              className="text-sm font-medium text-primary hover:underline underline-offset-4"
+              className="text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
-              Ver todo el catálogo <ArrowRight className="size-4 ml-1" aria-hidden="true" />
+              Ver catálogo
             </Link>
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
             {productosVendedor.map((p) => (
               <ProductCard
                 key={p.id}
@@ -138,38 +126,51 @@ export default function VendedorClient() {
             ))}
           </div>
         </section>
+      ) : (
+        <p className="mt-10 border-y py-10 text-sm text-muted-foreground">
+          Este vendedor todavía no publicó productos.
+        </p>
       )}
 
-      {/* CTA contacto directo (sin auth) */}
-      <section className="mt-10 rounded-2xl border bg-card p-6 shadow-[var(--shadow-card)]">
-        <h2 className="text-lg font-semibold tracking-tight">Contactar directamente</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Sin cuentas ni comisiones: acuerda con{c.nombre ?? "el vendedor"} y paga al recoger.
-        </p>
-        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+      <section className="mt-12 grid gap-6 border-t pt-8 sm:grid-cols-2 sm:items-center">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight">Contactar con la tienda</h2>
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+            Sin cuentas ni comisiones. Acuerda disponibilidad, pago y entrega
+            directamente con {c.nombre}.
+          </p>
+        </div>
+        <div className="grid gap-2 sm:justify-self-end sm:grid-cols-2">
           <BotonWhatsApp
             telefono={c.telefono}
-            mensaje={mensajeTienda({
-              vendedor: c.nombre,
-              url: typeof window !== "undefined" ? window.location.href : "",
-              direccion: c.direccion,
-              mapa,
-            })}
+            mensaje={mensajeTienda({ vendedor: c.nombre })}
+            className="w-full"
           />
           {mapa ? (
-            <Button asChild variant="outline" size="lg" className="h-11 px-6">
+            <Button asChild variant="outline" size="lg" className="w-full">
               <a href={mapa} target="_blank" rel="noopener noreferrer">
-                <MapPin className="size-4 mr-2" aria-hidden="true" />
+                <MapPin className="size-4" aria-hidden="true" />
                 Cómo llegar
               </a>
             </Button>
           ) : (
-            <Button asChild variant="outline" size="lg" className="h-11 px-6">
+            <Button asChild variant="outline" size="lg" className="w-full">
               <Link href="/productos">Ver otros productos</Link>
             </Button>
           )}
         </div>
       </section>
-    </div>
+    </Container>
   );
+}
+
+function etiquetaSector(sector: string): string {
+  const mapa: Record<string, string> = {
+    agroalimentario: "Agroalimentario",
+    textil: "Textil",
+    artesania: "Artesanía",
+    servicios: "Servicios",
+    tic: "TIC",
+  };
+  return mapa[sector] ?? sector;
 }

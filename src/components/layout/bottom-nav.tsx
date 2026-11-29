@@ -10,13 +10,12 @@ interface ItemNav {
   label: string;
   icono: LucideIcon;
   exacto?: boolean;
-  destacado?: boolean;
 }
 
 const NAV_ITEMS: ItemNav[] = [
   { href: "/", label: "Inicio", icono: Home, exacto: true },
   { href: "/productos", label: "Buscar", icono: Search },
-  { href: "/mi-cuenta#productos", label: "Publicar", icono: PlusCircle, destacado: true },
+  { href: "/mi-cuenta#productos", label: "Publicar", icono: PlusCircle },
   { href: "/vendedores", label: "Vendedores", icono: Store },
   { href: "/mi-cuenta", label: "Cuenta", icono: User },
 ];
@@ -36,15 +35,14 @@ export function BottomNav() {
     <nav
       aria-label="Navegación inferior"
       className={cn(
-        "fixed bottom-0 left-0 right-0 z-50 items-end justify-around",
-        "bottom-nav-app border-t border-border bg-card/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+        "fixed bottom-0 left-0 right-0 z-50 hidden items-stretch justify-around",
+        "bottom-nav-app border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
       )}
     >
       {NAV_ITEMS.map((item) => {
         const activa = item.exacto
           ? pathname === item.href
-          : !item.destacado &&
-            (pathname === item.href || pathname.startsWith(item.href + "/"));
+          : pathname === item.href || pathname.startsWith(item.href.split("#")[0] + "/");
         const Icono = item.icono;
         return (
           <Link
@@ -53,24 +51,19 @@ export function BottomNav() {
             onClick={vibrar}
             aria-current={activa ? "page" : undefined}
             className={cn(
-              "flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors",
+              "flex min-h-[58px] flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors",
               activa ? "text-primary" : "text-muted-foreground"
             )}
           >
             <span
               className={cn(
-                "grid size-9 place-items-center rounded-full transition-all",
-                item.destacado &&
-                  "-mt-5 size-12 bg-primary text-primary-foreground shadow-[0_8px_24px_-6px_var(--primary)]",
-                activa && !item.destacado && "bg-primary/12"
+                "grid size-8 place-items-center rounded-lg transition-colors",
+                activa && "bg-accent"
               )}
             >
-              <Icono
-                className={cn(item.destacado ? "size-6" : "size-5")}
-                aria-hidden="true"
-              />
+              <Icono className="size-5" aria-hidden="true" />
             </span>
-            <span className={cn(item.destacado && "-mt-1")}>{item.label}</span>
+            <span>{item.label}</span>
           </Link>
         );
       })}

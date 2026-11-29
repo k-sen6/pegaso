@@ -18,7 +18,7 @@ function svg(paraMaskable = false) {
     : base;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
 <defs><linearGradient id="g" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-<stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0284c7"/>
+<stop offset="0" stop-color="#6E8A4A"/><stop offset="1" stop-color="#4F6B2E"/>
 </linearGradient></defs>${grupo}</svg>`;
 }
 
@@ -26,7 +26,7 @@ async function raster(nombre, size, paraMaskable) {
   const ruta = `public/icons/${nombre}`;
   await sharp(Buffer.from(svg(paraMaskable)), { density: 96 })
     .resize(size, size)
-    .flatten({ background: "#0284c7" })
+    .flatten({ background: "#4F6B2E" })
     .png({ compressionLevel: 9 })
     .toBuffer()
     .then((b) => writeFileSync(ruta, b));

@@ -1,4 +1,5 @@
 // Utilidades de WhatsApp y ubicación. Sin dependencias ni red.
+import { formatoPrecioCup } from "@/lib/precio";
 
 /**
  * Normaliza un teléfono cubano a dígitos internacionales sin "+".
@@ -40,17 +41,11 @@ export function mensajeProducto(opciones: {
   vendedor?: string | null;
   producto: string;
   precioCup: number;
-  url: string;
+  url?: string;
   direccion?: string | null;
   mapa?: string | null;
 }): string {
-  const lineas = [
-    `Hola${opciones.vendedor ? ` ${opciones.vendedor}` : ""}, me interesa ${opciones.producto} (${opciones.precioCup} CUP) que vi en Pegaso.`,
-  ];
-  if (opciones.direccion) lineas.push(`Ubicación: ${opciones.direccion}`);
-  if (opciones.mapa) lineas.push(opciones.mapa);
-  lineas.push(opciones.url);
-  return lineas.join("\n");
+  return `Hola${opciones.vendedor ? ` ${opciones.vendedor}` : ""}, me interesa ${opciones.producto} (${formatoPrecioCup(opciones.precioCup)}). ¿Está disponible?`;
 }
 
 export function enlaceMapa(opciones: {
@@ -91,15 +86,24 @@ export function urlProducto(slug: string): string {
 
 export function mensajeTienda(opciones: {
   vendedor?: string | null;
-  url: string;
+  url?: string;
   direccion?: string | null;
   mapa?: string | null;
 }): string {
+  return `Hola${opciones.vendedor ? ` ${opciones.vendedor}` : ""}, vi tu tienda en Pegaso y me interesa un producto.`;
+}
+
+export function mensajeCarrito(opciones: {
+  vendedor?: string | null;
+  items: { nombre: string; cantidad: number; precioCup: number }[];
+  total: number;
+}): string {
   const lineas = [
-    `Hola${opciones.vendedor ? ` ${opciones.vendedor}` : ""}, vi tu tienda en Pegaso y me interesa un producto.`,
+    `Hola${opciones.vendedor ? ` ${opciones.vendedor}` : ""}, quiero pedir:`,
+    ...opciones.items.map(
+      (i) => `- ${i.cantidad} × ${i.nombre} — ${formatoPrecioCup(i.precioCup * i.cantidad)}`
+    ),
+    `Total: ${formatoPrecioCup(opciones.total)}`,
   ];
-  if (opciones.direccion) lineas.push(`Ubicación: ${opciones.direccion}`);
-  if (opciones.mapa) lineas.push(opciones.mapa);
-  if (opciones.url) lineas.push(opciones.url);
   return lineas.join("\n");
 }

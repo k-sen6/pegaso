@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AuthShell } from "@/components/auth-shell";
 import { iniciarSesion } from "@/lib/auth";
 
 export default function PaginaEntrar() {
@@ -23,9 +24,7 @@ export default function PaginaEntrar() {
       router.push("/mi-cuenta");
     } catch (e) {
       setError(
-        e instanceof Error
-          ? e.message
-          : "No se pudo iniciar sesión. Verifica tus datos."
+        e instanceof Error ? e.message : "No se pudo iniciar sesión. Verifica tus datos."
       );
     } finally {
       setEnviando(false);
@@ -33,14 +32,20 @@ export default function PaginaEntrar() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Iniciar sesión</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Accede para gestionar tus productos.
-      </p>
-
-      <form onSubmit={enviar} className="mt-8 grid gap-4">
-        <label className="grid gap-1.5 text-sm">
+    <AuthShell
+      title="Iniciar sesión"
+      description="Accede para gestionar tu tienda y tus productos."
+      footer={
+        <p>
+          ¿No tienes cuenta?{" "}
+          <Link href="/registro" className="font-medium text-primary underline-offset-4 hover:underline">
+            Crear cuenta
+          </Link>
+        </p>
+      }
+    >
+      <form onSubmit={enviar} className="grid gap-5">
+        <label className="grid gap-2 text-sm">
           <span className="font-medium">Correo electrónico</span>
           <Input
             type="email"
@@ -49,10 +54,11 @@ export default function PaginaEntrar() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="tu@correo.com"
             autoComplete="email"
+            inputMode="email"
           />
         </label>
 
-        <label className="grid gap-1.5 text-sm">
+        <label className="grid gap-2 text-sm">
           <span className="font-medium">Contraseña</span>
           <Input
             type="password"
@@ -65,28 +71,21 @@ export default function PaginaEntrar() {
         </label>
 
         {error && (
-          <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
             {error}
           </p>
         )}
 
-        <Button type="submit" disabled={enviando} className="mt-1 h-9">
+        <Button type="submit" size="lg" disabled={enviando} className="w-full">
           {enviando ? "Entrando…" : "Entrar"}
         </Button>
+
+        <p className="text-center text-sm">
+          <Link href="/recuperar" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            ¿Olvidaste tu contraseña?
+          </Link>
+        </p>
       </form>
-
-      <p className="mt-4 text-center text-sm">
-        <Link href="/recuperar" className="text-primary hover:underline">
-          ¿Olvidaste tu contraseña?
-        </Link>
-      </p>
-
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        ¿No tienes cuenta?{" "}
-        <Link href="/registro" className="text-primary hover:underline">
-          Crear cuenta
-        </Link>
-      </p>
-    </div>
+    </AuthShell>
   );
 }

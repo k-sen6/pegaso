@@ -1,26 +1,23 @@
 import Link from "next/link";
-import { BadgeCheck, MapPin } from "lucide-react";
+import { BadgeCheck, ChevronRight, MapPin } from "lucide-react";
 import type { Cooperativa } from "@/lib/catalogo";
 import { cn } from "cn";
 
 const VERIFICACION_UI: Record<
   Cooperativa["verificacion"],
-  { texto: string; clase: string; icono?: React.ComponentType<{ className?: string }> }
+  { texto: string; clase: string }
 > = {
   verificado: {
     texto: "Verificado",
     clase: "border-success/40 text-success bg-success/10",
-    icono: BadgeCheck,
   },
   pendiente: {
     texto: "En revisión",
     clase: "border-warning/40 text-warning bg-warning/10",
-    icono: BadgeCheck,
   },
   rechazado: {
     texto: "Rechazado",
     clase: "border-destructive/40 text-destructive bg-destructive/10",
-    icono: BadgeCheck,
   },
 };
 
@@ -33,16 +30,15 @@ export function VerificacionBadge({
 }) {
   if (verificacion !== "verificado") return null;
   const ui = VERIFICACION_UI[verificacion];
-  const Icono = ui.icono;
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium",
         ui.clase,
         className
       )}
     >
-      {Icono && <Icono className="size-3" aria-hidden="true" />}
+      <BadgeCheck className="size-3" aria-hidden="true" />
       {ui.texto}
     </span>
   );
@@ -50,43 +46,49 @@ export function VerificacionBadge({
 
 export function CoopCard({ cooperativa }: { cooperativa: Cooperativa }) {
   return (
-    <article className="group flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg">
-      <div className="flex items-start justify-between gap-3">
-        <span
-          aria-hidden="true"
-          className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 text-lg font-bold text-primary ring-1 ring-primary/20"
-        >
-          {cooperativa.nombre.charAt(0)}
+    <Link
+      href={`/vendedor?slug=${cooperativa.slug}`}
+      className="group flex items-center gap-4 py-4 transition-colors hover:bg-card"
+    >
+      <span
+        aria-hidden="true"
+        className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent text-lg font-semibold text-accent-foreground"
+      >
+        {cooperativa.nombre.charAt(0)}
+      </span>
+
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="font-medium">{cooperativa.nombre}</span>
+          <VerificacionBadge verificacion={cooperativa.verificacion} />
         </span>
-        <VerificacionBadge verificacion={cooperativa.verificacion} />
-      </div>
-      <div className="min-h-0">
-        <h3 className="font-semibold leading-snug">
-          <Link href={`/vendedor?slug=${cooperativa.slug}`} className="hover:underline underline-offset-4">
-            {cooperativa.nombre}
-          </Link>
-        </h3>
-        <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+        <span className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
           <MapPin className="size-3 shrink-0" aria-hidden="true" />
-          {(cooperativa.sector === "agroalimentario"
-  ? "Agroalimentario"
-  : cooperativa.sector === "textil"
-  ? "Textil"
-  : cooperativa.sector === "artesania"
-  ? "Artesanía"
-  : cooperativa.sector === "servicios"
-  ? "Servicios"
-  : cooperativa.sector === "tic"
-  ? "TIC"
-  : cooperativa.sector)}{" · "}{cooperativa.provincia}
-        </p>
-      </div>
-      <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{cooperativa.descripcion}</p>
-      <p className="mt-auto text-xs text-muted-foreground">
-        {typeof cooperativa.productosCount === "number"
-          ? `${cooperativa.productosCount} productos publicados`
-          : "Ver tienda"}
-      </p>
-    </article>
+          {etiquetaSector(cooperativa.sector)}, {cooperativa.municipio}, {cooperativa.provincia}
+        </span>
+        <span className="mt-1 line-clamp-1 text-sm text-muted-foreground">
+          {cooperativa.descripcion}
+        </span>
+      </span>
+
+      <span className="hidden shrink-0 text-right text-xs text-muted-foreground sm:block">
+        {cooperativa.productosCount ?? 0} productos
+      </span>
+      <ChevronRight
+        className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+        aria-hidden="true"
+      />
+    </Link>
   );
+}
+
+function etiquetaSector(sector: string): string {
+  const mapa: Record<string, string> = {
+    agroalimentario: "Agroalimentario",
+    textil: "Textil",
+    artesania: "Artesanía",
+    servicios: "Servicios",
+    tic: "TIC",
+  };
+  return mapa[sector] ?? sector;
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AuthShell } from "@/components/auth-shell";
 import { useSesion, actualizarPassword, enviarRecuperacion } from "@/lib/auth";
 
 export default function PaginaRecuperar() {
@@ -62,16 +63,21 @@ export default function PaginaRecuperar() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">
-        Recuperar contraseña
-      </h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {session
+    <AuthShell
+      title="Recuperar contraseña"
+      description={
+        session
           ? "Elige una contraseña nueva para tu cuenta."
-          : "Escribe tu correo y te enviamos un enlace para crear una contraseña nueva."}
-      </p>
-
+          : "Escribe tu correo y te enviamos un enlace para crear una contraseña nueva."
+      }
+      footer={
+        <p>
+          <Link href="/entrar" className="font-medium text-primary underline-offset-4 hover:underline">
+            Volver a iniciar sesión
+          </Link>
+        </p>
+      }
+    >
       {cargando ? null : session ? (
         <form onSubmit={cambiar} className="mt-8 grid gap-4">
           <label className="grid gap-1.5 text-sm">
@@ -110,7 +116,7 @@ export default function PaginaRecuperar() {
             </p>
           )}
 
-          <Button type="submit" disabled={enviando} className="mt-1 h-9">
+          <Button type="submit" size="lg" disabled={enviando} className="w-full">
             {enviando ? "Guardando…" : "Guardar contraseña"}
           </Button>
         </form>
@@ -139,17 +145,12 @@ export default function PaginaRecuperar() {
             </p>
           )}
 
-          <Button type="submit" disabled={enviando} className="mt-1 h-9">
+          <Button type="submit" size="lg" disabled={enviando} className="w-full">
             {enviando ? "Enviando…" : "Enviar enlace"}
           </Button>
         </form>
       )}
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        <Link href="/entrar" className="text-primary hover:underline">
-          Volver a iniciar sesión
-        </Link>
-      </p>
-    </div>
+    </AuthShell>
   );
 }

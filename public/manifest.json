@@ -6,8 +6,8 @@
   "start_url": "/pegaso/",
   "scope": "/pegaso/",
   "display": "standalone",
-  "background_color": "#070d14",
-  "theme_color": "#070d14",
+  "background_color": "#0B0F0A",
+  "theme_color": "#0B0F0A",
   "icons": [
     {
       "src": "/pegaso/icons/icon-192.png",

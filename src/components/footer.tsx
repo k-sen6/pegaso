@@ -1,50 +1,55 @@
 import Link from "next/link";
-import { Package, ShieldCheck, BookOpen, Landmark } from "lucide-react";
 
 /** Hash del build (lo inyecta el workflow de Pages; local = "dev"). */
 const BUILD = (process.env.NEXT_PUBLIC_BUILD ?? "dev").slice(0, 7);
 
+const ENLACES = [
+  { href: "/productos", label: "Productos" },
+  { href: "/vendedores", label: "Vendedores" },
+  { href: "/formacion", label: "Formación" },
+  { href: "/financiamiento", label: "Financiamiento" },
+];
+
 export function Footer() {
   return (
-    <footer className="border-t bg-muted/40">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 text-sm sm:grid-cols-4">
-        <div className="sm:col-span-1">
-          <p className="font-semibold tracking-tight text-foreground">Pegaso</p>
-          <p className="mt-2 leading-relaxed text-muted-foreground">
-            Plataforma que conecta vendedores locales con compradores y
-            oportunidades de formación y financiamiento.
+    <footer className="border-t bg-card">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-12 text-sm sm:px-6 md:grid-cols-12 lg:px-8">
+        <div className="md:col-span-5">
+          <p className="text-base font-semibold tracking-tight">Pegaso</p>
+          <p className="mt-2 max-w-sm leading-relaxed text-muted-foreground">
+            Conectamos vendedores locales con compradores y oportunidades de
+            formación y financiamiento.
           </p>
-          <p className="mt-4 text-xs text-muted-foreground">© 2026 Pegaso · build {BUILD}</p>
+          <p className="mt-5 text-xs text-muted-foreground">
+            © 2026 Pegaso · build {BUILD}
+          </p>
         </div>
-        <nav aria-label="Enlaces del sitio" className="grid gap-2.5 content-start">
-          <p className="font-medium text-foreground">Sitio</p>
-          {[
-            { href: "/productos", label: "Productos", Icono: Package },
-            { href: "/vendedores", label: "Vendedores", Icono: ShieldCheck },
-            { href: "/formacion", label: "Formación", Icono: BookOpen },
-            { href: "/financiamiento", label: "Financiamiento", Icono: Landmark },
-          ].map(({ href, label, Icono }) => (
+
+        <nav aria-label="Enlaces del sitio" className="grid content-start gap-2.5 md:col-span-3">
+          <p className="font-medium">Sitio</p>
+          {ENLACES.map((n) => (
             <Link
-              key={href}
-              href={href}
-              className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
+              key={n.href}
+              href={n.href}
+              className="text-muted-foreground transition-colors hover:text-foreground"
             >
-              <Icono className="size-3.5 shrink-0" aria-hidden="true" />
-              {label}
+              {n.label}
             </Link>
           ))}
         </nav>
-        <div className="text-muted-foreground sm:col-span-2">
+
+        <div className="text-muted-foreground md:col-span-4">
           <p className="font-medium text-foreground">Marco legal</p>
           <p className="mt-2 leading-relaxed">
-            Operamos bajo el Decreto-Ley 89/2024 de cooperativas no agropecuarias y el
-            programa NAE (UE / PNUD / MEP).
+            Operamos bajo el Decreto-Ley 89/2024 de cooperativas no agropecuarias
+            y el programa NAE (UE / PNUD / MEP).
           </p>
-          <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-xs">
+          <p className="mt-4 text-xs">
             <a href="mailto:hola@pegaso.cu" className="hover:text-foreground">
               hola@pegaso.cu
             </a>
-            <span>Soporte offline garantizado (PWA instalable)</span>
+            <span className="mx-2">/</span>
+            Soporte offline en la app instalada
           </p>
           <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs">
             <Link href="/terminos" className="hover:text-foreground">

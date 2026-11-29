@@ -6,6 +6,7 @@ import { Providers } from "@/components/providers";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { BottomNav } from "@/components/layout/bottom-nav";
+import { CartSheet } from "@/components/carrito/cart-sheet";
 import { Nativo } from "@/components/nativo";
 import { OfflineBanner } from "@/components/offline-banner";
 import { BASE, ES_APK } from "@/lib/base";
@@ -39,7 +40,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070d14",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#EDF0E2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0F0A" },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -58,9 +62,10 @@ export default function RootLayout({
           <OfflineBanner />
           <div className="flex min-h-dvh flex-col">
             <Header />
-            <main className="page-enter flex-1 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-0">{children}</main>
+            <main className="flex-1 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-0">{children}</main>
             <Footer />
             <BottomNav />
+            <CartSheet />
           </div>
         </Providers>
         {!ES_APK && (

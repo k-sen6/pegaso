@@ -1,73 +1,69 @@
 @import "tailwindcss";
 
 /*
-  Pegaso — tokens de diseño (Tailwind v4 @theme)
+  Pegaso — sistema editorial oliva.
 
-  Estrategia de color: azul cielo moderno sobre blanco en modo claro y
-  sobre negro con matiz frío en modo oscuro (prioridad de producto por
-  apagones y pantallas de gama media-baja).
-
-  El primario claro usa sky-600 (#0284c7) para garantizar contraste AA con
-  texto blanco; en oscuro sube a sky-400 (#38bdf8) con texto casi negro.
-
-  Modo oscuro via .dark (class strategy en <html>, next-themes).
+  Modo claro: lienzo verde oliva muy claro y superficies blancas.
+  Modo oscuro: bosque nocturno con acento lima oliva.
+  Sin degradados decorativos, sin sombras grandes, sin adornos de landing.
 */
 
 :root {
   --radius: 0.625rem;
 
   /* === Modo claro === */
-  --background: #ffffff;
-  --foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
+  --background: #edf0e2;
+  --foreground: #171c14;
+  --muted: #e4e9d9;
+  --muted-foreground: #66705a;
   --card: #ffffff;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #0ea5e9;
+  --card-elevated: #f7f9f1;
+  --border: #d6ddc8;
+  --input: #d6ddc8;
+  --ring: #6e8a4a;
 
-  --primary: #0ea5e9;
+  --primary: #4f6b2e;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --accent: #e0f2fe;
-  --accent-foreground: #0369a1;
-  --destructive: #b91c1c;
-  --success: #15803d;
-  --warning: #b45309;
-  --info: #0ea5e9;
+  --secondary: #e4e9d9;
+  --secondary-foreground: #171c14;
+  --accent: #dde7cc;
+  --accent-foreground: #2e3d1e;
+  --destructive: #a33b2b;
+  --success: #3f7a4a;
+  --warning: #a66a25;
+  --info: #4f6b2e;
 }
 
-/* === Modo oscuro (prioridad de producto) === */
 .dark {
-  --background: #020617;
-  --foreground: #f8fafc;
-  --muted: #0f172a;
-  --muted-foreground: #94a3b8;
-  --card: #0f172a;
-  --border: #1e293b;
-  --input: #1e293b;
-  --ring: #38bdf8;
+  --background: #0b0f0a;
+  --foreground: #f1f3e9;
+  --muted: #1b2318;
+  --muted-foreground: #a3ad95;
+  --card: #141a12;
+  --card-elevated: #1b2318;
+  --border: #2a3324;
+  --input: #2a3324;
+  --ring: #9dbf62;
 
-  --primary: #38bdf8;
-  --primary-foreground: #0f172a;
-  --secondary: #0f172a;
-  --secondary-foreground: #f8fafc;
-  --accent: #1e293b;
-  --accent-foreground: #bae6fd;
-  --destructive: #dc2626;
-  --success: #22c55e;
-  --warning: #d97706;
-  --info: #38bdf8;
+  --primary: #b9d36b;
+  --primary-foreground: #10150c;
+  --secondary: #1b2318;
+  --secondary-foreground: #f1f3e9;
+  --accent: #24301d;
+  --accent-foreground: #dce8c8;
+  --destructive: #e07a5f;
+  --success: #7cc47f;
+  --warning: #e0a458;
+  --info: #b9d36b;
 }
 
 @theme inline {
-  /* Colores semánticos -> clases tailwind (bg-primary, text-success, etc.) */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-card: var(--card);
+  --color-card-elevated: var(--card-elevated);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -82,11 +78,9 @@
   --color-warning: var(--warning);
   --color-info: var(--info);
 
-  /* Tipografía: Geist variable auto-hospedado via next/font */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  /* Escala tipográfica: 6 tamaños máximo */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -95,258 +89,173 @@
   --text-2xl: 1.5rem;
   --text-3xl: 2rem;
   --text-4xl: 2.75rem;
+  --text-5xl: 3.75rem;
+  --text-6xl: 4.75rem;
 
-  /* Radios */
-  --radius-lg: 0.75rem;
-  --radius-md: 0.625rem;
   --radius-sm: 0.5rem;
-
-  /* Sombra (una sola, sutil) */
-  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.06), 0 1px 3px oklch(0 0 0 / 0.08);
-
-  /* Motion: rápida, discreta, sin scroll/parallax */
-  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-  --duration-fast: 150ms;
-  --duration-normal: 250ms;
-  --duration-premium: 400ms;
-
-  /* Radios extendidos para tarjetas premium */
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
   --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
+  --radius-2xl: 1.25rem;
   --radius-full: 9999px;
 
-  /* Sombras premium (capa doble sutil para profundidad) */
-  --shadow-premium: 0 1px 3px oklch(0 0 0 / 0.08), 0 4px 12px oklch(0 0 0 / 0.06), 0 8px 24px oklch(0 0 0 / 0.04);
-  --shadow-premium-hover: 0 1px 3px oklch(0 0 0 / 0.10), 0 8px 24px oklch(0 0 0 / 0.10), 0 16px 48px oklch(0 0 0 / 0.06);
-  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.06), 0 1px 3px oklch(0 0 0 / 0.08);
+  --shadow-card: 0 1px 2px rgb(23 28 20 / 0.05), 0 8px 24px rgb(23 28 20 / 0.04);
+  --shadow-premium: 0 2px 6px rgb(23 28 20 / 0.06), 0 18px 48px rgb(23 28 20 / 0.08);
+  --shadow-premium-hover: 0 4px 12px rgb(23 28 20 / 0.08), 0 24px 64px rgb(23 28 20 / 0.12);
 
-  /* Gradientes cielo (0 bytes de red) */
-  --gradient-sky: linear-gradient(135deg, oklch(0.96 0.02 230 / 0.10), oklch(0.92 0.03 240 / 0.07), transparent 70%);
-  --gradient-sky-strong: linear-gradient(135deg, oklch(0.9 0.04 225 / 0.14), oklch(0.85 0.06 245 / 0.10));
-  --gradient-card: linear-gradient(180deg, var(--color-card), oklch(var(--card-ch, var(--card-cl)) / 0.92));
+  --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+  --duration-premium: 420ms;
 
-  /* Toque móvil: áreas mínimas 44px */
   --touch-target: 44px;
-}
-
-/* === Mejoras de diseño (utilidades puras CSS, sin JS extra) === */
-@layer utilities {
-  /* Aparición suave solo para entrada de tarjetas */
-  .animate-fade-in {
-    animation: fade-in var(--duration-normal) var(--ease-out-quart) both;
-  }
-
-  /* Tarjeta premium con hover elevado */
-  .card-premium {
-    position: relative;
-    border-radius: var(--radius-xl);
-    border: 1px solid var(--color-border);
-    background: var(--color-card);
-    box-shadow: var(--shadow-card);
-    transition: transform var(--duration-premium) var(--ease-out-quart), box-shadow var(--duration-premium) var(--ease-out-quart), border-color var(--duration-premium) var(--ease-out-quart);
-    overflow: hidden;
-  }
-  .card-premium:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-premium-hover);
-    border-color: var(--color-ring);
-  }
-
-  /* Gradiente cielo decorativo (fondo de sección, 0 bytes de red) */
-  .bg-sky-mesh {
-    position: relative;
-    overflow: hidden;
-  }
-  .bg-sky-mesh::before {
-    content: "";
-    position: absolute;
-    inset: -50% -50% -50% -50%;
-    background: var(--gradient-sky);
-    opacity: 0.6;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .bg-sky-mesh > * {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* Botón premium con estado activo */
-  .btn-premium {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius-lg);
-    border: 1px solid transparent;
-    background: var(--color-primary);
-    color: var(--color-primary-foreground);
-    font-weight: 600;
-    padding: 0.75rem 1.5rem;
-    font-size: 0.95rem;
-    min-height: var(--touch-target);
-    transition: background var(--duration-fast) var(--ease-out-quart), transform var(--duration-fast) var(--ease-out-quart), box-shadow var(--duration-fast) var(--ease-out-quart);
-    cursor: pointer;
-    text-decoration: none;
-  }
-  .btn-premium:hover {
-    background: oklch(var(--primary-ch) / 0.9);
-    box-shadow: 0 0 0 4px oklch(var(--primary-ch) / 0.2);
-  }
-  .btn-premium:active {
-    transform: scale(0.97);
-  }
-  .btn-premium.outline {
-    background: transparent;
-    border-color: var(--color-border);
-    color: var(--color-foreground);
-  }
-  .btn-premium.outline:hover {
-    background: var(--color-accent);
-    border-color: var(--color-primary);
-  }
-  .btn-premium.secondary {
-    background: var(--color-secondary);
-    color: var(--color-secondary-foreground);
-  }
-
-  /* Texto con gradiente (títulos hero) */
-  .text-gradient {
-    background: var(--gradient-sky-strong);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* Toque móvil: asegurar área mínima */
-  .touch-target {
-    min-height: var(--touch-target);
-    min-width: var(--touch-target);
-  }
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* PWA instalada: mostrar navegación inferior */
-@media (display-mode: standalone) {
-  .bottom-nav-app {
-    display: flex !important;
-  }
 }
 
 @layer base {
   * {
     border-color: var(--color-border);
   }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
   body {
     background: var(--color-background);
     color: var(--color-foreground);
     font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+    overflow-x: clip;
   }
+
   ::selection {
-    background: oklch(0.55 0.11 235 / 0.28);
+    background: color-mix(in oklab, var(--color-primary) 24%, transparent);
   }
+
   :focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: 2px;
   }
+
+  button,
+  a,
+  nav,
+  header {
+    -webkit-user-select: none;
+    user-select: none;
+  }
 }
 
 @layer utilities {
-  /* Aparición suave solo para entrada de tarjetas (respetando reduced-motion global) */
+  .card-premium {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-card);
+    box-shadow: var(--shadow-card);
+    transition:
+      transform var(--duration-premium) var(--ease-out-quart),
+      box-shadow var(--duration-premium) var(--ease-out-quart),
+      border-color var(--duration-premium) var(--ease-out-quart);
+  }
+
+  .card-premium:hover {
+    border-color: color-mix(in oklab, var(--color-primary) 32%, var(--color-border));
+    box-shadow: var(--shadow-premium);
+    transform: translateY(-2px);
+  }
+
+  .btn-premium {
+    display: inline-flex;
+    min-height: var(--touch-target);
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+    padding: 0.7rem 1.4rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background var(--duration-fast) var(--ease-out-quart),
+      transform var(--duration-fast) var(--ease-out-quart),
+      box-shadow var(--duration-fast) var(--ease-out-quart);
+  }
+
+  .btn-premium:hover {
+    background: color-mix(in oklab, var(--color-primary) 88%, var(--color-foreground));
+  }
+
+  .btn-premium:active {
+    transform: translateY(1px);
+  }
+
+  .btn-premium.outline {
+    border-color: var(--color-border);
+    background: transparent;
+    color: var(--color-foreground);
+  }
+
+  .btn-premium.outline:hover {
+    border-color: var(--color-primary);
+    background: var(--color-accent);
+  }
+
+  .btn-premium.secondary {
+    background: var(--color-secondary);
+    color: var(--color-secondary-foreground);
+  }
+
+  .touch-target {
+    min-height: var(--touch-target);
+    min-width: var(--touch-target);
+  }
+
+  .rule {
+    height: 1px;
+    background: var(--color-border);
+  }
+
+  .product-media {
+    overflow: hidden;
+    background: var(--color-muted);
+  }
+
+  .product-media img {
+    transition: transform var(--duration-premium) var(--ease-out-quart);
+  }
+
+  .group:hover .product-media img {
+    transform: scale(1.025);
+  }
+
   .animate-fade-in {
     animation: fade-in var(--duration-normal) var(--ease-out-quart) both;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 
 @keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* PWA instalada: mostrar navegación inferior */
-@media (display-mode: standalone) {
-  .bottom-nav-app {
-    display: flex !important;
-  }
-}
-
-/* === APK / app instalada: pantalla completa y áreas seguras === */
-html {
-  -webkit-tap-highlight-color: transparent;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
-
-body {
-  overscroll-behavior-y: none;
-}
-
-.es-apk .bottom-nav-app {
-  display: flex !important;
-}
-
-/* En la APK el WebView no reporta display-mode: standalone. */
-.es-apk body {
-  padding-top: env(safe-area-inset-top);
-}
-
-.es-apk .pt-safe {
-  padding-top: env(safe-area-inset-top);
-}
-
-/* Respeta el notch y la barra de gestos en cabecera y navegación. */
-@supports (padding: env(safe-area-inset-bottom)) {
-  .bottom-nav-app {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-}
-
-/* Toque tipo app: sin selección accidental en controles. */
-button,
-a,
-nav,
-header {
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .page-enter {
-    animation: page-in 260ms var(--ease-out-quart) both;
   }
 }
 
@@ -359,4 +268,42 @@ header {
     opacity: 1;
     transform: none;
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-in 200ms var(--ease-out-quart) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* PWA / APK: navegación inferior */
+@media (display-mode: standalone) {
+  .bottom-nav-app {
+    display: flex !important;
+  }
+}
+
+.es-apk .bottom-nav-app {
+  display: flex !important;
+}
+
+@supports (padding: env(safe-area-inset-bottom)) {
+  .bottom-nav-app {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* La APK usa edge-to-edge: la cabecera gestiona el inset superior. */
+.es-apk .pt-safe {
+  padding-top: env(safe-area-inset-top);
 }

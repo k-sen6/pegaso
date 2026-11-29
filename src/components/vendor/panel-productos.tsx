@@ -718,7 +718,7 @@ export default function PanelProductosVendedor({
             aria-hidden="true"
           />
           <div
-            className="relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border bg-card shadow-premium animate-fade-in sm:max-w-2xl sm:rounded-2xl"
+            className="relative z-10 flex max-h-[100dvh] w-full flex-col overflow-hidden rounded-t-2xl border bg-card shadow-premium animate-fade-in sm:max-h-[92dvh] sm:max-w-2xl sm:rounded-2xl"
             role="dialog"
             aria-modal="true"
             aria-label={editandoId ? "Editar producto" : "Nuevo producto"}
@@ -744,7 +744,7 @@ export default function PanelProductosVendedor({
                 e.preventDefault();
                 if (!ocupado) guardarProducto();
               }}
-              className="flex min-h-0 flex-1 flex-col"
+              className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)]"
             >
               <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5">
                 <div className="grid gap-4 sm:grid-cols-2">

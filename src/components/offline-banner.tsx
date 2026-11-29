@@ -10,10 +10,10 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
-      className="fixed left-1/2 top-[calc(env(safe-area-inset-top)+10px)] z-[70] flex -translate-x-1/2 items-center gap-2 rounded-full border border-warning/40 bg-card/95 px-3.5 py-2 text-xs font-medium shadow-premium backdrop-blur-xl"
+      className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-[70] flex items-center justify-center gap-2 border-b border-warning/30 bg-warning/15 px-4 py-1.5 text-xs font-medium text-warning backdrop-blur"
     >
-      <WifiOff className="size-3.5 text-warning" aria-hidden="true" />
-      Sin conexión · mostrando datos guardados
+      <WifiOff className="size-3.5" aria-hidden="true" />
+      Sin conexión: mostrando datos guardados
     </div>
   );
 }

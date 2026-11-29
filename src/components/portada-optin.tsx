@@ -13,7 +13,6 @@ import { rutaLocal } from "@/lib/base";
  * el fondo continúa visible.
  */
 export function PortadaOptin({
-  temaId,
   hue,
   nombre,
   priorizar,
@@ -35,8 +34,9 @@ export function PortadaOptin({
     () => uiServidor
   );
 
+  const tono = 74 + (Math.abs(Math.round(hue)) % 5) * 8;
   const fondo: CSSProperties = {
-    background: `linear-gradient(135deg, oklch(0.86 0.07 ${hue + 10}), oklch(0.56 0.11 ${hue - 18}))`,
+    background: `linear-gradient(145deg, oklch(0.84 0.045 ${tono}), oklch(0.52 0.075 ${tono - 10}))`,
   };
 
   return (
@@ -54,7 +54,7 @@ export function PortadaOptin({
           />
           <span
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"
+            className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent"
           />
         </>
       )}
