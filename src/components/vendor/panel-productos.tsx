@@ -713,7 +713,7 @@ export default function PanelProductosVendedor({
             aria-hidden="true"
           />
           <div
-            className="relative z-10 flex max-h-[calc(100dvh-var(--safe-area-inset-bottom,0))] w-full flex-col overflow-hidden rounded-t-2xl border bg-card shadow-premium animate-fade-in sm:max-h-none sm:max-w-2xl sm:rounded-2xl safe-area-bottom"
+            className="relative z-10 flex max-h-[calc(100dvh-env(safe-area-inset-bottom))] w-full flex-col overflow-auto rounded-t-2xl border bg-card shadow-premium animate-fade-in sm:max-h-none sm:max-w-2xl sm:rounded-2xl safe-area-bottom"
             role="dialog"
             aria-modal="true"
             aria-label={editandoId ? "Editar producto" : "Nuevo producto"}

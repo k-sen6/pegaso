@@ -323,3 +323,8 @@ img {
 .safe-area-bottom {
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+/* Aseguramos que la variable CSS esté disponible para el modal */
+:root {
+  --safe-area-inset-bottom: env(safe-area-inset-bottom);
+}
