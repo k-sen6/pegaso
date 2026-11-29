@@ -25,15 +25,13 @@ export function CartSheet() {
       setConfirmando(false);
       return;
     }
-    const anterior = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // No longer forcing body overflow; let the page scroll naturally.
     cerrarRef.current?.focus();
     const alTeclear = (e: KeyboardEvent) => {
       if (e.key === "Escape") carrito.cerrar();
     };
     window.addEventListener("keydown", alTeclear);
     return () => {
-      document.body.style.overflow = anterior;
       window.removeEventListener("keydown", alTeclear);
     };
   }, [abierto]);
@@ -59,7 +57,7 @@ export function CartSheet() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="carrito-titulo"
-        className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-premium sm:max-h-none sm:max-w-md sm:rounded-none sm:border-y-0 sm:border-r-0"
+        className="relative flex max-h-[calc(100dvh-var(--safe-area-inset-bottom,0))] w-full flex-col overflow-hidden rounded-t-2xl border bg-card shadow-premium animate-fade-in sm:max-h-none sm:max-w-2xl sm:rounded-none sm:border-y-0 sm:border-r-0 safe-area-bottom"
       >
         <div className="flex items-center justify-between gap-3 border-b px-5 py-4">
           <div>

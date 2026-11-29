@@ -307,3 +307,19 @@
 .es-apk .pt-safe {
   padding-top: env(safe-area-inset-top);
 }
+
+/* Asegurar que las imágenes no se recorten en ningún contexto */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.product-media img {
+  max-width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}

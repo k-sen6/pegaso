@@ -148,19 +148,14 @@ export default function PanelProductosVendedor({
     };
   }, []);
 
-  // Bloquea el scroll del fondo mientras el modal está abierto.
+  // Solo captura Escape para cerrar; no se bloquea el scroll del cuerpo.
   useEffect(() => {
     if (!abierto) return;
-    const previo = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const alEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") setAbierto(false);
     };
     window.addEventListener("keydown", alEscape);
-    return () => {
-      document.body.style.overflow = previo;
-      window.removeEventListener("keydown", alEscape);
-    };
+    return () => window.removeEventListener("keydown", alEscape);
   }, [abierto]);
 
   useEffect(() => {
@@ -718,7 +713,7 @@ export default function PanelProductosVendedor({
             aria-hidden="true"
           />
           <div
-            className="relative z-10 flex max-h-[100dvh] w-full flex-col overflow-hidden rounded-t-2xl border bg-card shadow-premium animate-fade-in sm:max-h-[92dvh] sm:max-w-2xl sm:rounded-2xl"
+            className="relative z-10 flex max-h-[calc(100dvh-var(--safe-area-inset-bottom,0))] w-full flex-col overflow-hidden rounded-t-2xl border bg-card shadow-premium animate-fade-in sm:max-h-none sm:max-w-2xl sm:rounded-2xl safe-area-bottom"
             role="dialog"
             aria-modal="true"
             aria-label={editandoId ? "Editar producto" : "Nuevo producto"}
