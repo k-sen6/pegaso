@@ -328,3 +328,8 @@ img {
 :root {
   --safe-area-inset-bottom: env(safe-area-inset-bottom);
 }
+
+
+.product-form-pad {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 1.25rem);
+}

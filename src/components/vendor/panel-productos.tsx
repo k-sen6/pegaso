@@ -13,7 +13,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, Select, Textarea } from "@/components/ui/input";
 import { supabase } from "@/lib/supabase";
 import { comprimirFoto, formatoPeso } from "@/lib/compresor";
 import { asegurarPerfilVendedor } from "@/lib/auth";
@@ -514,6 +514,15 @@ export default function PanelProductosVendedor({
   const preview = form.miniatura ?? form.fotoActual;
   const ocupado = subiendo || comprimiendo;
 
+  function alEnfocar(
+    e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) {
+    const el = e.currentTarget;
+    window.setTimeout(() => {
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 250);
+  }
+
   return (
     <div className="space-y-6">
       {/* Encabezado */}
@@ -704,116 +713,112 @@ export default function PanelProductosVendedor({
         </div>
       )}
 
-      {/* Modal crear/editar */}
+      {/* Crear/editar producto: mismo patrón de formulario que el registro */}
       {abierto && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-background/95 backdrop-blur-sm">
           <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => !subiendo && setAbierto(false)}
-            aria-hidden="true"
-          />
-          <div
-            className="relative z-10 flex max-h-[calc(100dvh-env(safe-area-inset-bottom))] w-full flex-col overflow-auto rounded-t-2xl border bg-card shadow-premium animate-fade-in sm:max-h-none sm:max-w-2xl sm:rounded-2xl safe-area-bottom"
-            role="dialog"
-            aria-modal="true"
-            aria-label={editandoId ? "Editar producto" : "Nuevo producto"}
+            className="flex min-h-full items-end justify-center sm:items-center sm:p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !subiendo) setAbierto(false);
+            }}
           >
-            {/* Cabecera fija */}
-            <div className="flex shrink-0 items-center justify-between border-b px-5 py-4">
-              <h2 className="text-xl font-bold">
-                {editandoId ? "Editar producto" : "Nuevo producto"}
-              </h2>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => !subiendo && setAbierto(false)}
-                aria-label="Cerrar"
-              >
-                <X className="size-5" aria-hidden="true" />
-              </Button>
-            </div>
-
-            {/* Contenido con scroll */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!ocupado) guardarProducto();
-              }}
-              className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)]"
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={editandoId ? "Editar producto" : "Nuevo producto"}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full rounded-t-2xl border bg-card shadow-premium animate-fade-in sm:max-w-2xl sm:rounded-2xl"
             >
-              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-muted-foreground">
-                      Nombre del producto
-                    </label>
+              {/* Cabecera fija */}
+              <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-2xl border-b bg-card px-5 py-4">
+                <div>
+                  <h2 className="text-xl font-semibold tracking-tight">
+                    {editandoId ? "Editar producto" : "Nuevo producto"}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    Se publica en tu tienda al guardar.
+                  </p>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => !subiendo && setAbierto(false)}
+                  aria-label="Cerrar"
+                >
+                  <X className="size-5" aria-hidden="true" />
+                </Button>
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!ocupado) guardarProducto();
+                }}
+                className="product-form-pad px-5 py-5"
+              >
+                <div className="grid gap-5">
+                  <label className="grid gap-2 text-sm">
+                    <span className="font-medium">Nombre del producto</span>
                     <Input
                       value={form.nombre}
                       onChange={(e) =>
                         setForm({ ...form, nombre: e.target.value })
                       }
+                      onFocus={alEnfocar}
                       placeholder="Ej. Conserva de mango"
                       required
-                      className="h-11"
                     />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-muted-foreground">
-                      Sector
-                    </label>
-                    <select
+                  </label>
+
+                  <label className="grid gap-2 text-sm">
+                    <span className="font-medium">Sector</span>
+                    <Select
                       value={form.sector}
                       onChange={(e) =>
                         setForm({ ...form, sector: e.target.value })
                       }
-                      className="h-11 w-full rounded-lg border bg-card px-3 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      onFocus={alEnfocar}
                     >
                       {SECTORES.map((s) => (
                         <option key={s.valor} value={s.valor}>
                           {s.etiqueta}
                         </option>
                       ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">
-                    Descripción
+                    </Select>
                   </label>
-                  <textarea
-                    value={form.descripcion}
-                    onChange={(e) =>
-                      setForm({ ...form, descripcion: e.target.value })
-                    }
-                    rows={3}
-                    className="w-full rounded-lg border bg-card px-3 py-2.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    placeholder="Describe tu producto..."
-                  />
-                </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-muted-foreground">
-                      Precio (CUP)
-                    </label>
-                    <Input
-                      type="number"
-                      min="0"
-                      inputMode="numeric"
-                      value={form.precio_cup}
+                  <label className="grid gap-2 text-sm">
+                    <span className="font-medium">Descripción</span>
+                    <Textarea
+                      value={form.descripcion}
                       onChange={(e) =>
-                        setForm({
-                          ...form,
-                          precio_cup: Number(e.target.value) || 0,
-                        })
+                        setForm({ ...form, descripcion: e.target.value })
                       }
-                      placeholder="0"
-                      className="h-11"
+                      onFocus={alEnfocar}
+                      rows={3}
+                      placeholder="Describe tu producto..."
                     />
-                  </div>
-                  <div className="flex items-end pb-1">
-                    <label className="flex cursor-pointer items-center gap-2">
+                  </label>
+
+                  <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+                    <label className="grid gap-2 text-sm">
+                      <span className="font-medium">Precio (CUP)</span>
+                      <Input
+                        type="number"
+                        min="0"
+                        inputMode="numeric"
+                        value={form.precio_cup}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            precio_cup: Number(e.target.value) || 0,
+                          })
+                        }
+                        onFocus={alEnfocar}
+                        placeholder="0"
+                      />
+                    </label>
+                    <label className="flex items-end gap-2 pb-3 text-sm">
                       <input
                         type="checkbox"
                         checked={form.destacado}
@@ -822,213 +827,210 @@ export default function PanelProductosVendedor({
                         }
                         className="size-4 rounded border text-primary"
                       />
-                      Destacar en catálogo
+                      <span className="font-medium">Destacar en catálogo</span>
                     </label>
                   </div>
-                </div>
 
-                {/* Subidor de imagen */}
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">
-                    Imagen del producto
-                  </label>
+                  {/* Subidor de imagen */}
+                  <div className="grid gap-2">
+                    <span className="text-sm font-medium">Imagen del producto</span>
 
-                  {preview ? (
-                    <div className="flex items-center gap-3 rounded-xl border bg-muted/30 p-3">
-                      <img
-                        src={preview}
-                        alt="Vista previa"
-                        className="size-24 shrink-0 rounded-lg border object-cover"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">
-                          {form.nombre || "Imagen del producto"}
-                        </p>
-                        {form.blob ? (
-                          <p className="text-xs text-muted-foreground">
-                            {form.ancho}×{form.alto}px ·{" "}
-                            {formatoPeso(form.pesoOriginal)} →{" "}
-                            {formatoPeso(form.pesoBytes)}
+                    {preview ? (
+                      <div className="flex items-center gap-3 rounded-xl border bg-muted/30 p-3">
+                        <img
+                          src={preview}
+                          alt="Vista previa"
+                          className="size-24 shrink-0 rounded-lg border object-cover"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium">
+                            {form.nombre || "Imagen del producto"}
                           </p>
-                        ) : (
-                          <p className="text-xs text-muted-foreground">
-                            Imagen actual
-                          </p>
-                        )}
-                        <div className="mt-2 flex gap-2">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => inputGaleria.current?.click()}
-                          >
-                            Cambiar
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="text-destructive"
-                            onClick={quitarImagen}
-                          >
-                            Quitar
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div
-                      onDragOver={(e) => {
-                        e.preventDefault();
-                        setArrastrando(true);
-                      }}
-                      onDragLeave={() => setArrastrando(false)}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        setArrastrando(false);
-                        const file = e.dataTransfer.files?.[0];
-                        if (file) handleImagen(file);
-                      }}
-                      className={cn(
-                        "rounded-xl border-2 border-dashed p-5 text-center transition-colors",
-                        arrastrando
-                          ? "border-primary bg-primary/10"
-                          : "border-border"
-                      )}
-                    >
-                      {comprimiendo ? (
-                        <div className="flex flex-col items-center gap-2 py-2">
-                          <Loader2
-                            className="size-8 animate-spin text-primary"
-                            aria-hidden="true"
-                          />
-                          <p className="text-sm font-medium">
-                            Comprimiendo imagen…
-                          </p>
-                        </div>
-                      ) : (
-                        <>
-                          <ImageIcon
-                            className="mx-auto mb-2 size-10 opacity-40"
-                            aria-hidden="true"
-                          />
-                          <p className="text-sm font-medium">
-                            Arrastra una foto o elige una opción
-                          </p>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            Se comprime automáticamente antes de subir
-                          </p>
-                          <div className="mt-3 flex justify-center gap-2">
+                          {form.blob ? (
+                            <p className="text-xs text-muted-foreground">
+                              {form.ancho}×{form.alto}px ·{" "}
+                              {formatoPeso(form.pesoOriginal)} →{" "}
+                              {formatoPeso(form.pesoBytes)}
+                            </p>
+                          ) : (
+                            <p className="text-xs text-muted-foreground">
+                              Imagen actual
+                            </p>
+                          )}
+                          <div className="mt-2 flex gap-2">
                             <Button
                               type="button"
-                              size="sm"
-                              onClick={() => inputCamara.current?.click()}
-                            >
-                              <Camera
-                                className="size-4 mr-1"
-                                aria-hidden="true"
-                              />
-                              Cámara
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
                               variant="outline"
+                              size="sm"
                               onClick={() => inputGaleria.current?.click()}
                             >
-                              <UploadCloud
-                                className="size-4 mr-1"
-                                aria-hidden="true"
-                              />
-                              Galería
+                              Cambiar
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="text-destructive"
+                              onClick={quitarImagen}
+                            >
+                              Quitar
                             </Button>
                           </div>
-                        </>
-                      )}
-                    </div>
-                  )}
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          setArrastrando(true);
+                        }}
+                        onDragLeave={() => setArrastrando(false)}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setArrastrando(false);
+                          const file = e.dataTransfer.files?.[0];
+                          if (file) handleImagen(file);
+                        }}
+                        className={cn(
+                          "rounded-xl border-2 border-dashed p-5 text-center transition-colors",
+                          arrastrando
+                            ? "border-primary bg-primary/10"
+                            : "border-border"
+                        )}
+                      >
+                        {comprimiendo ? (
+                          <div className="flex flex-col items-center gap-2 py-2">
+                            <Loader2
+                              className="size-8 animate-spin text-primary"
+                              aria-hidden="true"
+                            />
+                            <p className="text-sm font-medium">
+                              Comprimiendo imagen…
+                            </p>
+                          </div>
+                        ) : (
+                          <>
+                            <ImageIcon
+                              className="mx-auto mb-2 size-10 opacity-40"
+                              aria-hidden="true"
+                            />
+                            <p className="text-sm font-medium">
+                              Arrastra una foto o elige una opción
+                            </p>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              Se comprime automáticamente antes de subir
+                            </p>
+                            <div className="mt-3 flex justify-center gap-2">
+                              <Button
+                                type="button"
+                                size="sm"
+                                onClick={() => inputCamara.current?.click()}
+                              >
+                                <Camera
+                                  className="size-4 mr-1"
+                                  aria-hidden="true"
+                                />
+                                Cámara
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => inputGaleria.current?.click()}
+                              >
+                                <UploadCloud
+                                  className="size-4 mr-1"
+                                  aria-hidden="true"
+                                />
+                                Galería
+                              </Button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    )}
 
-                  <input
-                    ref={inputGaleria}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) handleImagen(file);
-                      e.target.value = "";
-                    }}
-                  />
-                  <input
-                    ref={inputCamara}
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) handleImagen(file);
-                      e.target.value = "";
-                    }}
-                  />
+                    <input
+                      ref={inputGaleria}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleImagen(file);
+                        e.target.value = "";
+                      }}
+                    />
+                    <input
+                      ref={inputCamara}
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleImagen(file);
+                        e.target.value = "";
+                      }}
+                    />
 
-                  {errorImagen && (
+                    {errorImagen && (
+                      <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                        {errorImagen}
+                      </p>
+                    )}
+                  </div>
+
+                  {error && (
                     <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                      {errorImagen}
+                      {error}
                     </p>
                   )}
                 </div>
 
-                {error && (
-                  <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                    {error}
-                  </p>
-                )}
-              </div>
-
-              {/* Pie fijo */}
-              <div className="flex shrink-0 justify-end gap-3 border-t px-5 py-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => !subiendo && setAbierto(false)}
-                  disabled={subiendo}
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={ocupado || !form.nombre.trim()}
-                  className="btn-premium"
-                >
-                  {subiendo ? (
-                    <>
-                      <Loader2
-                        className="size-4 animate-spin mr-2"
-                        aria-hidden="true"
-                      />
-                      Guardando…
-                    </>
-                  ) : comprimiendo ? (
-                    <>
-                      <Loader2
-                        className="size-4 animate-spin mr-2"
-                        aria-hidden="true"
-                      />
-                      Preparando…
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2
-                        className="size-4 mr-2"
-                        aria-hidden="true"
-                      />
-                      Guardar producto
-                    </>
-                  )}
-                </Button>
-              </div>
-            </form>
+                <div className="mt-5 flex flex-wrap justify-end gap-3 border-t pt-5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => !subiendo && setAbierto(false)}
+                    disabled={subiendo}
+                  >
+                    Cancelar
+                  </Button>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    disabled={ocupado || !form.nombre.trim()}
+                  >
+                    {subiendo ? (
+                      <>
+                        <Loader2
+                          className="size-4 animate-spin mr-2"
+                          aria-hidden="true"
+                        />
+                        Guardando…
+                      </>
+                    ) : comprimiendo ? (
+                      <>
+                        <Loader2
+                          className="size-4 animate-spin mr-2"
+                          aria-hidden="true"
+                        />
+                        Preparando…
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2
+                          className="size-4 mr-2"
+                          aria-hidden="true"
+                        />
+                        Guardar producto
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}
