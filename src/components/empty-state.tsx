@@ -12,7 +12,7 @@ export function EmptyState({ titulo, mensaje, accion, className }: Props) {
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-3 rounded-lg border border-dashed bg-muted/30 px-6 py-10 text-center",
+        "flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border/80 bg-muted/20 px-6 py-12 text-center",
         className
       )}
     >

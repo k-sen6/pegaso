@@ -247,7 +247,7 @@ export function SubirFoto() {
         onDragLeave={() => setDrag(false)}
         onDrop={onDrop}
         className={cn(
-          "relative flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-8 text-center transition-colors",
+          "relative flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-8 text-center transition-colors",
           drag ? "border-primary bg-primary/5" : "border-muted-foreground/30 bg-card",
         )}
       >
@@ -262,7 +262,7 @@ export function SubirFoto() {
             <img
               src={vista.miniatura}
               alt="Vista previa de la foto comprimida"
-              className="max-h-56 w-full max-w-xs rounded-lg object-cover"
+              className="max-h-56 w-full max-w-xs rounded-xl object-cover"
             />
             <p className="text-sm text-muted-foreground">
               {vista.ancho}×{vista.alto}px ·{" "}
@@ -376,7 +376,7 @@ export function SubirFoto() {
             {subidas.map((subida) => (
               <li
                 key={subida.id}
-                className="flex items-center gap-3 rounded-lg border bg-card p-3"
+                className="flex items-center gap-3 rounded-xl border border-border/70 bg-card p-3"
               >
                 <Miniatura
                   fotoId={subida.fotoId}

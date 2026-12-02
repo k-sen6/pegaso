@@ -31,7 +31,7 @@ export function BotonWhatsApp({
     return (
       <span
         className={cn(
-          "inline-flex items-center justify-center gap-2 rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground",
+          "inline-flex items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-2.5 text-xs text-muted-foreground",
           className
         )}
       >
@@ -48,7 +48,7 @@ export function BotonWhatsApp({
       size={compacto ? "icon" : "lg"}
       className={cn(
         compacto
-          ? "size-10 rounded-full bg-[#25D366] text-white shadow-lg hover:bg-[#1ebe5b]"
+          ? "size-11 rounded-full bg-[#25D366] text-white shadow-lg hover:bg-[#1ebe5b]"
           : variant === "outline"
             ? "h-12 px-6 border-success/40 bg-transparent text-foreground hover:border-success hover:bg-success/10"
             : "h-12 px-6 bg-[#25D366] text-white hover:bg-[#1ebe5b]",

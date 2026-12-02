@@ -39,9 +39,9 @@ export default function DescargarPage() {
             Android 7 o superior · APK firmada · se actualiza desde Ajustes
           </p>
 
-          <div className="mt-10 divide-y border-y">
+          <div className="mt-10 grid gap-2">
             {BENEFICIOS.map(([titulo, texto]) => (
-              <div key={titulo} className="grid gap-1 py-4 sm:grid-cols-3 sm:gap-4">
+              <div key={titulo} className="grid gap-1 rounded-2xl border border-border/70 bg-card p-4 shadow-card sm:grid-cols-3 sm:gap-4">
                 <p className="font-medium">{titulo}</p>
                 <p className="text-sm leading-relaxed text-muted-foreground sm:col-span-2">{texto}</p>
               </div>
@@ -49,7 +49,7 @@ export default function DescargarPage() {
           </div>
         </div>
 
-        <aside className="rounded-2xl bg-primary p-6 text-primary-foreground sm:p-8 lg:col-span-5">
+        <aside className="rounded-[2.5rem] bg-primary p-8 text-primary-foreground shadow-premium lg:col-span-5">
           <h2 className="text-xl font-semibold tracking-tight">Cómo instalar</h2>
           <ol className="mt-5 grid gap-4 text-sm leading-relaxed opacity-90">
             <li className="flex gap-3">

@@ -15,7 +15,7 @@ export default function PaginaFormacion() {
         </p>
       </div>
 
-      <div className="mt-10 border-y py-12">
+      <div className="mt-10 rounded-3xl border border-dashed border-border/80 bg-muted/20 p-8 sm:p-12">
         <p className="text-lg font-medium">Aún no hay cursos publicados</p>
         <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
           Mientras tanto puedes abrir tu tienda, publicar productos y preparar tu

@@ -10,7 +10,7 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-[70] flex items-center justify-center gap-2 border-b border-warning/30 bg-warning/15 px-4 py-1.5 text-xs font-medium text-warning backdrop-blur"
+      className="fixed left-3 right-3 top-[calc(env(safe-area-inset-top)+0.5rem)] z-[70] mx-auto flex max-w-md items-center justify-center gap-2 rounded-full border border-warning/30 bg-warning/20 px-4 py-2 text-xs font-medium text-warning shadow-card backdrop-blur-xl"
     >
       <WifiOff className="size-3.5" aria-hidden="true" />
       Sin conexión: mostrando datos guardados

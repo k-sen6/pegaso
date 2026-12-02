@@ -546,20 +546,20 @@ export default function PanelProductosVendedor({
       </div>
 
       {pendientes > 0 && (
-        <div className="rounded-lg border border-warning/50 bg-warning/10 p-4 text-sm">
+        <div className="rounded-xl border border-warning/50 bg-warning/10 p-4 text-sm">
           {pendientes} producto{pendientes === 1 ? "" : "s"} esperando señal.
           Se publicará{pendientes === 1 ? "" : "n"} automáticamente.
         </div>
       )}
 
       {aviso && !abierto && (
-        <div className="rounded-lg border border-success/50 bg-success/10 p-4 text-sm text-success">
+        <div className="rounded-xl border border-success/50 bg-success/10 p-4 text-sm text-success">
           {aviso}
         </div>
       )}
 
       {error && !abierto && (
-        <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive text-sm">
+        <div className="rounded-xl border border-destructive/50 bg-destructive/10 p-4 text-destructive text-sm">
           {error}
         </div>
       )}
@@ -567,11 +567,11 @@ export default function PanelProductosVendedor({
       {/* Lista de productos */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cargando ? (
-          <div className="col-span-full h-64 animate-pulse rounded-xl bg-muted flex items-center justify-center">
+          <div className="col-span-full flex h-64 animate-pulse items-center justify-center rounded-2xl bg-muted">
             <Loader2 className="size-8 animate-spin text-muted-foreground" />
           </div>
         ) : productos.length === 0 ? (
-          <div className="col-span-full flex flex-col items-center justify-center py-16 rounded-2xl border border-dashed text-muted-foreground">
+          <div className="col-span-full flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/80 bg-muted/20 py-16 text-muted-foreground">
             <Plus className="size-12 mb-3 opacity-50" aria-hidden="true" />
             <p>Aún no tienes productos</p>
             <Button onClick={abrirNuevo} className="mt-4">
@@ -582,9 +582,9 @@ export default function PanelProductosVendedor({
           productos.map((p) => (
             <article
               key={p.id}
-              className="overflow-hidden rounded-xl border bg-card shadow-card transition-all duration-300 hover:shadow-lg"
+              className="overflow-hidden rounded-2xl border border-border/70 bg-card p-2 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-premium"
             >
-              <div className="relative aspect-[4/3] w-full bg-muted">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-muted">
                 <img
                   src={fotos.get(p.id) ?? rutaLocal("/img/generica.avif")}
                   alt={p.nombre}
@@ -597,7 +597,7 @@ export default function PanelProductosVendedor({
                   </span>
                 )}
               </div>
-              <div className="p-4">
+              <div className="px-2 pb-2 pt-3">
                 <div className="flex items-start justify-between gap-2 mb-1">
                   <h3 className="font-semibold text-lg leading-snug truncate">
                     {p.nombre}
@@ -651,7 +651,7 @@ export default function PanelProductosVendedor({
             aria-hidden="true"
           />
           <div
-            className="relative z-10 w-full max-w-sm rounded-2xl border bg-card p-5 shadow-premium animate-fade-in"
+            className="relative z-10 w-full max-w-sm rounded-3xl border border-border/70 bg-card p-6 shadow-premium animate-fade-in"
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="titulo-borrar"
@@ -674,7 +674,7 @@ export default function PanelProductosVendedor({
               deshacer.
             </p>
             {error && (
-              <p className="mt-3 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              <p className="mt-3 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
                 {error}
               </p>
             )}
@@ -727,10 +727,10 @@ export default function PanelProductosVendedor({
               aria-modal="true"
               aria-label={editandoId ? "Editar producto" : "Nuevo producto"}
               onClick={(e) => e.stopPropagation()}
-              className="w-full rounded-t-2xl border bg-card shadow-premium animate-fade-in sm:max-w-2xl sm:rounded-2xl"
+              className="w-full rounded-t-3xl border border-border/70 bg-card shadow-premium animate-fade-in sm:max-w-2xl sm:rounded-3xl"
             >
               {/* Cabecera fija */}
-              <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-2xl border-b bg-card px-5 py-4">
+              <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-3xl border-b border-border/60 bg-card/90 px-5 py-4 backdrop-blur-xl sm:rounded-t-3xl">
                 <div>
                   <h2 className="text-xl font-semibold tracking-tight">
                     {editandoId ? "Editar producto" : "Nuevo producto"}
@@ -836,11 +836,11 @@ export default function PanelProductosVendedor({
                     <span className="text-sm font-medium">Imagen del producto</span>
 
                     {preview ? (
-                      <div className="flex items-center gap-3 rounded-xl border bg-muted/30 p-3">
+                      <div className="flex items-center gap-3 rounded-2xl border border-border/70 bg-muted/30 p-3">
                         <img
                           src={preview}
                           alt="Vista previa"
-                          className="size-24 shrink-0 rounded-lg border object-cover"
+                          className="size-24 shrink-0 rounded-xl border border-border/70 object-cover"
                         />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium">
@@ -892,7 +892,7 @@ export default function PanelProductosVendedor({
                           if (file) handleImagen(file);
                         }}
                         className={cn(
-                          "rounded-xl border-2 border-dashed p-5 text-center transition-colors",
+                          "rounded-2xl border-2 border-dashed p-5 text-center transition-colors",
                           arrastrando
                             ? "border-primary bg-primary/10"
                             : "border-border"
@@ -975,14 +975,14 @@ export default function PanelProductosVendedor({
                     />
 
                     {errorImagen && (
-                      <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                      <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
                         {errorImagen}
                       </p>
                     )}
                   </div>
 
                   {error && (
-                    <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                    <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
                       {error}
                     </p>
                   )}

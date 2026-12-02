@@ -20,7 +20,7 @@ export function ToggleImagenes({ className }: { className?: string }) {
       aria-checked={imagenes}
       title={imagenes ? "Imágenes: encendidas" : "Imágenes apagadas (modo 2G)"}
       className={cn(
-        "inline-flex size-9 items-center justify-center rounded-md transition-colors",
+        "inline-flex size-11 items-center justify-center rounded-full transition-colors",
         imagenes
           ? "bg-primary/15 text-primary"
           : "text-muted-foreground hover:bg-accent hover:text-foreground",

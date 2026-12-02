@@ -175,7 +175,7 @@ export function PerfilTienda() {
       </div>
 
       {sinTelefono && (
-        <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-warning">
+        <div className="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm text-warning">
           <MessageCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>
             Añade tu WhatsApp para que los botones de contacto de tus productos
@@ -184,7 +184,7 @@ export function PerfilTienda() {
         </div>
       )}
 
-      <form onSubmit={guardar} className="grid gap-4 rounded-xl border bg-card p-5">
+      <form onSubmit={guardar} className="grid gap-4 rounded-3xl border border-border/70 bg-card p-5 shadow-card sm:p-6">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1.5 text-sm">
             <span className="font-medium">Nombre de la tienda</span>
@@ -258,7 +258,7 @@ export function PerfilTienda() {
           </span>
         </label>
 
-        <div className="grid gap-2 rounded-lg border bg-muted/20 p-3">
+        <div className="grid gap-2 rounded-2xl border border-border/70 bg-muted/20 p-4">
           <label className="grid gap-1.5 text-sm">
             <span className="font-medium">Dirección de recogida</span>
             <Input
@@ -308,12 +308,12 @@ export function PerfilTienda() {
         </div>
 
         {error && (
-          <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
             {error}
           </p>
         )}
         {mensaje && (
-          <p className="rounded-lg bg-success/10 px-3 py-2 text-sm text-success">
+          <p className="rounded-xl bg-success/10 px-4 py-3 text-sm text-success">
             {mensaje}
           </p>
         )}

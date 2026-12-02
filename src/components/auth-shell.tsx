@@ -19,12 +19,12 @@ export function AuthShell({
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
             {description}
           </p>
-          <div className="mt-8 rounded-2xl border bg-card p-5 shadow-card sm:p-7">{children}</div>
+          <div className="mt-8 rounded-3xl border border-border/70 bg-card p-5 shadow-premium sm:p-8">{children}</div>
           {footer && <div className="mt-6 text-sm text-muted-foreground">{footer}</div>}
         </div>
       </div>
 
-      <aside className="hidden overflow-hidden rounded-2xl bg-primary p-8 text-primary-foreground lg:col-span-5 lg:block">
+      <aside className="hidden overflow-hidden rounded-[2.5rem] bg-primary p-9 text-primary-foreground shadow-premium lg:col-span-5 lg:block">
         <p className="text-sm font-medium opacity-80">Pegaso</p>
         <p className="mt-6 text-2xl font-semibold leading-snug tracking-[-0.03em]">
           Tu tienda, tus precios y tus pedidos en un solo lugar.

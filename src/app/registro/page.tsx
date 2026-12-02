@@ -223,12 +223,12 @@ export default function PaginaRegistro() {
         </label>
 
         {error && (
-          <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+          <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
             {error}
           </p>
         )}
         {aviso && (
-          <p className="rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary" role="status">
+          <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm text-primary" role="status">
             {aviso}
           </p>
         )}

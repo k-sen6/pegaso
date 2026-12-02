@@ -14,7 +14,7 @@ export function CartButton({ className }: { className?: string }) {
       onClick={() => carrito.abrir()}
       aria-label={`Abrir carrito${unidades ? `, ${unidades} productos` : ""}`}
       className={cn(
-        "relative inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
+        "relative inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
         className
       )}
     >

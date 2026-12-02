@@ -29,9 +29,9 @@ export default function PaginaFinanciamiento() {
           </p>
 
           <h2 className="mt-10 text-xl font-semibold tracking-tight">¿Quién puede aplicar?</h2>
-          <ul className="mt-4 divide-y border-y">
+          <ul className="mt-4 grid gap-2">
             {CRITERIOS.map((c) => (
-              <li key={c} className="flex items-start gap-3 py-3 text-sm leading-relaxed text-muted-foreground">
+              <li key={c} className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card p-4 text-sm leading-relaxed text-muted-foreground shadow-card">
                 <BadgeCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
                 {c}
               </li>
@@ -48,7 +48,7 @@ export default function PaginaFinanciamiento() {
           </div>
         </div>
 
-        <aside className="rounded-2xl bg-primary p-6 text-primary-foreground sm:p-8 lg:col-span-5">
+        <aside className="rounded-[2.5rem] bg-primary p-8 text-primary-foreground shadow-premium lg:col-span-5">
           <p className="text-sm font-medium opacity-80">NAE</p>
           <p className="mt-4 font-mono text-4xl font-semibold">40 000 USD</p>
           <p className="mt-1 text-sm opacity-80">máximo por iniciativa</p>

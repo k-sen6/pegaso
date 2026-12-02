@@ -47,7 +47,7 @@ export function MisFotos() {
   }, []);
 
   if (cargando) {
-    return <div className="mt-3 h-20 animate-pulse rounded-lg bg-muted" />;
+    return <div className="mt-3 h-20 animate-pulse rounded-xl bg-muted" />;
   }
 
   if (fotos.length === 0) {
@@ -63,7 +63,7 @@ export function MisFotos() {
   return (
     <ul className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4">
       {fotos.map((f) => (
-        <li key={f.id} className="group relative overflow-hidden rounded-lg border">
+        <li key={f.id} className="group relative overflow-hidden rounded-xl border border-border/70">
           {f.url ? (
             <img
               src={f.url}

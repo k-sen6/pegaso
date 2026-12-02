@@ -7,7 +7,7 @@ export const metadata = { title: "Sin conexión" };
 export default function PaginaOffline() {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center px-4 py-16 text-center">
-      <span className="flex size-12 items-center justify-center rounded-lg bg-warning/15 text-warning">
+      <span className="flex size-12 items-center justify-center rounded-full bg-warning/15 text-warning">
         <WifiOff className="size-6" aria-hidden="true" />
       </span>
       <h1 className="mt-4 text-xl font-semibold tracking-tight">Estás sin conexión</h1>

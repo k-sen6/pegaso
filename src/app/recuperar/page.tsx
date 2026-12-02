@@ -103,12 +103,12 @@ export default function PaginaRecuperar() {
           </label>
 
           {error && (
-            <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
               {error}
             </p>
           )}
           {aviso && (
-            <p className="rounded-lg bg-success/10 px-3 py-2 text-sm text-success">
+            <p className="rounded-xl bg-success/10 px-4 py-3 text-sm text-success">
               {aviso}{" "}
               <Link href="/entrar" className="underline">
                 Entrar
@@ -135,12 +135,12 @@ export default function PaginaRecuperar() {
           </label>
 
           {error && (
-            <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
               {error}
             </p>
           )}
           {aviso && (
-            <p className="rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary">
+            <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm text-primary">
               {aviso}
             </p>
           )}

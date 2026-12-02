@@ -35,8 +35,8 @@ export function BottomNav() {
     <nav
       aria-label="Navegación inferior"
       className={cn(
-        "fixed bottom-0 left-0 right-0 z-50 hidden items-stretch justify-around",
-        "bottom-nav-app border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+        "bottom-nav-app fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-3 right-3 z-50 mx-auto hidden max-w-md items-stretch justify-around gap-1",
+        "rounded-full border border-border/70 bg-card/85 p-1.5 shadow-premium backdrop-blur-2xl supports-[backdrop-filter]:bg-card/75"
       )}
     >
       {NAV_ITEMS.map((item) => {
@@ -51,14 +51,14 @@ export function BottomNav() {
             onClick={vibrar}
             aria-current={activa ? "page" : undefined}
             className={cn(
-              "flex min-h-[58px] flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors",
+              "flex min-h-[54px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-colors",
               activa ? "text-primary" : "text-muted-foreground"
             )}
           >
             <span
               className={cn(
-                "grid size-8 place-items-center rounded-lg transition-colors",
-                activa && "bg-accent"
+                "grid size-9 place-items-center rounded-full transition-colors",
+                activa && "bg-accent text-accent-foreground"
               )}
             >
               <Icono className="size-5" aria-hidden="true" />

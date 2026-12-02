@@ -120,7 +120,7 @@ export default function FichaProducto() {
             cobra comisiones.
           </p>
 
-          <div className="mt-8 border-t pt-5">
+          <div className="mt-8 rounded-3xl border border-border/70 bg-card p-5 shadow-card">
             <p className="text-xs font-medium text-muted-foreground">Vendido por</p>
             {v ? (
               <>

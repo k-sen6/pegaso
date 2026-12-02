@@ -30,8 +30,8 @@ export function Header() {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-card/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 px-3 pt-[calc(env(safe-area-inset-top)+0.5rem)] sm:px-4">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-2 rounded-full border border-border/70 bg-card/80 px-3 shadow-card backdrop-blur-xl supports-[backdrop-filter]:bg-card/70 sm:gap-4 sm:px-5">
         <Link href="/" className="shrink-0" aria-label="Pegaso, inicio">
           <Logo />
         </Link>
@@ -41,7 +41,7 @@ export function Header() {
           className={cn(
             "items-center gap-1 md:flex",
             abierto
-              ? "absolute left-0 right-0 top-full flex flex-col items-stretch gap-1 border-b bg-card p-4 md:static md:flex-row md:border-0 md:p-0"
+              ? "absolute left-3 right-3 top-[calc(100%+0.5rem)] flex flex-col items-stretch gap-1 rounded-3xl border border-border/70 bg-card/95 p-3 shadow-premium backdrop-blur-xl md:static md:flex-row md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none"
               : "hidden"
           )}
         >
@@ -52,7 +52,7 @@ export function Header() {
               aria-current={activa(n.href) ? "page" : undefined}
               onClick={() => setAbierto(false)}
               className={cn(
-                "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                "rounded-full px-4 py-2.5 text-sm font-medium transition-colors",
                 activa(n.href)
                   ? "bg-accent text-accent-foreground"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -61,7 +61,7 @@ export function Header() {
               {n.label}
             </Link>
           ))}
-          <div className="mt-3 flex items-center gap-3 border-t pt-3 md:hidden">
+          <div className="mt-2 flex items-center gap-3 border-t border-border/60 pt-3 md:hidden">
             <ToggleImagenes />
             <ToggleTema />
             <ConnectionIndicator />
@@ -80,7 +80,7 @@ export function Header() {
           <Link
             href="/productos"
             aria-label="Buscar productos"
-            className="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <Search className="size-5" aria-hidden="true" />
           </Link>
@@ -91,7 +91,7 @@ export function Header() {
           <Link
             href={hrefCuenta}
             aria-label={session ? "Mi cuenta" : "Iniciar sesión"}
-            className="hidden size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:inline-flex"
+            className="hidden size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:inline-flex"
           >
             <CircleUserRound className="size-5" aria-hidden="true" />
           </Link>
@@ -100,7 +100,7 @@ export function Header() {
             onClick={() => setAbierto(!abierto)}
             aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={abierto}
-            className="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"
           >
             {abierto ? (
               <X className="size-5" aria-hidden="true" />

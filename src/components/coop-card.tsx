@@ -33,7 +33,7 @@ export function VerificacionBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium",
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium",
         ui.clase,
         className
       )}
@@ -48,11 +48,11 @@ export function CoopCard({ cooperativa }: { cooperativa: Cooperativa }) {
   return (
     <Link
       href={`/vendedor?slug=${cooperativa.slug}`}
-      className="group flex items-center gap-4 py-4 transition-colors hover:bg-card"
+      className="group flex items-center gap-4 rounded-2xl border border-border/70 bg-card p-4 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-premium"
     >
       <span
         aria-hidden="true"
-        className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent text-lg font-semibold text-accent-foreground"
+        className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-lg font-semibold text-accent-foreground"
       >
         {cooperativa.nombre.charAt(0)}
       </span>

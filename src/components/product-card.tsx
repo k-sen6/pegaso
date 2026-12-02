@@ -24,11 +24,11 @@ export function ProductCard({
   const provinciaCoop = cooperativa?.provincia ?? "";
 
   return (
-    <article className={cn("group relative flex flex-col", className)}>
+    <article className={cn("group relative flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card p-2 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-premium", className)}>
       <div className="relative">
         <Link
           href={`/producto?slug=${producto.slug}`}
-          className="block overflow-hidden rounded-xl border focus-visible:outline-none"
+          className="block overflow-hidden rounded-xl bg-muted focus-visible:outline-none"
           aria-label={`${producto.nombre}, ${formatoPrecioCup(producto.precio_cup)}`}
         >
           <PortadaOptin
@@ -45,11 +45,11 @@ export function ProductCard({
           fotoUrl={fotoUrl}
           iconOnly
           variant="secondary"
-          className="absolute bottom-3 right-3 rounded-lg border border-border/60 bg-card/95 text-foreground shadow-sm backdrop-blur hover:bg-card"
+          className="absolute bottom-3 right-3 border border-border/60 bg-card/95 text-foreground shadow-sm backdrop-blur hover:bg-card"
         />
       </div>
 
-      <div className="mt-3 flex flex-col gap-1">
+      <div className="mt-3 flex flex-col gap-1 px-1.5 pb-1.5">
         <h3 className="line-clamp-2 text-sm font-medium leading-snug">
           <Link href={`/producto?slug=${producto.slug}`} className="hover:underline underline-offset-4">
             {producto.nombre}

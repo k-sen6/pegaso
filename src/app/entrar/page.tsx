@@ -71,7 +71,7 @@ export default function PaginaEntrar() {
         </label>
 
         {error && (
-          <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+          <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
             {error}
           </p>
         )}

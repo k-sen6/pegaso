@@ -49,10 +49,10 @@ function GrupoFiltro({
             onClick={() => alCambiar(op.valor)}
             aria-pressed={activo === op.valor}
             className={cn(
-              "border-b-2 pb-1 text-sm transition-colors",
+              "rounded-full border px-3.5 py-1.5 text-sm transition-colors",
               activo === op.valor
-                ? "border-primary font-medium text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
+                ? "border-primary bg-primary font-medium text-primary-foreground"
+                : "border-border/70 bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
             )}
           >
             {op.etiqueta}
@@ -138,7 +138,7 @@ export function Catalogo() {
     <div>
       <div className="relative">
         <Search
-          className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute left-5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
         <Input
@@ -146,21 +146,21 @@ export function Catalogo() {
           onChange={(e) => setTexto(e.target.value)}
           placeholder="Busca mango, guayabera, queso…"
           aria-label="Buscar productos"
-          className="h-12 pl-12 pr-12"
+          className="h-12 border-border/70 bg-card pl-12 pr-12 shadow-card"
         />
         {texto && (
           <button
             type="button"
             onClick={() => setTexto("")}
             aria-label="Limpiar búsqueda"
-            className="absolute right-3 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="absolute right-2 top-1/2 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
         )}
       </div>
 
-      <div className="mt-6 grid gap-6 border-y py-5 lg:grid-cols-12 lg:gap-8">
+      <div className="mt-6 grid gap-6 rounded-2xl border border-border/70 bg-card p-5 shadow-card lg:grid-cols-12 lg:gap-8">
         <div className="grid gap-5 sm:grid-cols-2 lg:col-span-8">
           <GrupoFiltro
             titulo="Sector"

@@ -11,7 +11,7 @@ export function ToggleTema({ className }: { className?: string }) {
 
   useEffect(() => setMontado(true), []);
 
-  if (!montado) return <span className={cn("size-9", className)} aria-hidden="true" />;
+  if (!montado) return <span className={cn("size-11", className)} aria-hidden="true" />;
 
   const oscuro = resolvedTheme === "dark";
   return (
@@ -20,7 +20,7 @@ export function ToggleTema({ className }: { className?: string }) {
       onClick={() => setTheme(oscuro ? "light" : "dark")}
       aria-label={oscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
       className={cn(
-        "inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
+        "inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
         className
       )}
     >
