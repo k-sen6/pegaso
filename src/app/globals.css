@@ -313,9 +313,39 @@
   }
 }
 
+@keyframes wizard-in-forward {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes wizard-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .page-enter {
     animation: page-in 200ms var(--ease-out-quart) both;
+  }
+
+  .wizard-enter-forward {
+    animation: wizard-in-forward 240ms var(--ease-out-quart) both;
+  }
+
+  .wizard-enter-back {
+    animation: wizard-in-back 220ms var(--ease-out-quart) both;
   }
 }
 

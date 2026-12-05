@@ -50,6 +50,11 @@ export async function leerCache<T>(
   return pedir(store.get(clave) as IDBRequest<EntradaCache<T> | undefined>);
 }
 
+export async function borrarCache(clave: string): Promise<void> {
+  const store = await lista("readwrite", CACHE);
+  await pedir(store.delete(clave));
+}
+
 export interface Pendiente {
   id: string;
   tipo: "producto-crear" | "producto-editar" | "producto-borrar";

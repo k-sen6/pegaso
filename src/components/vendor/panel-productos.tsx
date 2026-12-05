@@ -1,21 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Plus,
-  Trash2,
+  ArrowRight,
+  CircleCheckBig,
   Edit3,
-  Image as ImageIcon,
   Loader2,
+  Plus,
+  Sparkles,
+  Trash2,
   X,
-  Camera,
-  UploadCloud,
-  CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input, Select, Textarea } from "@/components/ui/input";
+import { ProductoWizard } from "@/components/vendor/producto-wizard";
 import { supabase } from "@/lib/supabase";
-import { comprimirFoto, formatoPeso } from "@/lib/compresor";
+import { comprimirFoto } from "@/lib/compresor";
 import { asegurarPerfilVendedor } from "@/lib/auth";
 import { subirFoto } from "@/lib/subida";
 import { nuevoPendiente, procesarPendientes } from "@/lib/outbox";
@@ -24,8 +23,19 @@ import { sincronizarCatalogo } from "@/lib/catalogo";
 import { rutaLocal } from "@/lib/base";
 import { conTiempo, esDuplicado, nuevoId } from "@/lib/ids";
 import { formatoPrecioCup } from "@/lib/precio";
-import { cn } from "cn";
-import { SECTORES, SECTOR_LABELS } from "@/lib/perfil-opciones";
+import { SECTOR_LABELS } from "@/lib/perfil-opciones";
+import {
+  FORM_VACIO,
+  formTieneDatos,
+  validarPaso,
+  type ProductoForm,
+} from "@/lib/producto-form";
+import {
+  borrarBorrador,
+  guardarBorrador,
+  leerBorrador,
+  type BorradorProducto,
+} from "@/lib/borrador-producto";
 
 function slugProducto(nombre: string): string {
   const base = nombre
@@ -35,27 +45,6 @@ function slugProducto(nombre: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
   return `${base || "producto"}-${Date.now().toString(36)}`;
-}
-
-interface ProductoForm {
-  nombre: string;
-  descripcion: string;
-  precio_cup: number;
-  sector: string;
-  destacado: boolean;
-  miniatura: string | null;
-  fotoActual: string | null;
-  blob: Blob | null;
-  cardBlob: Blob | null;
-  thumbBlob: Blob | null;
-  fotoId: string | null;
-  pesoBytes: number;
-  pesoCard: number;
-  pesoThumb: number;
-  pesoOriginal: number;
-  ancho: number;
-  alto: number;
-  quitarFoto: boolean;
 }
 
 interface ProductoRow {
@@ -69,27 +58,6 @@ interface ProductoRow {
   vendedor_id: string;
   created_at: string;
 }
-
-const FORM_VACIO: ProductoForm = {
-  nombre: "",
-  descripcion: "",
-  precio_cup: 0,
-  sector: "agroalimentario",
-  destacado: false,
-  miniatura: null,
-  fotoActual: null,
-  blob: null,
-  cardBlob: null,
-  thumbBlob: null,
-  fotoId: null,
-  pesoBytes: 0,
-  pesoCard: 0,
-  pesoThumb: 0,
-  pesoOriginal: 0,
-  ancho: 0,
-  alto: 0,
-  quitarFoto: false,
-};
 
 export default function PanelProductosVendedor({
   mostrarTitulo = true,
@@ -108,19 +76,78 @@ export default function PanelProductosVendedor({
   const [aviso, setAviso] = useState<string | null>(null);
   const [errorImagen, setErrorImagen] = useState<string | null>(null);
   const [pendientes, setPendientes] = useState(0);
-  const [arrastrando, setArrastrando] = useState(false);
   const [aBorrar, setABorrar] = useState<ProductoRow | null>(null);
   const [borrando, setBorrando] = useState(false);
+  const [usuarioId, setUsuarioId] = useState<string | null>(null);
+  const [paso, setPaso] = useState(0);
+  const [revisando, setRevisando] = useState(false);
+  const [direccion, setDireccion] = useState<1 | -1>(1);
+  const [borrador, setBorrador] = useState<BorradorProducto | null>(null);
+  const [exito, setExito] = useState<{
+    titulo: string;
+    detalle: string;
+  } | null>(null);
 
-  const inputGaleria = useRef<HTMLInputElement>(null);
-  const inputCamara = useRef<HTMLInputElement>(null);
   const guardandoRef = useRef(false);
   const borrandoRef = useRef(false);
   const comprimiendoRef = useRef(false);
 
+  const cerrarWizard = useCallback(() => {
+    if (subiendo) return;
+    if (!editandoId && usuarioId && formTieneDatos(form)) {
+      const actual: BorradorProducto = {
+        form,
+        paso,
+        revisando,
+        actualizado: Date.now(),
+      };
+      void guardarBorrador(usuarioId, { form, paso, revisando });
+      setBorrador(actual);
+    }
+    setAbierto(false);
+    setError(null);
+  }, [subiendo, editandoId, usuarioId, form, paso, revisando]);
+
   useEffect(() => {
     cargar();
   }, []);
+
+  useEffect(() => {
+    if (!usuarioId) {
+      setBorrador(null);
+      return;
+    }
+    let activo = true;
+    void leerBorrador(usuarioId)
+      .then((guardado) => {
+        if (!activo) return;
+        setBorrador(
+          guardado && formTieneDatos(guardado.form) ? guardado : null
+        );
+      })
+      .catch(() => {});
+    return () => {
+      activo = false;
+    };
+  }, [usuarioId]);
+
+  useEffect(() => {
+    if (!abierto || editandoId || !usuarioId || subiendo) return;
+    const temporizador = window.setTimeout(() => {
+      if (!formTieneDatos(form)) {
+        void borrarBorrador(usuarioId);
+        return;
+      }
+      void guardarBorrador(usuarioId, { form, paso, revisando });
+    }, 700);
+    return () => window.clearTimeout(temporizador);
+  }, [abierto, editandoId, usuarioId, subiendo, form, paso, revisando]);
+
+  useEffect(() => {
+    if (!exito) return;
+    const temporizador = window.setTimeout(() => setExito(null), 4500);
+    return () => window.clearTimeout(temporizador);
+  }, [exito]);
 
   useEffect(() => {
     let activo = true;
@@ -152,11 +179,11 @@ export default function PanelProductosVendedor({
   useEffect(() => {
     if (!abierto) return;
     const alEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setAbierto(false);
+      if (e.key === "Escape") cerrarWizard();
     };
     window.addEventListener("keydown", alEscape);
     return () => window.removeEventListener("keydown", alEscape);
-  }, [abierto]);
+  }, [abierto, cerrarWizard]);
 
   useEffect(() => {
     if (!aBorrar) return;
@@ -170,6 +197,7 @@ export default function PanelProductosVendedor({
   async function cargar() {
     const sb = supabase;
     if (!sb) {
+      setUsuarioId(null);
       setCargando(false);
       return;
     }
@@ -177,10 +205,12 @@ export default function PanelProductosVendedor({
       data: { user },
     } = await sb.auth.getUser();
     if (!user) {
+      setUsuarioId(null);
       setProductos([]);
       setCargando(false);
       return;
     }
+    setUsuarioId(user.id);
     setCargando(true);
     try {
       const vendedorId = await asegurarPerfilVendedor(user, null);
@@ -224,11 +254,42 @@ export default function PanelProductosVendedor({
     setForm(FORM_VACIO);
     setEditandoId(null);
     setErrorImagen(null);
+    setPaso(0);
+    setRevisando(false);
+    setDireccion(1);
+    if (usuarioId) {
+      setBorrador(null);
+      void borrarBorrador(usuarioId);
+    }
+  }
+
+  function continuarBorrador() {
+    if (!borrador) return;
+    setForm(borrador.form);
+    setPaso(Math.max(0, Math.min(5, borrador.paso)));
+    setRevisando(Boolean(borrador.revisando));
+    setDireccion(1);
+    setBorrador(null);
+    setError(null);
+    setErrorImagen(null);
+    setAviso(null);
+    setAbierto(true);
+  }
+
+  function descartarBorrador() {
+    if (usuarioId) void borrarBorrador(usuarioId);
+    setBorrador(null);
+    setAviso("Borrador descartado.");
   }
 
   function abrirNuevo() {
+    if (borrador) {
+      continuarBorrador();
+      return;
+    }
     resetForm();
     setError(null);
+    setAviso(null);
     setAbierto(true);
   }
 
@@ -245,7 +306,52 @@ export default function PanelProductosVendedor({
     setEditandoId(p.id);
     setError(null);
     setErrorImagen(null);
+    setPaso(0);
+    setRevisando(false);
+    setDireccion(1);
+    setAviso(null);
     setAbierto(true);
+  }
+
+  function actualizarForm(parcial: Partial<ProductoForm>) {
+    setForm((prev) => ({ ...prev, ...parcial }));
+    setError(null);
+  }
+
+  function continuarPaso() {
+    if (subiendo) return;
+    const mensaje = validarPaso(paso, form);
+    if (mensaje) {
+      setError(mensaje);
+      return;
+    }
+    setError(null);
+    setDireccion(1);
+    if (paso < 5) setPaso(paso + 1);
+    else setRevisando(true);
+  }
+
+  function atrasPaso() {
+    if (subiendo) return;
+    setError(null);
+    if (revisando) {
+      setDireccion(-1);
+      setRevisando(false);
+      setPaso(5);
+      return;
+    }
+    if (paso > 0) {
+      setDireccion(-1);
+      setPaso(paso - 1);
+    }
+  }
+
+  function editarPaso(destino: number) {
+    if (subiendo) return;
+    setError(null);
+    setDireccion(destino < paso ? -1 : 1);
+    setRevisando(false);
+    setPaso(Math.max(0, Math.min(5, destino)));
   }
 
   function pedirBorrar(p: ProductoRow) {
@@ -346,12 +452,17 @@ export default function PanelProductosVendedor({
 
   async function guardarProducto() {
     if (guardandoRef.current || comprimiendoRef.current) return;
+    const eraEdicion = Boolean(editandoId);
     if (!form.nombre.trim()) {
       setError("El nombre es obligatorio.");
+      setPaso(0);
+      setRevisando(false);
       return;
     }
     if (!form.precio_cup || form.precio_cup <= 0) {
       setError("El precio debe ser mayor a 0.");
+      setPaso(3);
+      setRevisando(false);
       return;
     }
     const sb = supabase;
@@ -495,6 +606,12 @@ export default function PanelProductosVendedor({
       setAbierto(false);
       await cargar();
       void sincronizarCatalogo(true);
+      setExito({
+        titulo: eraEdicion ? "Cambios guardados" : "Producto publicado",
+        detalle: eraEdicion
+          ? `${datos.nombre} se actualizó correctamente.`
+          : `${datos.nombre} ya está en tu catálogo.`,
+      });
 
       if (errorFoto) {
         setError(
@@ -512,16 +629,6 @@ export default function PanelProductosVendedor({
   }
 
   const preview = form.miniatura ?? form.fotoActual;
-  const ocupado = subiendo || comprimiendo;
-
-  function alEnfocar(
-    e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
-  ) {
-    const el = e.currentTarget;
-    window.setTimeout(() => {
-      el.scrollIntoView({ block: "center", behavior: "smooth" });
-    }, 250);
-  }
 
   return (
     <div className="space-y-6">
@@ -545,6 +652,34 @@ export default function PanelProductosVendedor({
         </Button>
       </div>
 
+      {borrador && !abierto && (
+        <div className="flex flex-col gap-3 rounded-3xl border border-primary/25 bg-primary/5 p-4 shadow-card sm:flex-row sm:items-center">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+            <Sparkles className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">
+              Tienes un borrador sin terminar
+            </p>
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+              {borrador.form.nombre || "Producto sin nombre"} ·{" "}
+              {borrador.revisando
+                ? "Revisión final"
+                : `Paso ${borrador.paso + 1} de 6`}
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="ghost" size="sm" onClick={descartarBorrador}>
+              Descartar
+            </Button>
+            <Button size="sm" onClick={continuarBorrador}>
+              Continuar
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+      )}
+
       {pendientes > 0 && (
         <div className="rounded-xl border border-warning/50 bg-warning/10 p-4 text-sm">
           {pendientes} producto{pendientes === 1 ? "" : "s"} esperando señal.
@@ -553,8 +688,12 @@ export default function PanelProductosVendedor({
       )}
 
       {aviso && !abierto && (
-        <div className="rounded-xl border border-success/50 bg-success/10 p-4 text-sm text-success">
-          {aviso}
+        <div className="flex items-start gap-2 rounded-2xl border border-success/40 bg-success/10 p-4 text-sm text-success animate-fade-in">
+          <CircleCheckBig
+            className="mt-0.5 size-4 shrink-0"
+            aria-hidden="true"
+          />
+          <span>{aviso}</span>
         </div>
       )}
 
@@ -713,324 +852,54 @@ export default function PanelProductosVendedor({
         </div>
       )}
 
-      {/* Crear/editar producto: mismo patrón de formulario que el registro */}
+      {/* Asistente de creación / edición */}
       {abierto && (
-        <div className="fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-background/95 backdrop-blur-sm">
+        <ProductoWizard
+          editando={Boolean(editandoId)}
+          paso={paso}
+          revisando={revisando}
+          direccion={direccion}
+          form={form}
+          preview={preview}
+          error={error}
+          errorImagen={errorImagen}
+          comprimiendo={comprimiendo}
+          subiendo={subiendo}
+          onCerrar={cerrarWizard}
+          onCambiar={actualizarForm}
+          onContinuar={continuarPaso}
+          onAtras={atrasPaso}
+          onEditarPaso={editarPaso}
+          onPublicar={() => void guardarProducto()}
+          onImagen={(file) => void handleImagen(file)}
+          onQuitarImagen={quitarImagen}
+        />
+      )}
+
+      {exito && (
+        <div className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+0.75rem)] z-[80] mx-auto max-w-md animate-fade-in">
           <div
-            className="flex min-h-full items-end justify-center sm:items-center sm:p-4"
-            onClick={(e) => {
-              if (e.target === e.currentTarget && !subiendo) setAbierto(false);
-            }}
+            role="status"
+            aria-live="polite"
+            className="flex items-center gap-3 rounded-2xl border border-success/30 bg-card/95 p-3.5 shadow-float backdrop-blur-xl"
           >
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label={editandoId ? "Editar producto" : "Nuevo producto"}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full rounded-t-3xl border border-border/70 bg-card shadow-premium animate-fade-in sm:max-w-2xl sm:rounded-3xl"
-            >
-              {/* Cabecera fija */}
-              <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-t-3xl border-b border-border/60 bg-card/90 px-5 py-4 backdrop-blur-xl sm:rounded-t-3xl">
-                <div>
-                  <h2 className="text-xl font-semibold tracking-tight">
-                    {editandoId ? "Editar producto" : "Nuevo producto"}
-                  </h2>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Se publica en tu tienda al guardar.
-                  </p>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => !subiendo && setAbierto(false)}
-                  aria-label="Cerrar"
-                >
-                  <X className="size-5" aria-hidden="true" />
-                </Button>
-              </div>
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!ocupado) guardarProducto();
-                }}
-                className="product-form-pad px-5 py-5"
-              >
-                <div className="grid gap-5">
-                  <label className="grid gap-2 text-sm">
-                    <span className="font-medium">Nombre del producto</span>
-                    <Input
-                      value={form.nombre}
-                      onChange={(e) =>
-                        setForm({ ...form, nombre: e.target.value })
-                      }
-                      onFocus={alEnfocar}
-                      placeholder="Ej. Conserva de mango"
-                      required
-                    />
-                  </label>
-
-                  <label className="grid gap-2 text-sm">
-                    <span className="font-medium">Sector</span>
-                    <Select
-                      value={form.sector}
-                      onChange={(e) =>
-                        setForm({ ...form, sector: e.target.value })
-                      }
-                      onFocus={alEnfocar}
-                    >
-                      {SECTORES.map((s) => (
-                        <option key={s.valor} value={s.valor}>
-                          {s.etiqueta}
-                        </option>
-                      ))}
-                    </Select>
-                  </label>
-
-                  <label className="grid gap-2 text-sm">
-                    <span className="font-medium">Descripción</span>
-                    <Textarea
-                      value={form.descripcion}
-                      onChange={(e) =>
-                        setForm({ ...form, descripcion: e.target.value })
-                      }
-                      onFocus={alEnfocar}
-                      rows={3}
-                      placeholder="Describe tu producto..."
-                    />
-                  </label>
-
-                  <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-                    <label className="grid gap-2 text-sm">
-                      <span className="font-medium">Precio (CUP)</span>
-                      <Input
-                        type="number"
-                        min="0"
-                        inputMode="numeric"
-                        value={form.precio_cup}
-                        onChange={(e) =>
-                          setForm({
-                            ...form,
-                            precio_cup: Number(e.target.value) || 0,
-                          })
-                        }
-                        onFocus={alEnfocar}
-                        placeholder="0"
-                      />
-                    </label>
-                    <label className="flex items-end gap-2 pb-3 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={form.destacado}
-                        onChange={(e) =>
-                          setForm({ ...form, destacado: e.target.checked })
-                        }
-                        className="size-4 rounded border text-primary"
-                      />
-                      <span className="font-medium">Destacar en catálogo</span>
-                    </label>
-                  </div>
-
-                  {/* Subidor de imagen */}
-                  <div className="grid gap-2">
-                    <span className="text-sm font-medium">Imagen del producto</span>
-
-                    {preview ? (
-                      <div className="flex items-center gap-3 rounded-2xl border border-border/70 bg-muted/30 p-3">
-                        <img
-                          src={preview}
-                          alt="Vista previa"
-                          className="size-24 shrink-0 rounded-xl border border-border/70 object-cover"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium">
-                            {form.nombre || "Imagen del producto"}
-                          </p>
-                          {form.blob ? (
-                            <p className="text-xs text-muted-foreground">
-                              {form.ancho}×{form.alto}px ·{" "}
-                              {formatoPeso(form.pesoOriginal)} →{" "}
-                              {formatoPeso(form.pesoBytes)}
-                            </p>
-                          ) : (
-                            <p className="text-xs text-muted-foreground">
-                              Imagen actual
-                            </p>
-                          )}
-                          <div className="mt-2 flex gap-2">
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => inputGaleria.current?.click()}
-                            >
-                              Cambiar
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              className="text-destructive"
-                              onClick={quitarImagen}
-                            >
-                              Quitar
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <div
-                        onDragOver={(e) => {
-                          e.preventDefault();
-                          setArrastrando(true);
-                        }}
-                        onDragLeave={() => setArrastrando(false)}
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          setArrastrando(false);
-                          const file = e.dataTransfer.files?.[0];
-                          if (file) handleImagen(file);
-                        }}
-                        className={cn(
-                          "rounded-2xl border-2 border-dashed p-5 text-center transition-colors",
-                          arrastrando
-                            ? "border-primary bg-primary/10"
-                            : "border-border"
-                        )}
-                      >
-                        {comprimiendo ? (
-                          <div className="flex flex-col items-center gap-2 py-2">
-                            <Loader2
-                              className="size-8 animate-spin text-primary"
-                              aria-hidden="true"
-                            />
-                            <p className="text-sm font-medium">
-                              Comprimiendo imagen…
-                            </p>
-                          </div>
-                        ) : (
-                          <>
-                            <ImageIcon
-                              className="mx-auto mb-2 size-10 opacity-40"
-                              aria-hidden="true"
-                            />
-                            <p className="text-sm font-medium">
-                              Arrastra una foto o elige una opción
-                            </p>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                              Se comprime automáticamente antes de subir
-                            </p>
-                            <div className="mt-3 flex justify-center gap-2">
-                              <Button
-                                type="button"
-                                size="sm"
-                                onClick={() => inputCamara.current?.click()}
-                              >
-                                <Camera
-                                  className="size-4 mr-1"
-                                  aria-hidden="true"
-                                />
-                                Cámara
-                              </Button>
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                onClick={() => inputGaleria.current?.click()}
-                              >
-                                <UploadCloud
-                                  className="size-4 mr-1"
-                                  aria-hidden="true"
-                                />
-                                Galería
-                              </Button>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    )}
-
-                    <input
-                      ref={inputGaleria}
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handleImagen(file);
-                        e.target.value = "";
-                      }}
-                    />
-                    <input
-                      ref={inputCamara}
-                      type="file"
-                      accept="image/*"
-                      capture="environment"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handleImagen(file);
-                        e.target.value = "";
-                      }}
-                    />
-
-                    {errorImagen && (
-                      <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
-                        {errorImagen}
-                      </p>
-                    )}
-                  </div>
-
-                  {error && (
-                    <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
-                      {error}
-                    </p>
-                  )}
-                </div>
-
-                <div className="mt-5 flex flex-wrap justify-end gap-3 border-t pt-5">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => !subiendo && setAbierto(false)}
-                    disabled={subiendo}
-                  >
-                    Cancelar
-                  </Button>
-                  <Button
-                    type="submit"
-                    size="lg"
-                    disabled={ocupado || !form.nombre.trim()}
-                  >
-                    {subiendo ? (
-                      <>
-                        <Loader2
-                          className="size-4 animate-spin mr-2"
-                          aria-hidden="true"
-                        />
-                        Guardando…
-                      </>
-                    ) : comprimiendo ? (
-                      <>
-                        <Loader2
-                          className="size-4 animate-spin mr-2"
-                          aria-hidden="true"
-                        />
-                        Preparando…
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2
-                          className="size-4 mr-2"
-                          aria-hidden="true"
-                        />
-                        Guardar producto
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </form>
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-success/10 text-success">
+              <CircleCheckBig className="size-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">{exito.titulo}</p>
+              <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                {exito.detalle}
+              </p>
             </div>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setExito(null)}
+              aria-label="Cerrar confirmación"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </Button>
           </div>
         </div>
       )}
