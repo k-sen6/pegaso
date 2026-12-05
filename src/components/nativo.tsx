@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useTheme } from "next-themes";
+import { ES_APK } from "@/lib/base";
 import { actualizarRed } from "@/store/red";
 import { procesarPendientes } from "@/lib/outbox";
 import { sincronizarCatalogo } from "@/lib/catalogo";
@@ -27,6 +28,28 @@ export function Nativo() {
       }
     })();
   }, [resolvedTheme]);
+
+  useEffect(() => {
+    const enApp =
+      ES_APK || window.matchMedia("(display-mode: standalone)").matches;
+    if (!enApp) return;
+
+    function bloquearMenu(event: MouseEvent) {
+      const objetivo = event.target;
+      if (
+        objetivo instanceof Element &&
+        objetivo.closest(
+          "input, textarea, select, [contenteditable='true']"
+        )
+      ) {
+        return;
+      }
+      event.preventDefault();
+    }
+
+    document.addEventListener("contextmenu", bloquearMenu, { passive: false });
+    return () => document.removeEventListener("contextmenu", bloquearMenu);
+  }, []);
 
   useEffect(() => {
     let limpiar: (() => void) | undefined;

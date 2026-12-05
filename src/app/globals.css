@@ -10,6 +10,7 @@
 
 :root {
   --radius: 1rem;
+  --bottom-nav-space: 0px;
 
   /* === Modo claro === */
   --background: #eef1e6;
@@ -60,6 +61,16 @@
   --shadow-premium: 0 2px 4px rgb(0 0 0 / 0.28), 0 18px 44px rgb(0 0 0 / 0.38), inset 0 1px 0 rgb(255 255 255 / 0.08);
   --shadow-premium-hover: 0 4px 10px rgb(0 0 0 / 0.32), 0 28px 70px rgb(0 0 0 / 0.46), inset 0 1px 0 rgb(255 255 255 / 0.1);
   --shadow-float: 0 16px 48px rgb(0 0 0 / 0.45), 0 2px 8px rgb(0 0 0 / 0.3);
+}
+
+.es-apk {
+  --bottom-nav-space: calc(112px + env(safe-area-inset-bottom));
+}
+
+@media (display-mode: standalone) {
+  :root {
+    --bottom-nav-space: calc(112px + env(safe-area-inset-bottom));
+  }
 }
 
 @theme inline {
@@ -151,12 +162,27 @@
     outline-offset: 2px;
   }
 
-  button,
-  a,
-  nav,
-  header {
+  html,
+  body {
     -webkit-user-select: none;
     user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+  }
+
+  input,
+  textarea,
+  select,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  img,
+  svg {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
   }
 }
 
@@ -370,12 +396,6 @@
   display: flex !important;
 }
 
-@supports (padding: env(safe-area-inset-bottom)) {
-  .bottom-nav-app {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-}
-
 /* La APK usa edge-to-edge: la cabecera gestiona el inset superior. */
 .es-apk .pt-safe {
   padding-top: env(safe-area-inset-top);
@@ -395,6 +415,14 @@ img {
 
 .safe-area-bottom {
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+.main-safe {
+  padding-bottom: var(--bottom-nav-space);
+}
+
+.footer-safe {
+  padding-bottom: max(3rem, var(--bottom-nav-space));
 }
 
 /* Aseguramos que la variable CSS esté disponible para el modal */

@@ -3,23 +3,21 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 
+const TILE = "#B9D36B";
+const GLYPH = "#10150C";
+const BG = "#090D08";
+
 const GLIFO = `
-<g fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+<g fill="none" stroke="${GLYPH}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
   <path d="M11 6v13.2"/>
   <path d="M11 6h4.5a3.55 3.55 0 0 1 0 7.1H11"/>
   <path d="M2.6 7.2c3.2-2.3 6-2.9 7.8-1.4 1.7 1.3 1 3.1-.5 4.2-1.3.9-2.7.8-4.4-.3"/>
   <path d="M2.6 7.2l2.4 2.4-1.4 1.8"/>
 </g>`;
 
-const DEFS = `<defs>
-<linearGradient id="g" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-  <stop offset="0" stop-color="#6E8A4A"/><stop offset="1" stop-color="#4F6B2E"/>
-</linearGradient>
-</defs>`;
-
 function iconoLegacy() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${DEFS}
-    <rect width="24" height="24" rx="5.4" fill="url(#g)"/>
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <rect width="24" height="24" rx="5.4" fill="${TILE}"/>
     <g transform="translate(2.6 2.6) scale(0.78)">${GLIFO}</g>
   </svg>`;
 }
@@ -30,24 +28,15 @@ function iconoAdaptativo() {
   </svg>`;
 }
 
-function splash(ancho, alto) {
-  const lado = Math.round(Math.min(ancho, alto) * 0.30);
+function splash(ancho, alto, factor = 0.30) {
+  const lado = Math.round(Math.min(ancho, alto) * factor);
   const x = (ancho - lado) / 2;
   const y = (alto - lado) / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${ancho}" height="${alto}" viewBox="0 0 ${ancho} ${alto}">
-    <defs>
-      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#6E8A4A"/><stop offset="1" stop-color="#4F6B2E"/>
-      </linearGradient>
-      <radialGradient id="brillo" cx="50%" cy="50%" r="50%">
-        <stop offset="0" stop-color="#4F6B2E" stop-opacity="0.22"/>
-        <stop offset="1" stop-color="#0B0F0A" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <rect width="${ancho}" height="${alto}" fill="#0B0F0A"/>
-    <circle cx="${ancho / 2}" cy="${alto / 2}" r="${lado * 1.15}" fill="url(#brillo)"/>
+    <rect width="${ancho}" height="${alto}" fill="${BG}"/>
+    <circle cx="${ancho / 2}" cy="${alto / 2}" r="${lado * 1.15}" fill="${TILE}" opacity="0.10"/>
     <g transform="translate(${x} ${y}) scale(${lado / 24})">
-      <rect width="24" height="24" rx="5.4" fill="url(#g)"/>
+      <rect width="24" height="24" rx="5.4" fill="${TILE}"/>
       <g transform="translate(2.6 2.6) scale(0.78)">${GLIFO}</g>
     </g>
   </svg>`;
@@ -94,14 +83,14 @@ for (const [dens, [w, h]] of Object.entries(SPLASH)) {
 }
 
 await png(splash(1080, 1920), 1080, 1920, `${base}/drawable/splash.png`);
-await png(splash(512, 512), 512, 512, `${base}/drawable/splash_logo.png`);
+await png(splash(512, 512, 0.24), 512, 512, `${base}/drawable/splash_logo.png`);
 
-// Icono adaptativo: fondo degradado + glifo blanco.
+// Icono adaptativo: fondo lima + glifo oscuro.
 writeFileSync(
   `${base}/drawable/ic_launcher_background.xml`,
   `<?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-  <gradient android:angle="315" android:startColor="#6E8A4A" android:endColor="#4F6B2E"/>
+  <solid android:color="${TILE}"/>
 </shape>
 `
 );

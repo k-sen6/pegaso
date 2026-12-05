@@ -3,9 +3,12 @@
 import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 
+const TILE = "#B9D36B";
+const GLYPH = "#10150C";
+
 const base = `
-<rect width="24" height="24" fill="url(#g)"/>
-<g fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+<rect width="24" height="24" fill="${TILE}"/>
+<g fill="none" stroke="${GLYPH}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
   <path d="M11 6v13.2"/>
   <path d="M11 6h4.5a3.55 3.55 0 0 1 0 7.1H11"/>
   <path d="M2.6 7.2c3.2-2.3 6-2.9 7.8-1.4 1.7 1.3 1 3.1-.5 4.2-1.3.9-2.7.8-4.4-.3"/>
@@ -16,17 +19,14 @@ function svg(paraMaskable = false) {
   const grupo = paraMaskable
     ? `<g transform="translate(3.4 3.4) scale(0.72)">${base}</g>`
     : base;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-<defs><linearGradient id="g" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-<stop offset="0" stop-color="#6E8A4A"/><stop offset="1" stop-color="#4F6B2E"/>
-</linearGradient></defs>${grupo}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${grupo}</svg>`;
 }
 
 async function raster(nombre, size, paraMaskable) {
   const ruta = `public/icons/${nombre}`;
   await sharp(Buffer.from(svg(paraMaskable)), { density: 96 })
     .resize(size, size)
-    .flatten({ background: "#4F6B2E" })
+    .flatten({ background: TILE })
     .png({ compressionLevel: 9 })
     .toBuffer()
     .then((b) => writeFileSync(ruta, b));

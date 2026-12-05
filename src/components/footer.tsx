@@ -13,7 +13,7 @@ const ENLACES = [
 export function Footer() {
   return (
     <footer className="mt-10 rounded-t-[2rem] border-t border-border/70 bg-card">
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-12 text-sm sm:px-6 md:grid-cols-12 lg:px-8">
+      <div className="footer-safe mx-auto grid max-w-[1200px] gap-10 px-4 pt-12 text-sm sm:px-6 md:grid-cols-12 lg:px-8">
         <div className="md:col-span-5">
           <p className="text-base font-semibold tracking-tight">Pegaso</p>
           <p className="mt-2 max-w-sm leading-relaxed text-muted-foreground">
