@@ -3,12 +3,8 @@ import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
-import { BottomNav } from "@/components/layout/bottom-nav";
-import { CartSheet } from "@/components/carrito/cart-sheet";
+import { AppShell } from "@/components/app-shell";
 import { Nativo } from "@/components/nativo";
-import { OfflineBanner } from "@/components/offline-banner";
 import { BASE, ES_APK } from "@/lib/base";
 
 const geistSans = Geist({
@@ -56,14 +52,7 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         <Providers>
           <Nativo />
-          <OfflineBanner />
-          <div className="flex min-h-dvh flex-col">
-            <Header />
-            <main className="main-safe flex-1">{children}</main>
-            <Footer />
-            <BottomNav />
-            <CartSheet />
-          </div>
+          <AppShell>{children}</AppShell>
         </Providers>
         {!ES_APK && (
           <Script

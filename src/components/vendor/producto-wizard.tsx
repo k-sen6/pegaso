@@ -18,10 +18,10 @@ import {
   Sprout,
   UploadCloud,
   Wrench,
-  X,
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ConnectionIndicator } from "@/components/connection-indicator";
 import { Input, Textarea } from "@/components/ui/input";
 import { cn } from "cn";
 import { formatoPeso } from "@/lib/compresor";
@@ -128,38 +128,41 @@ export function ProductoWizard({
   }
 
   return (
-    <div className="fixed inset-0 z-[60] bg-background/95 backdrop-blur-sm">
-      <div className="flex h-[100dvh] items-end justify-center sm:items-center sm:p-4">
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={editando ? "Editar producto" : "Nuevo producto"}
-          className="flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden rounded-t-[2rem] border border-border/70 bg-card shadow-premium animate-fade-in sm:h-auto sm:max-h-[min(90dvh,880px)] sm:max-w-3xl sm:rounded-[2rem]"
-        >
-          <div className="shrink-0 border-b border-border/60 bg-card/95 px-5 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)] backdrop-blur-xl sm:px-7 sm:pt-5">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
-                  {revisando
-                    ? "Revisión final"
-                    : `Paso ${paso + 1} de ${PASOS_PRODUCTO}`}
-                </p>
-                <h2 className="mt-1 text-lg font-semibold tracking-[-0.03em]">
-                  {editando ? "Editar producto" : "Crear producto"}
-                </h2>
-              </div>
+    <section
+      className="flex h-dvh w-full flex-col overflow-hidden bg-background"
+      aria-label={editando ? "Editar producto" : "Nuevo producto"}
+    >
+      <div className="shrink-0 border-b border-border/60 bg-background/95 px-4 pb-4 pt-[calc(env(safe-area-inset-top)+0.9rem)] backdrop-blur-xl sm:px-7 sm:pt-5">
+        <div className="mx-auto w-full max-w-2xl">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
+                {revisando
+                  ? "Revisión final"
+                  : `Paso ${paso + 1} de ${PASOS_PRODUCTO}`}
+              </p>
+              <h2
+                id="producto-wizard-titulo"
+                className="mt-1 text-lg font-semibold tracking-[-0.03em]"
+              >
+                {editando ? "Editar producto" : "Crear producto"}
+              </h2>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <ConnectionIndicator className="hidden sm:inline-flex" />
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 onClick={onCerrar}
                 disabled={subiendo}
-                aria-label="Cerrar y guardar borrador"
-                title="Cerrar y guardar borrador"
+                aria-label="Volver y guardar borrador"
+                title="Volver y guardar borrador"
               >
-                <X className="size-5" aria-hidden="true" />
+                <ArrowLeft className="size-5" aria-hidden="true" />
               </Button>
             </div>
+          </div>
 
             <div className="mt-4 flex items-center gap-3">
               <div
@@ -192,8 +195,9 @@ export function ProductoWizard({
               ))}
             </div>
           </div>
+        </div>
 
-          <form
+        <form
             onSubmit={(e) => {
               e.preventDefault();
               if (subiendo || comprimiendo) return;
@@ -383,9 +387,7 @@ export function ProductoWizard({
               e.target.value = "";
             }}
           />
-        </div>
-      </div>
-    </div>
+    </section>
   );
 }
 

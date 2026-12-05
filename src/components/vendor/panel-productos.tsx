@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   CircleCheckBig,
@@ -9,43 +11,23 @@ import {
   Plus,
   Sparkles,
   Trash2,
-  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ProductoWizard } from "@/components/vendor/producto-wizard";
 import { supabase } from "@/lib/supabase";
-import { comprimirFoto } from "@/lib/compresor";
 import { asegurarPerfilVendedor } from "@/lib/auth";
-import { subirFoto } from "@/lib/subida";
 import { nuevoPendiente, procesarPendientes } from "@/lib/outbox";
 import { guardarPendiente, listarPendientes } from "@/lib/db-local";
 import { sincronizarCatalogo } from "@/lib/catalogo";
 import { rutaLocal } from "@/lib/base";
-import { conTiempo, esDuplicado, nuevoId } from "@/lib/ids";
+import { esDuplicado } from "@/lib/ids";
 import { formatoPrecioCup } from "@/lib/precio";
 import { SECTOR_LABELS } from "@/lib/perfil-opciones";
-import {
-  FORM_VACIO,
-  formTieneDatos,
-  validarPaso,
-  type ProductoForm,
-} from "@/lib/producto-form";
+import { formTieneDatos } from "@/lib/producto-form";
 import {
   borrarBorrador,
-  guardarBorrador,
   leerBorrador,
   type BorradorProducto,
 } from "@/lib/borrador-producto";
-
-function slugProducto(nombre: string): string {
-  const base = nombre
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  return `${base || "producto"}-${Date.now().toString(36)}`;
-}
 
 interface ProductoRow {
   id: string;
@@ -64,49 +46,19 @@ export default function PanelProductosVendedor({
 }: {
   mostrarTitulo?: boolean;
 }) {
+  const router = useRouter();
   const [productos, setProductos] = useState<ProductoRow[]>([]);
   const [fotos, setFotos] = useState<Map<string, string>>(new Map());
   const [cargando, setCargando] = useState(true);
-  const [abierto, setAbierto] = useState(false);
-  const [editandoId, setEditandoId] = useState<string | null>(null);
-  const [form, setForm] = useState<ProductoForm>(FORM_VACIO);
-  const [subiendo, setSubiendo] = useState(false);
-  const [comprimiendo, setComprimiendo] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
-  const [errorImagen, setErrorImagen] = useState<string | null>(null);
   const [pendientes, setPendientes] = useState(0);
   const [aBorrar, setABorrar] = useState<ProductoRow | null>(null);
   const [borrando, setBorrando] = useState(false);
   const [usuarioId, setUsuarioId] = useState<string | null>(null);
-  const [paso, setPaso] = useState(0);
-  const [revisando, setRevisando] = useState(false);
-  const [direccion, setDireccion] = useState<1 | -1>(1);
   const [borrador, setBorrador] = useState<BorradorProducto | null>(null);
-  const [exito, setExito] = useState<{
-    titulo: string;
-    detalle: string;
-  } | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const guardandoRef = useRef(false);
   const borrandoRef = useRef(false);
-  const comprimiendoRef = useRef(false);
-
-  const cerrarWizard = useCallback(() => {
-    if (subiendo) return;
-    if (!editandoId && usuarioId && formTieneDatos(form)) {
-      const actual: BorradorProducto = {
-        form,
-        paso,
-        revisando,
-        actualizado: Date.now(),
-      };
-      void guardarBorrador(usuarioId, { form, paso, revisando });
-      setBorrador(actual);
-    }
-    setAbierto(false);
-    setError(null);
-  }, [subiendo, editandoId, usuarioId, form, paso, revisando]);
 
   useEffect(() => {
     cargar();
@@ -130,24 +82,6 @@ export default function PanelProductosVendedor({
       activo = false;
     };
   }, [usuarioId]);
-
-  useEffect(() => {
-    if (!abierto || editandoId || !usuarioId || subiendo) return;
-    const temporizador = window.setTimeout(() => {
-      if (!formTieneDatos(form)) {
-        void borrarBorrador(usuarioId);
-        return;
-      }
-      void guardarBorrador(usuarioId, { form, paso, revisando });
-    }, 700);
-    return () => window.clearTimeout(temporizador);
-  }, [abierto, editandoId, usuarioId, subiendo, form, paso, revisando]);
-
-  useEffect(() => {
-    if (!exito) return;
-    const temporizador = window.setTimeout(() => setExito(null), 4500);
-    return () => window.clearTimeout(temporizador);
-  }, [exito]);
 
   useEffect(() => {
     let activo = true;
@@ -174,16 +108,6 @@ export default function PanelProductosVendedor({
       window.removeEventListener("online", alVolver);
     };
   }, []);
-
-  // Solo captura Escape para cerrar; no se bloquea el scroll del cuerpo.
-  useEffect(() => {
-    if (!abierto) return;
-    const alEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") cerrarWizard();
-    };
-    window.addEventListener("keydown", alEscape);
-    return () => window.removeEventListener("keydown", alEscape);
-  }, [abierto, cerrarWizard]);
 
   useEffect(() => {
     if (!aBorrar) return;
@@ -250,30 +174,8 @@ export default function PanelProductosVendedor({
     }
   }
 
-  function resetForm() {
-    setForm(FORM_VACIO);
-    setEditandoId(null);
-    setErrorImagen(null);
-    setPaso(0);
-    setRevisando(false);
-    setDireccion(1);
-    if (usuarioId) {
-      setBorrador(null);
-      void borrarBorrador(usuarioId);
-    }
-  }
-
   function continuarBorrador() {
-    if (!borrador) return;
-    setForm(borrador.form);
-    setPaso(Math.max(0, Math.min(5, borrador.paso)));
-    setRevisando(Boolean(borrador.revisando));
-    setDireccion(1);
-    setBorrador(null);
-    setError(null);
-    setErrorImagen(null);
-    setAviso(null);
-    setAbierto(true);
+    router.push("/mi-cuenta/productos/nuevo");
   }
 
   function descartarBorrador() {
@@ -282,76 +184,8 @@ export default function PanelProductosVendedor({
     setAviso("Borrador descartado.");
   }
 
-  function abrirNuevo() {
-    if (borrador) {
-      continuarBorrador();
-      return;
-    }
-    resetForm();
-    setError(null);
-    setAviso(null);
-    setAbierto(true);
-  }
-
   function editar(p: ProductoRow) {
-    setForm({
-      ...FORM_VACIO,
-      nombre: p.nombre,
-      descripcion: p.descripcion,
-      precio_cup: p.precio_cup,
-      sector: p.sector,
-      destacado: p.destacado,
-      fotoActual: fotos.get(p.id) ?? null,
-    });
-    setEditandoId(p.id);
-    setError(null);
-    setErrorImagen(null);
-    setPaso(0);
-    setRevisando(false);
-    setDireccion(1);
-    setAviso(null);
-    setAbierto(true);
-  }
-
-  function actualizarForm(parcial: Partial<ProductoForm>) {
-    setForm((prev) => ({ ...prev, ...parcial }));
-    setError(null);
-  }
-
-  function continuarPaso() {
-    if (subiendo) return;
-    const mensaje = validarPaso(paso, form);
-    if (mensaje) {
-      setError(mensaje);
-      return;
-    }
-    setError(null);
-    setDireccion(1);
-    if (paso < 5) setPaso(paso + 1);
-    else setRevisando(true);
-  }
-
-  function atrasPaso() {
-    if (subiendo) return;
-    setError(null);
-    if (revisando) {
-      setDireccion(-1);
-      setRevisando(false);
-      setPaso(5);
-      return;
-    }
-    if (paso > 0) {
-      setDireccion(-1);
-      setPaso(paso - 1);
-    }
-  }
-
-  function editarPaso(destino: number) {
-    if (subiendo) return;
-    setError(null);
-    setDireccion(destino < paso ? -1 : 1);
-    setRevisando(false);
-    setPaso(Math.max(0, Math.min(5, destino)));
+    router.push(`/mi-cuenta/productos/editar/?id=${encodeURIComponent(p.id)}`);
   }
 
   function pedirBorrar(p: ProductoRow) {
@@ -399,241 +233,9 @@ export default function PanelProductosVendedor({
     }
   }
 
-  async function handleImagen(file: File) {
-    if (comprimiendoRef.current) return;
-    comprimiendoRef.current = true;
-    setErrorImagen(null);
-    setComprimiendo(true);
-    try {
-      const res = await comprimirFoto(file);
-      setForm((prev) => ({
-        ...prev,
-        blob: res.blob,
-        cardBlob: res.cardBlob,
-        thumbBlob: res.thumbBlob,
-        fotoId: nuevoId(),
-        miniatura: res.miniatura,
-        pesoBytes: res.pesoBytes,
-        pesoCard: res.pesoCard,
-        pesoThumb: res.pesoThumb,
-        pesoOriginal: res.pesoOriginal,
-        ancho: res.ancho,
-        alto: res.alto,
-        quitarFoto: false,
-      }));
-    } catch (e) {
-      setErrorImagen(
-        e instanceof Error ? e.message : "No se pudo procesar la imagen."
-      );
-    } finally {
-      comprimiendoRef.current = false;
-      setComprimiendo(false);
-    }
-  }
-
-  function quitarImagen() {
-    setForm((prev) => ({
-      ...prev,
-      blob: null,
-      cardBlob: null,
-      thumbBlob: null,
-      fotoId: null,
-      miniatura: null,
-      pesoBytes: 0,
-      pesoCard: 0,
-      pesoThumb: 0,
-      pesoOriginal: 0,
-      ancho: 0,
-      alto: 0,
-      quitarFoto: Boolean(prev.fotoActual),
-    }));
-    setErrorImagen(null);
-  }
-
-  async function guardarProducto() {
-    if (guardandoRef.current || comprimiendoRef.current) return;
-    const eraEdicion = Boolean(editandoId);
-    if (!form.nombre.trim()) {
-      setError("El nombre es obligatorio.");
-      setPaso(0);
-      setRevisando(false);
-      return;
-    }
-    if (!form.precio_cup || form.precio_cup <= 0) {
-      setError("El precio debe ser mayor a 0.");
-      setPaso(3);
-      setRevisando(false);
-      return;
-    }
-    const sb = supabase;
-    if (!sb) {
-      setError("Backend no disponible.");
-      return;
-    }
-
-    guardandoRef.current = true;
-    setSubiendo(true);
-    setError(null);
-    setAviso(null);
-
-    try {
-      const {
-        data: { user },
-      } = await sb.auth.getUser();
-      if (!user) {
-        setError("No hay sesión de usuario activa.");
-        return;
-      }
-      let vendedorId: string;
-      try {
-        vendedorId = await asegurarPerfilVendedor(user, null);
-      } catch {
-        setError("No se pudo preparar tu perfil de vendedor.");
-        return;
-      }
-
-      const productoId = editandoId ?? nuevoId();
-      const fotoId = form.fotoId ?? (form.blob ? nuevoId() : null);
-      const datos = {
-        nombre: form.nombre.trim(),
-        descripcion: form.descripcion.trim(),
-        precio_cup: form.precio_cup,
-        sector: form.sector,
-        destacado: form.destacado,
-        vendedor_id: vendedorId,
-        slug: editandoId ? undefined : slugProducto(form.nombre),
-      };
-      const fotoPendiente =
-        form.blob && form.cardBlob && form.thumbBlob
-          ? {
-              full: form.blob,
-              card: form.cardBlob,
-              thumb: form.thumbBlob,
-              ancho: form.ancho,
-              alto: form.alto,
-              peso: form.pesoBytes,
-              preview: form.miniatura ?? "",
-            }
-          : undefined;
-
-      if (!navigator.onLine) {
-        await guardarPendiente(
-          nuevoPendiente(
-            editandoId ? "producto-editar" : "producto-crear",
-            datos,
-            {
-              productoId,
-              fotoId: fotoId ?? undefined,
-              foto: fotoPendiente,
-              quitarFoto: form.quitarFoto,
-            }
-          )
-        );
-        setPendientes((await listarPendientes()).length);
-        resetForm();
-        setAbierto(false);
-        setAviso(
-          "Guardado sin conexión. Se publicará solo cuando vuelva la señal."
-        );
-        return;
-      }
-
-      const urls =
-        form.blob && form.cardBlob && form.thumbBlob && fotoId
-          ? await conTiempo(
-              subirFoto(
-                sb,
-                user.id,
-                {
-                  full: form.blob,
-                  card: form.cardBlob,
-                  thumb: form.thumbBlob,
-                },
-                `${user.id}/${productoId}-${fotoId}`
-              ),
-              90000,
-              "La subida de la foto tardó demasiado. Revisa la señal e intenta de nuevo."
-            )
-          : null;
-      let errorFoto: string | null = null;
-
-      const productoData = {
-        nombre: datos.nombre,
-        descripcion: datos.descripcion,
-        precio_cup: datos.precio_cup,
-        sector: datos.sector,
-        destacado: datos.destacado,
-        vendedor_id: vendedorId,
-      };
-
-      if (editandoId) {
-        const { error: errUpdate } = await sb
-          .from("productos")
-          .update(productoData)
-          .eq("id", editandoId);
-        if (errUpdate) throw errUpdate;
-      } else {
-        const { error: err } = await sb.from("productos").insert({
-          id: productoId,
-          ...productoData,
-          slug: datos.slug!,
-        });
-        if (err && !esDuplicado(err)) throw err;
-      }
-
-      if (urls && fotoId) {
-        if (editandoId) {
-          await sb.from("fotos").delete().eq("producto_id", productoId);
-        }
-        const { error: errFoto } = await sb.from("fotos").insert({
-          id: fotoId,
-          producto_id: productoId,
-          nombre_producto: datos.nombre,
-          url: urls.url,
-          card_url: urls.cardUrl,
-          thumb_url: urls.thumbUrl,
-          peso_bytes: form.pesoBytes,
-          ancho: form.ancho,
-          alto: form.alto,
-          estado: "sincronizada",
-        });
-        if (errFoto && !esDuplicado(errFoto)) errorFoto = errFoto.message;
-      } else if (form.quitarFoto && editandoId) {
-        await sb.from("fotos").delete().eq("producto_id", productoId);
-      }
-
-      resetForm();
-      setAbierto(false);
-      await cargar();
-      void sincronizarCatalogo(true);
-      setExito({
-        titulo: eraEdicion ? "Cambios guardados" : "Producto publicado",
-        detalle: eraEdicion
-          ? `${datos.nombre} se actualizó correctamente.`
-          : `${datos.nombre} ya está en tu catálogo.`,
-      });
-
-      if (errorFoto) {
-        setError(
-          `El producto se guardó, pero la foto no: ${errorFoto}. Intenta de nuevo.`
-        );
-      }
-    } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "No se pudo guardar el producto."
-      );
-    } finally {
-      guardandoRef.current = false;
-      setSubiendo(false);
-    }
-  }
-
-  const preview = form.miniatura ?? form.fotoActual;
-
   return (
     <div className="space-y-6">
-      {/* Encabezado */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         {mostrarTitulo && (
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Mis productos</h1>
@@ -642,17 +244,15 @@ export default function PanelProductosVendedor({
             </p>
           </div>
         )}
-        <Button
-          onClick={abrirNuevo}
-          className="btn-premium h-[48px] px-6"
-          disabled={subiendo}
-        >
-          <Plus className="size-5 mr-2" aria-hidden="true" />
-          Nuevo producto
+        <Button asChild className="btn-premium h-[48px] px-6">
+          <Link href="/mi-cuenta/productos/nuevo">
+            <Plus className="mr-2 size-5" aria-hidden="true" />
+            Nuevo producto
+          </Link>
         </Button>
       </div>
 
-      {borrador && !abierto && (
+      {borrador && (
         <div className="flex flex-col gap-3 rounded-3xl border border-primary/25 bg-primary/5 p-4 shadow-card sm:flex-row sm:items-center">
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
             <Sparkles className="size-5" aria-hidden="true" />
@@ -687,7 +287,7 @@ export default function PanelProductosVendedor({
         </div>
       )}
 
-      {aviso && !abierto && (
+      {aviso && (
         <div className="flex items-start gap-2 rounded-2xl border border-success/40 bg-success/10 p-4 text-sm text-success animate-fade-in">
           <CircleCheckBig
             className="mt-0.5 size-4 shrink-0"
@@ -697,13 +297,12 @@ export default function PanelProductosVendedor({
         </div>
       )}
 
-      {error && !abierto && (
-        <div className="rounded-xl border border-destructive/50 bg-destructive/10 p-4 text-destructive text-sm">
+      {error && (
+        <div className="rounded-xl border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive">
           {error}
         </div>
       )}
 
-      {/* Lista de productos */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cargando ? (
           <div className="col-span-full flex h-64 animate-pulse items-center justify-center rounded-2xl bg-muted">
@@ -711,10 +310,12 @@ export default function PanelProductosVendedor({
           </div>
         ) : productos.length === 0 ? (
           <div className="col-span-full flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/80 bg-muted/20 py-16 text-muted-foreground">
-            <Plus className="size-12 mb-3 opacity-50" aria-hidden="true" />
+            <Plus className="mb-3 size-12 opacity-50" aria-hidden="true" />
             <p>Aún no tienes productos</p>
-            <Button onClick={abrirNuevo} className="mt-4">
-              Agregar primer producto
+            <Button asChild className="mt-4">
+              <Link href="/mi-cuenta/productos/nuevo">
+                Agregar primer producto
+              </Link>
             </Button>
           </div>
         ) : (
@@ -737,21 +338,21 @@ export default function PanelProductosVendedor({
                 )}
               </div>
               <div className="px-2 pb-2 pt-3">
-                <div className="flex items-start justify-between gap-2 mb-1">
-                  <h3 className="font-semibold text-lg leading-snug truncate">
+                <div className="mb-1 flex items-start justify-between gap-2">
+                  <h3 className="truncate text-lg font-semibold leading-snug">
                     {p.nombre}
                   </h3>
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {new Date(p.created_at).toLocaleDateString("es-ES")}
                   </span>
                 </div>
-                <p className="text-2xl font-bold text-primary mb-2">
+                <p className="mb-2 text-2xl font-bold text-primary">
                   {formatoPrecioCup(p.precio_cup)}
                 </p>
-                <p className="text-sm text-muted-foreground line-clamp-2 mb-1">
+                <p className="mb-1 line-clamp-2 text-sm text-muted-foreground">
                   {p.descripcion}
                 </p>
-                <p className="text-xs text-muted-foreground mb-4">
+                <p className="mb-4 text-xs text-muted-foreground">
                   {SECTOR_LABELS[p.sector] ?? p.sector}
                 </p>
                 <div className="flex gap-2">
@@ -761,7 +362,7 @@ export default function PanelProductosVendedor({
                     onClick={() => editar(p)}
                     className="flex-1"
                   >
-                    <Edit3 className="size-4 mr-1" aria-hidden="true" />
+                    <Edit3 className="mr-1 size-4" aria-hidden="true" />
                     Editar
                   </Button>
                   <Button
@@ -781,7 +382,6 @@ export default function PanelProductosVendedor({
         )}
       </div>
 
-      {/* Confirmar borrado */}
       {aBorrar && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
           <div
@@ -835,71 +435,19 @@ export default function PanelProductosVendedor({
                 {borrando ? (
                   <>
                     <Loader2
-                      className="size-4 mr-2 animate-spin"
+                      className="mr-2 size-4 animate-spin"
                       aria-hidden="true"
                     />
                     Borrando…
                   </>
                 ) : (
                   <>
-                    <Trash2 className="size-4 mr-2" aria-hidden="true" />
+                    <Trash2 className="mr-2 size-4" aria-hidden="true" />
                     Eliminar
                   </>
                 )}
               </Button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Asistente de creación / edición */}
-      {abierto && (
-        <ProductoWizard
-          editando={Boolean(editandoId)}
-          paso={paso}
-          revisando={revisando}
-          direccion={direccion}
-          form={form}
-          preview={preview}
-          error={error}
-          errorImagen={errorImagen}
-          comprimiendo={comprimiendo}
-          subiendo={subiendo}
-          onCerrar={cerrarWizard}
-          onCambiar={actualizarForm}
-          onContinuar={continuarPaso}
-          onAtras={atrasPaso}
-          onEditarPaso={editarPaso}
-          onPublicar={() => void guardarProducto()}
-          onImagen={(file) => void handleImagen(file)}
-          onQuitarImagen={quitarImagen}
-        />
-      )}
-
-      {exito && (
-        <div className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+0.75rem)] z-[80] mx-auto max-w-md animate-fade-in">
-          <div
-            role="status"
-            aria-live="polite"
-            className="flex items-center gap-3 rounded-2xl border border-success/30 bg-card/95 p-3.5 shadow-float backdrop-blur-xl"
-          >
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-success/10 text-success">
-              <CircleCheckBig className="size-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">{exito.titulo}</p>
-              <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                {exito.detalle}
-              </p>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => setExito(null)}
-              aria-label="Cerrar confirmación"
-            >
-              <X className="size-4" aria-hidden="true" />
-            </Button>
           </div>
         </div>
       )}
