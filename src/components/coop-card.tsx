@@ -48,7 +48,7 @@ export function CoopCard({ cooperativa }: { cooperativa: Cooperativa }) {
   return (
     <Link
       href={`/vendedor?slug=${cooperativa.slug}`}
-      className="group flex items-center gap-4 rounded-2xl border border-border/70 bg-card p-4 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-premium"
+      className="group flex items-center gap-4 rounded-2xl bg-card p-4 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-premium"
     >
       <span
         aria-hidden="true"

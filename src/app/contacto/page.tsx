@@ -15,7 +15,7 @@ export default function PaginaContacto() {
       <div className="mt-8 grid gap-2">
         <a
           href="mailto:hola@pegaso.cu?subject=Soporte%20Pegaso"
-          className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card p-5 shadow-card transition-colors hover:text-primary"
+          className="flex items-start gap-3 rounded-2xl bg-card p-5 shadow-card transition-colors hover:text-primary"
         >
           <Mail className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
           <span>
@@ -24,7 +24,7 @@ export default function PaginaContacto() {
           </span>
         </a>
 
-        <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-card">
+        <div className="rounded-2xl bg-card p-5 shadow-card">
           <p className="font-medium">Cómo funciona</p>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
             Pegaso conecta compradores y vendedores; el pago y la entrega se

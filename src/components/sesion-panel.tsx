@@ -12,7 +12,7 @@ export function SesionPanel() {
 
   if (!session) {
     return (
-      <div className="mt-6 flex flex-wrap items-center gap-2 rounded-2xl border border-border/70 bg-card p-4 shadow-card">
+      <div className="mt-6 flex flex-wrap items-center gap-2 rounded-2xl bg-surface-2 p-4">
         <p className="mr-auto text-sm text-muted-foreground">
           Inicia sesión para publicar y gestionar tus productos.
         </p>
@@ -31,7 +31,7 @@ export function SesionPanel() {
   }
 
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-2 rounded-2xl border border-border/70 bg-card p-4 shadow-card">
+    <div className="mt-6 flex flex-wrap items-center gap-2 rounded-2xl bg-surface-2 p-4">
       <p className="mr-auto text-sm">
         <span className="text-muted-foreground">Sesión: </span>
         <span className="font-medium">{session.user.email}</span>

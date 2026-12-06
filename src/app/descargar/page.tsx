@@ -41,7 +41,7 @@ export default function DescargarPage() {
 
           <div className="mt-10 grid gap-2">
             {BENEFICIOS.map(([titulo, texto]) => (
-              <div key={titulo} className="grid gap-1 rounded-2xl border border-border/70 bg-card p-4 shadow-card sm:grid-cols-3 sm:gap-4">
+              <div key={titulo} className="grid gap-1 rounded-2xl bg-card p-4 shadow-card sm:grid-cols-3 sm:gap-4">
                 <p className="font-medium">{titulo}</p>
                 <p className="text-sm leading-relaxed text-muted-foreground sm:col-span-2">{texto}</p>
               </div>

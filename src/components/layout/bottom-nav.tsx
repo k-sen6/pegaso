@@ -35,8 +35,8 @@ export function BottomNav() {
     <nav
       aria-label="Navegación inferior"
       className={cn(
-        "bottom-nav-app fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-3 right-3 z-50 mx-auto hidden max-w-md items-stretch justify-around gap-1",
-        "rounded-full border border-border/70 bg-card/85 p-1.5 shadow-premium backdrop-blur-2xl supports-[backdrop-filter]:bg-card/75"
+        "bottom-nav-app fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-3 right-3 z-50 mx-auto max-w-md items-stretch justify-around gap-1",
+        "rounded-[1.4rem] border border-border-subtle bg-card p-1.5 shadow-float"
       )}
     >
       {NAV_ITEMS.map((item) => {
@@ -51,14 +51,16 @@ export function BottomNav() {
             onClick={vibrar}
             aria-current={activa ? "page" : undefined}
             className={cn(
-              "flex min-h-[54px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-colors",
+              "flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.05rem] text-[10px] font-medium transition-colors",
               activa ? "text-primary" : "text-muted-foreground"
             )}
           >
             <span
               className={cn(
-                "grid size-9 place-items-center rounded-full transition-colors",
-                activa && "bg-accent text-accent-foreground"
+                "grid size-9 place-items-center rounded-full transition-all",
+                activa
+                  ? "bg-primary text-primary-foreground shadow-card"
+                  : "bg-transparent text-muted-foreground"
               )}
             >
               <Icono className="size-5" aria-hidden="true" />

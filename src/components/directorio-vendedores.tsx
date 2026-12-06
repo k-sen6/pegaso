@@ -55,7 +55,7 @@ export function DirectorioVendedores() {
     return (
       <div className="grid gap-2">
         {[1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="flex items-center gap-4 rounded-2xl border border-border/70 bg-card p-4 shadow-card">
+          <div key={i} className="flex items-center gap-4 rounded-2xl bg-card p-4 shadow-card">
             <div className="size-12 animate-pulse rounded-full bg-muted" />
             <div className="flex-1 space-y-2">
               <div className="h-4 w-40 animate-pulse rounded bg-muted" />
@@ -77,14 +77,14 @@ export function DirectorioVendedores() {
             onChange={(e) => setTexto(e.target.value)}
             placeholder="Busca vendedor, municipio o provincia…"
             aria-label="Buscar vendedores"
-            className="h-12 border-border/70 bg-card pl-10 pr-10 shadow-card"
+            className="h-12 border-border-subtle bg-card pl-10 pr-10 shadow-card"
           />
           {texto && (
             <button
               type="button"
               onClick={() => setTexto("")}
               aria-label="Limpiar búsqueda"
-              className="absolute right-2.5 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
+              className="absolute right-2.5 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-surface-2 hover:text-foreground"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
@@ -98,10 +98,10 @@ export function DirectorioVendedores() {
               onClick={() => setFiltro(s)}
               aria-pressed={filtro === s}
               className={cn(
-                "rounded-full border px-3.5 py-1.5 text-sm transition-colors",
+                "min-h-10 rounded-full px-3.5 py-2 text-sm transition-colors",
                 filtro === s
-                  ? "border-primary bg-primary font-medium text-primary-foreground"
-                  : "border-border/70 bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                  ? "bg-primary font-medium text-primary-foreground shadow-card"
+                  : "bg-surface-2 text-muted-foreground hover:bg-surface-3 hover:text-foreground",
               )}
             >
               {s === "todos"

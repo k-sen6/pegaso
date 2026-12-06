@@ -7,15 +7,15 @@ export const metadata = { title: "Mi cuenta" };
 
 export default function PaginaMiCuenta() {
   return (
-    <Container className="max-w-3xl py-10 sm:py-14">
-      <h1 className="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">Mi cuenta</h1>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+    <Container className="max-w-3xl py-8 sm:py-12">
+      <h1 className="text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">Mi cuenta</h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         Perfil de tu tienda y productos publicados.
       </p>
 
       <SesionPanel />
 
-      <section className="mt-10 border-t pt-8" aria-labelledby="perfil">
+      <section className="mt-10 border-t border-border-subtle pt-8" aria-labelledby="perfil">
         <h2 id="perfil" className="text-xl font-semibold tracking-tight">
           Perfil de la tienda
         </h2>
@@ -27,7 +27,7 @@ export default function PaginaMiCuenta() {
         </div>
       </section>
 
-      <section className="mt-12 border-t pt-8" aria-labelledby="productos">
+      <section className="mt-12 border-t border-border-subtle pt-8" aria-labelledby="productos">
         <h2 id="productos" className="text-xl font-semibold tracking-tight">
           Mis productos
         </h2>

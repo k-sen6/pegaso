@@ -120,7 +120,7 @@ export default function FichaProducto() {
             cobra comisiones.
           </p>
 
-          <div className="mt-8 rounded-3xl border border-border/70 bg-card p-5 shadow-card">
+          <div className="mt-8 rounded-3xl bg-surface-2 p-5">
             <p className="text-xs font-medium text-muted-foreground">Vendido por</p>
             {v ? (
               <>
@@ -145,19 +145,19 @@ export default function FichaProducto() {
 
                 <dl className="mt-5 grid gap-3 text-sm">
                   {v.direccion && (
-                    <div className="flex justify-between gap-4 border-t pt-3">
+                    <div className="flex justify-between gap-4 border-t border-border-subtle pt-3">
                       <dt className="text-muted-foreground">Recogida</dt>
                       <dd className="text-right">{v.direccion}</dd>
                     </div>
                   )}
                   {v.telefono && (
-                    <div className="flex justify-between gap-4 border-t pt-3">
+                    <div className="flex justify-between gap-4 border-t border-border-subtle pt-3">
                       <dt className="text-muted-foreground">WhatsApp</dt>
                       <dd className="font-mono text-right">{formatearTelefono(v.telefono)}</dd>
                     </div>
                   )}
                   {mapa && (
-                    <div className="flex justify-between gap-4 border-t pt-3">
+                    <div className="flex justify-between gap-4 border-t border-border-subtle pt-3">
                       <dt className="text-muted-foreground">Ubicación</dt>
                       <dd>
                         <a
@@ -179,7 +179,7 @@ export default function FichaProducto() {
             )}
           </div>
 
-          <div className="mt-6 flex items-start gap-2 border-t pt-4 text-xs leading-relaxed text-muted-foreground">
+          <div className="mt-6 flex items-start gap-2 border-t border-border-subtle pt-4 text-xs leading-relaxed text-muted-foreground">
             <MessageCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <p>
               Puedes escribirle directo si tienes dudas antes de añadir el producto
@@ -190,7 +190,7 @@ export default function FichaProducto() {
       </div>
 
       {relacionados.length > 0 && (
-        <section className="mt-14 border-t pt-8" aria-labelledby="relacionados">
+        <section className="mt-14 border-t border-border-subtle pt-8" aria-labelledby="relacionados">
           <div className="flex items-end justify-between gap-3">
             <h2 id="relacionados" className="text-xl font-semibold tracking-tight">
               Más de {v?.nombre ?? "este vendedor"}

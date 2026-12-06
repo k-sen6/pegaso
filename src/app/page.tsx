@@ -56,11 +56,11 @@ export default function Home() {
   return (
     <>
       <section className="px-3 pt-4 sm:px-4">
-        <div className="mx-auto max-w-[1200px] overflow-hidden rounded-[2.5rem] border border-border/70 bg-card shadow-card">
+        <div className="mx-auto max-w-[1200px] overflow-hidden rounded-[2rem] bg-card shadow-card">
         <div className="grid gap-10 px-5 py-10 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-14">
           <div className="lg:col-span-7">
-            <p className="text-sm text-muted-foreground">Mercado local · Cuba</p>
-            <h1 className="mt-4 max-w-2xl text-4xl font-semibold leading-[1.04] tracking-[-0.045em] text-balance sm:text-5xl lg:text-6xl">
+            <p className="inline-flex items-center gap-2 rounded-full bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted-foreground">Mercado local · Cuba</p>
+            <h1 className="mt-5 max-w-2xl text-4xl font-semibold leading-[1.03] tracking-[-0.05em] text-balance sm:text-5xl lg:text-[3.5rem]">
               Compra y vende cerca, con precios claros y pago directo.
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -77,7 +77,7 @@ export default function Home() {
               </Button>
             </div>
 
-            <dl className="mt-10 grid max-w-lg grid-cols-2 gap-x-8 gap-y-5 rounded-2xl border border-border/70 bg-muted/30 p-5 sm:grid-cols-3">
+            <dl className="mt-10 grid max-w-lg grid-cols-2 gap-x-8 gap-y-5 rounded-2xl bg-surface-2 p-5 sm:grid-cols-3">
               <div>
                 <dt className="text-xs text-muted-foreground">Vendedores</dt>
                 <dd className="mt-1 font-mono text-2xl font-semibold">{vendedoresVisibles.length}</dd>
@@ -97,7 +97,7 @@ export default function Home() {
             {portada && portadaCoop ? (
               <Link
                 href={`/producto?slug=${portada.slug}`}
-                className="group block overflow-hidden rounded-3xl border border-border/70 bg-card shadow-card transition-all hover:-translate-y-0.5 hover:shadow-premium"
+                className="group block overflow-hidden rounded-3xl bg-card shadow-card transition-all hover:-translate-y-0.5 hover:shadow-premium"
               >
                 <div className="product-media aspect-[4/3]">
                   {portadaFoto ? (
@@ -126,7 +126,7 @@ export default function Home() {
                 </div>
               </Link>
             ) : (
-              <div className="flex min-h-80 flex-col justify-between rounded-3xl border border-border/70 bg-card p-6 shadow-card">
+              <div className="flex min-h-80 flex-col justify-between rounded-3xl bg-card p-6 shadow-card">
                 <div>
                   <p className="text-sm font-medium">El catálogo está empezando</p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -145,8 +145,8 @@ export default function Home() {
       </section>
 
       {sectores.length > 0 && (
-        <div className="border-b">
-          <Container className="flex gap-2 overflow-x-auto py-4 no-scrollbar">
+        <div>
+          <Container className="flex gap-2 overflow-x-auto py-5 no-scrollbar">
             <Link href="/productos" className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
               Todo
             </Link>
@@ -154,7 +154,7 @@ export default function Home() {
               <Link
                 key={s}
                 href={`/productos?sector=${encodeURIComponent(s)}`}
-                className="shrink-0 rounded-full border border-border/70 bg-card px-4 py-2 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                className="shrink-0 rounded-full bg-card px-4 py-2 text-sm text-muted-foreground shadow-card transition-colors hover:text-foreground"
               >
                 {etiquetaSector(s)}
               </Link>
@@ -182,7 +182,7 @@ export default function Home() {
             ))}
           </div>
         ) : (
-          <p className="mt-8 rounded-3xl border border-dashed border-border/80 bg-muted/20 p-10 text-center text-sm text-muted-foreground">
+          <p className="mt-8 rounded-3xl bg-surface-2 p-10 text-center text-sm text-muted-foreground">
             Aún no hay productos publicados. Vuelve pronto o abre tu tienda.
           </p>
         )}
@@ -195,7 +195,7 @@ export default function Home() {
         />
         <div className="mt-8 grid gap-8 sm:grid-cols-3 sm:gap-10">
           {PASOS.map((paso) => (
-            <div key={paso.titulo} className="rounded-2xl border border-border/70 bg-card p-6 shadow-card">
+            <div key={paso.titulo} className="rounded-2xl bg-card p-6 shadow-card">
               <h3 className="text-lg font-semibold">{paso.titulo}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{paso.texto}</p>
             </div>
@@ -216,7 +216,7 @@ export default function Home() {
               <Link
                 key={c.id}
                 href={`/vendedor?slug=${c.slug}`}
-                className="group flex items-center gap-4 rounded-2xl border border-border/70 bg-card p-4 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-premium"
+                className="group flex items-center gap-4 rounded-2xl bg-card p-4 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-premium"
               >
                 <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-base font-semibold text-accent-foreground">
                   {c.nombre.charAt(0)}
@@ -241,7 +241,7 @@ export default function Home() {
       )}
 
       <section className="px-3 py-4 sm:px-4">
-        <Container className="flex flex-col gap-6 rounded-[2.5rem] bg-primary px-6 py-12 text-primary-foreground shadow-premium sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:py-14">
+        <Container className="flex flex-col gap-6 rounded-[2rem] bg-primary px-6 py-12 text-primary-foreground shadow-premium sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:py-14">
           <div className="max-w-xl">
             <h2 className="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">
               ¿Tienes un negocio? Empieza hoy.

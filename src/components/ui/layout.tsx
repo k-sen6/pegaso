@@ -25,7 +25,7 @@ export function Section({
   bordered?: boolean;
 }) {
   return (
-    <section className={cn("py-14 sm:py-20", bordered && "border-t", className)}>
+    <section className={cn("py-14 sm:py-20", bordered && "border-t border-border-subtle", className)}>
       <Container>{children}</Container>
     </section>
   );

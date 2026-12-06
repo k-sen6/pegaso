@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { carrito, totalesCarrito, useCarrito } from "@/lib/carrito";
+import { quitarOverlay, registrarOverlay } from "@/lib/overlays";
 import { formatoPrecioCup } from "@/lib/precio";
 import { enlaceWhatsApp, mensajeCarrito } from "@/lib/whatsapp";
 
@@ -27,11 +28,13 @@ export function CartSheet() {
     }
     // No longer forcing body overflow; let the page scroll naturally.
     cerrarRef.current?.focus();
+    registrarOverlay({ id: "carrito", cerrar: () => carrito.cerrar() });
     const alTeclear = (e: KeyboardEvent) => {
       if (e.key === "Escape") carrito.cerrar();
     };
     window.addEventListener("keydown", alTeclear);
     return () => {
+      quitarOverlay("carrito");
       window.removeEventListener("keydown", alTeclear);
     };
   }, [abierto]);
@@ -51,15 +54,15 @@ export function CartSheet() {
         type="button"
         aria-label="Cerrar carrito"
         onClick={() => carrito.cerrar()}
-        className="absolute inset-0 bg-black/45 backdrop-blur-sm"
+        className="absolute inset-0 bg-overlay"
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="carrito-titulo"
-        className="relative flex max-h-[calc(100dvh-var(--safe-area-inset-bottom,0))] w-full flex-col overflow-hidden rounded-t-3xl border border-border/70 bg-card shadow-premium animate-fade-in sm:max-h-none sm:max-w-2xl sm:rounded-l-3xl sm:rounded-r-none sm:border-y-0 sm:border-r-0 safe-area-bottom"
+        className="relative flex max-h-[calc(100dvh-var(--safe-area-inset-bottom,0))] w-full flex-col overflow-hidden rounded-t-3xl border border-border-subtle bg-card shadow-premium animate-fade-in sm:max-h-none sm:max-w-2xl sm:rounded-l-3xl sm:rounded-r-none sm:border-y-0 sm:border-r-0 safe-area-bottom"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border/60 bg-card/90 px-5 py-4 backdrop-blur-xl">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border-subtle bg-card px-5 py-4">
           <div>
             <h2 id="carrito-titulo" className="text-lg font-semibold tracking-tight">
               {confirmando ? "Confirmar pedido" : "Tu pedido"}
@@ -196,7 +199,7 @@ export function CartSheet() {
                         {formatoPrecioCup(item.precioCup)}
                       </p>
                       <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-                        <div className="inline-flex items-center rounded-full border border-border/70 bg-card">
+                        <div className="inline-flex items-center rounded-full bg-surface-2">
                           <button
                             type="button"
                             onClick={() => carrito.cambiarCantidad(item.productoId, -1)}
@@ -224,7 +227,7 @@ export function CartSheet() {
                 ))}
               </ul>
             </div>
-            <div className="border-t border-border/60 bg-card/95 p-5 backdrop-blur-xl">
+            <div className="border-t border-border-subtle bg-card p-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-sm text-muted-foreground">
                   {unidades} {unidades === 1 ? "producto" : "productos"}

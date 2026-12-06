@@ -132,7 +132,7 @@ export function ProductoWizard({
       className="flex h-dvh w-full flex-col overflow-hidden bg-background"
       aria-label={editando ? "Editar producto" : "Nuevo producto"}
     >
-      <div className="shrink-0 border-b border-border/60 bg-background/95 px-4 pb-4 pt-[calc(env(safe-area-inset-top)+0.9rem)] backdrop-blur-xl sm:px-7 sm:pt-5">
+      <div className="shrink-0 border-b border-border-subtle bg-background/95 px-4 pb-4 pt-[calc(env(safe-area-inset-top)+0.9rem)] backdrop-blur-xl sm:px-7 sm:pt-5">
         <div className="mx-auto w-full max-w-2xl">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -286,7 +286,7 @@ export function ProductoWizard({
               </div>
             </div>
 
-            <div className="shrink-0 border-t border-border/60 bg-card/95 px-5 pb-[calc(env(safe-area-inset-bottom)+0.9rem)] pt-4 backdrop-blur-xl sm:px-7 sm:pb-5">
+            <div className="shrink-0 border-t border-border-subtle bg-card/95 px-5 pb-[calc(env(safe-area-inset-bottom)+0.9rem)] pt-4 backdrop-blur-xl sm:px-7 sm:pb-5">
               <div className="mx-auto flex max-w-2xl items-center gap-2">
                 {revisando ? (
                   <>
@@ -419,7 +419,7 @@ function PasoNombre({
           placeholder="Ej. Conserva de mango"
           autoComplete="off"
           maxLength={80}
-          className="h-14 rounded-2xl border-border/80 bg-card pl-12 text-lg shadow-card"
+          className="h-14 rounded-2xl border-border-subtle bg-card pl-12 text-lg shadow-card"
         />
       </div>
       <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground">
@@ -454,10 +454,10 @@ function PasoSector({
             aria-checked={activo}
             onClick={() => onCambiar({ sector: sector.valor })}
             className={cn(
-              "group flex items-center gap-3 rounded-2xl border p-3.5 text-left outline-none transition-all duration-200 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
+              "group flex items-center gap-3 rounded-2xl p-3.5 text-left outline-none transition-all duration-200 focus-visible:ring-3 focus-visible:ring-ring/30",
               activo
-                ? "border-primary bg-primary/5 shadow-card"
-                : "border-border/70 bg-card hover:border-primary/40 hover:bg-muted/40"
+                ? "bg-primary/10 shadow-card ring-1 ring-primary/30"
+                : "bg-card hover:bg-surface-2"
             )}
           >
             <span
@@ -465,7 +465,7 @@ function PasoSector({
                 "grid size-11 shrink-0 place-items-center rounded-full transition-colors",
                 activo
                   ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground group-hover:text-foreground"
+                  : "bg-surface-2 text-muted-foreground group-hover:text-foreground"
               )}
             >
               <Icono className="size-5" aria-hidden="true" />
@@ -518,7 +518,7 @@ function PasoDescripcion({
         placeholder="Describe tu producto..."
         maxLength={600}
         rows={7}
-        className="mt-2 min-h-[190px] rounded-2xl border-border/80 bg-card text-base leading-relaxed shadow-card sm:min-h-[220px]"
+        className="mt-2 min-h-[190px] rounded-2xl border-border-subtle bg-card text-base leading-relaxed shadow-card sm:min-h-[220px]"
       />
       <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground">
         <span>Puedes mencionar el origen, el proceso o el uso.</span>
@@ -557,13 +557,13 @@ function PasoPrecio({
           onFocus={alEnfocar}
           onWheel={(e) => e.currentTarget.blur()}
           placeholder="0"
-          className="h-16 rounded-2xl border-border/80 bg-card pl-5 pr-20 text-2xl font-semibold tracking-[-0.03em] shadow-card"
+          className="h-16 rounded-2xl border-border-subtle bg-card pl-5 pr-20 text-2xl font-semibold tracking-[-0.03em] shadow-card"
         />
-        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
+        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-muted-foreground">
           CUP
         </span>
       </div>
-      <div className="mt-3 flex items-center gap-2 rounded-2xl bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
+      <div className="mt-3 flex items-center gap-2 rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted-foreground">
         <Sparkles
           className="size-4 shrink-0 text-primary"
           aria-hidden="true"
@@ -604,7 +604,7 @@ function PasoFoto({
   return (
     <div>
       {preview ? (
-        <div className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-card">
+        <div className="overflow-hidden rounded-3xl bg-card shadow-card">
           <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted sm:max-h-[320px]">
             <img
               src={preview}
@@ -673,7 +673,7 @@ function PasoFoto({
             "rounded-3xl border-2 border-dashed px-5 py-8 text-center transition-colors sm:py-10",
             arrastrando
               ? "border-primary bg-primary/10"
-              : "border-border/80 bg-muted/20"
+              : "border-border-subtle bg-surface-2"
           )}
         >
           {comprimiendo ? (
@@ -747,10 +747,10 @@ function PasoDestacado({
         aria-checked={form.destacado}
         onClick={() => onCambiar({ destacado: !form.destacado })}
         className={cn(
-          "flex w-full items-start gap-4 rounded-3xl border p-5 text-left outline-none transition-all duration-200 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30",
+          "flex w-full items-start gap-4 rounded-3xl p-5 text-left outline-none transition-all duration-200 focus-visible:ring-3 focus-visible:ring-ring/30",
           form.destacado
-            ? "border-primary bg-primary/5 shadow-card"
-            : "border-border/70 bg-card hover:border-primary/40 hover:bg-muted/30"
+            ? "bg-primary/10 shadow-card ring-1 ring-primary/30"
+            : "bg-card hover:bg-surface-2"
         )}
       >
         <span
@@ -758,7 +758,7 @@ function PasoDestacado({
             "grid size-12 shrink-0 place-items-center rounded-full transition-colors",
             form.destacado
               ? "bg-primary text-primary-foreground"
-              : "bg-muted text-muted-foreground"
+              : "bg-surface-2 text-muted-foreground"
           )}
         >
           <Sparkles className="size-5" aria-hidden="true" />
@@ -776,7 +776,7 @@ function PasoDestacado({
               "mt-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold",
               form.destacado
                 ? "bg-primary/10 text-primary"
-                : "bg-muted text-muted-foreground"
+                : "bg-surface-2 text-muted-foreground"
             )}
           >
             {form.destacado ? "Sí, quiero destacarlo" : "No, publicar normal"}
@@ -830,7 +830,7 @@ function Revision({
         publicar.
       </p>
 
-      <div className="mt-6 overflow-hidden rounded-3xl border border-border/70 bg-card shadow-premium">
+      <div className="mt-6 overflow-hidden rounded-3xl bg-card shadow-premium">
         <div className="grid sm:grid-cols-[190px_1fr]">
           <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted sm:aspect-auto sm:h-full sm:min-h-[190px]">
             {preview ? (
@@ -840,7 +840,7 @@ function Revision({
                 className="size-full object-cover"
               />
             ) : (
-              <div className="flex size-full flex-col items-center justify-center gap-2 bg-muted/40 px-4 text-muted-foreground">
+              <div className="flex size-full flex-col items-center justify-center gap-2 bg-surface-2 px-4 text-muted-foreground">
                 <ImageIcon className="size-8" aria-hidden="true" />
                 <span className="text-xs">Sin fotografía</span>
               </div>
@@ -848,7 +848,7 @@ function Revision({
           </div>
           <div className="p-5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+              <span className="rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
                 {sector}
               </span>
               {form.destacado && (
@@ -861,7 +861,7 @@ function Revision({
             <h4 className="mt-3 break-words text-xl font-semibold leading-snug tracking-[-0.03em]">
               {form.nombre.trim() || "Producto sin nombre"}
             </h4>
-            <p className="mt-1 text-2xl font-bold tracking-[-0.03em] text-primary">
+            <p className="mt-1 font-mono text-2xl font-semibold tracking-[-0.03em]">
               {form.precio_cup > 0
                 ? formatoPrecioCup(form.precio_cup)
                 : "Precio pendiente"}
@@ -948,11 +948,11 @@ function RevisionItem({
   return (
     <div
       className={cn(
-        "flex items-start gap-3 rounded-2xl border border-border/70 bg-card p-4 shadow-card",
+        "flex items-start gap-3 rounded-2xl bg-card p-4 shadow-card",
         className
       )}
     >
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-muted-foreground">
         <Icono className="size-4" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">

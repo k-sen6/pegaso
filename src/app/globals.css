@@ -1,76 +1,75 @@
 @import "tailwindcss";
 
 /*
-  Pegaso — WhatsApp green.
+  Pegaso — verde con intención.
 
-  Modo claro: blanco limpio, paneles gris muy suave y verde WhatsApp.
-  Modo oscuro: fondo de WhatsApp (#0B141A) con verde brillante.
-  Radios amplios, sombras suaves y glass solo en capas flotantes.
+  Claro: lienzo marfil muy suave, tarjetas blancas y verde de marca.
+  Oscuro: grafito verde de WhatsApp con capas más profundas.
+  Radios amplios, bordes casi invisibles y sombras en dos niveles.
 */
 
 :root {
   --radius: 1rem;
   --bottom-nav-space: 0px;
 
-  /* === Modo claro · WhatsApp === */
-  --background: #ffffff;
-  --foreground: #111b21;
-  --muted: #f0f2f5;
-  --muted-foreground: #667781;
+  /* === Modo claro · limpio y editorial === */
+  --background: #f7faf8;
+  --foreground: #101b18;
+  --muted: #edf2ef;
+  --muted-foreground: #63736d;
   --card: #ffffff;
   --card-elevated: #ffffff;
-  --border: #e4e9ed;
-  --input: #e4e9ed;
-  --ring: #25d366;
+  --surface-2: #f0f5f2;
+  --surface-3: #e8f0ec;
+  --border: #e1e9e4;
+  --border-subtle: #eaf0ec;
+  --input: #dfe8e2;
+  --ring: #0f7f72;
+  --overlay: rgb(9 22 18 / 0.46);
 
   --primary: #0f7f72;
   --primary-foreground: #ffffff;
-  --secondary: #f0f2f5;
-  --secondary-foreground: #111b21;
-  --accent: #dcf8c6;
+  --secondary: #edf2ef;
+  --secondary-foreground: #101b18;
+  --accent: #ddf5cb;
   --accent-foreground: #075e54;
   --destructive: #d93025;
   --success: #0f7f72;
-  --warning: #b45309;
+  --warning: #a75a08;
   --info: #0f7f72;
 }
 
 .dark {
   --background: #0b141a;
   --foreground: #e9edef;
-  --muted: #202c33;
-  --muted-foreground: #8696a0;
+  --muted: #1b2830;
+  --muted-foreground: #8b9ba5;
   --card: #111b21;
-  --card-elevated: #202c33;
-  --border: #2a3942;
+  --card-elevated: #18242b;
+  --surface-2: #162229;
+  --surface-3: #1c2b33;
+  --border: #25343d;
+  --border-subtle: #1d2a32;
   --input: #2a3942;
   --ring: #25d366;
+  --overlay: rgb(0 0 0 / 0.62);
 
   --primary: #25d366;
   --primary-foreground: #0b141a;
-  --secondary: #202c33;
+  --secondary: #1b2830;
   --secondary-foreground: #e9edef;
-  --accent: #005c4b;
+  --accent: #064e40;
   --accent-foreground: #dcf8c6;
   --destructive: #f15c5c;
   --success: #25d366;
   --warning: #f1c40f;
   --info: #25d366;
 
-  --shadow-card: 0 1px 1px rgb(0 0 0 / 0.24), 0 8px 24px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.06);
-  --shadow-premium: 0 2px 4px rgb(0 0 0 / 0.28), 0 18px 44px rgb(0 0 0 / 0.38), inset 0 1px 0 rgb(255 255 255 / 0.08);
-  --shadow-premium-hover: 0 4px 10px rgb(0 0 0 / 0.32), 0 28px 70px rgb(0 0 0 / 0.46), inset 0 1px 0 rgb(255 255 255 / 0.1);
-  --shadow-float: 0 16px 48px rgb(0 0 0 / 0.45), 0 2px 8px rgb(0 0 0 / 0.3);
-}
-
-.es-apk {
-  --bottom-nav-space: calc(112px + env(safe-area-inset-bottom));
-}
-
-@media (display-mode: standalone) {
-  :root {
-    --bottom-nav-space: calc(112px + env(safe-area-inset-bottom));
-  }
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.24), 0 10px 28px rgb(0 0 0 / 0.22);
+  --shadow-premium: 0 2px 6px rgb(0 0 0 / 0.26), 0 22px 54px rgb(0 0 0 / 0.34);
+  --shadow-premium-hover: 0 3px 8px rgb(0 0 0 / 0.3), 0 28px 68px rgb(0 0 0 / 0.42);
+  --shadow-float: 0 14px 40px rgb(0 0 0 / 0.42), 0 2px 8px rgb(0 0 0 / 0.28);
+  --shadow-sheet: 0 -18px 54px rgb(0 0 0 / 0.45);
 }
 
 @theme inline {
@@ -80,9 +79,13 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-card: var(--card);
   --color-card-elevated: var(--card-elevated);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
   --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -117,10 +120,11 @@
   --radius-4xl: 2.25rem;
   --radius-full: 9999px;
 
-  --shadow-card: 0 1px 1px rgb(11 20 26 / 0.04), 0 6px 18px rgb(11 20 26 / 0.06), inset 0 1px 0 rgb(255 255 255 / 0.7);
-  --shadow-premium: 0 2px 4px rgb(11 20 26 / 0.05), 0 16px 40px rgb(11 20 26 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.75);
-  --shadow-premium-hover: 0 4px 10px rgb(11 20 26 / 0.07), 0 26px 64px rgb(11 20 26 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.8);
-  --shadow-float: 0 12px 40px rgb(11 20 26 / 0.15), 0 2px 8px rgb(11 20 26 / 0.06);
+  --shadow-card: 0 1px 2px rgb(9 22 18 / 0.04), 0 10px 30px rgb(9 22 18 / 0.05);
+  --shadow-premium: 0 2px 5px rgb(9 22 18 / 0.05), 0 20px 48px rgb(9 22 18 / 0.09);
+  --shadow-premium-hover: 0 3px 8px rgb(9 22 18 / 0.06), 0 26px 60px rgb(9 22 18 / 0.12);
+  --shadow-float: 0 16px 42px rgb(9 22 18 / 0.14), 0 2px 8px rgb(9 22 18 / 0.05);
+  --shadow-sheet: 0 -16px 48px rgb(9 22 18 / 0.16), 0 -2px 8px rgb(9 22 18 / 0.05);
 
   --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.16, 1.16, 0.3, 1);
@@ -187,21 +191,40 @@
 }
 
 @layer utilities {
+  .surface-card {
+    background: var(--color-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .surface-muted {
+    background: var(--color-surface-2);
+  }
+
+  .surface-elevated {
+    background: var(--color-card-elevated);
+    box-shadow: var(--shadow-premium);
+  }
+
+  .sheet-surface {
+    background: var(--color-card);
+    box-shadow: var(--shadow-sheet);
+  }
+
   .card-premium {
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border: 0;
+    border-radius: var(--radius-2xl);
     background: var(--color-card);
     box-shadow: var(--shadow-card);
     transition:
       transform var(--duration-premium) var(--ease-out-quart),
-      box-shadow var(--duration-premium) var(--ease-out-quart),
-      border-color var(--duration-premium) var(--ease-out-quart);
+      box-shadow var(--duration-premium) var(--ease-out-quart);
   }
 
-  .card-premium:hover {
-    border-color: color-mix(in oklab, var(--color-primary) 32%, var(--color-border));
-    box-shadow: var(--shadow-premium);
-    transform: translateY(-2px);
+  @media (hover: hover) {
+    .card-premium:hover {
+      box-shadow: var(--shadow-premium);
+      transform: translateY(-2px);
+    }
   }
 
   .btn-premium {
@@ -274,7 +297,7 @@
   }
 
   .soft-surface {
-    border: 1px solid color-mix(in oklab, var(--color-border) 82%, transparent);
+    border: 1px solid var(--color-border-subtle);
     background: var(--color-card);
     box-shadow: var(--shadow-card);
   }
@@ -385,15 +408,19 @@
   }
 }
 
-/* PWA / APK: navegación inferior */
-@media (display-mode: standalone) {
-  .bottom-nav-app {
-    display: flex !important;
-  }
+/* Navegación inferior: móvil real (web, PWA y APK). */
+.bottom-nav-app {
+  display: none;
 }
 
-.es-apk .bottom-nav-app {
-  display: flex !important;
+@media (max-width: 767px) {
+  :root {
+    --bottom-nav-space: calc(100px + env(safe-area-inset-bottom));
+  }
+
+  .bottom-nav-app {
+    display: flex;
+  }
 }
 
 /* La APK usa edge-to-edge: la cabecera gestiona el inset superior. */

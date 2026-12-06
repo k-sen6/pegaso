@@ -6,6 +6,7 @@ import { ES_APK } from "@/lib/base";
 import { actualizarRed } from "@/store/red";
 import { procesarPendientes } from "@/lib/outbox";
 import { sincronizarCatalogo } from "@/lib/catalogo";
+import { cerrarOverlaySuperior } from "@/lib/overlays";
 
 /**
  * Puente nativo: barra de estado transparente, splash con salida suave,
@@ -106,6 +107,8 @@ export function Nativo() {
         }, 140);
 
         const hAtras = await app.App.addListener("backButton", ({ canGoBack }) => {
+          if (cerrarOverlaySuperior()) return;
+
           const enInicio =
             window.location.pathname === "/" ||
             window.location.pathname === "" ||

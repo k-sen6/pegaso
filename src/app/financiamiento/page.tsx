@@ -31,7 +31,7 @@ export default function PaginaFinanciamiento() {
           <h2 className="mt-10 text-xl font-semibold tracking-tight">¿Quién puede aplicar?</h2>
           <ul className="mt-4 grid gap-2">
             {CRITERIOS.map((c) => (
-              <li key={c} className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card p-4 text-sm leading-relaxed text-muted-foreground shadow-card">
+              <li key={c} className="flex items-start gap-3 rounded-2xl bg-card p-4 text-sm leading-relaxed text-muted-foreground shadow-card">
                 <BadgeCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
                 {c}
               </li>

@@ -322,7 +322,7 @@ export default function PanelProductosVendedor({
           productos.map((p) => (
             <article
               key={p.id}
-              className="overflow-hidden rounded-2xl border border-border/70 bg-card p-2 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-premium"
+              className="overflow-hidden rounded-2xl bg-card p-2 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-premium"
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-muted">
                 <img

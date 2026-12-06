@@ -184,7 +184,7 @@ export function PerfilTienda() {
         </div>
       )}
 
-      <form onSubmit={guardar} className="grid gap-4 rounded-3xl border border-border/70 bg-card p-5 shadow-card sm:p-6">
+      <form onSubmit={guardar} className="grid gap-4 rounded-3xl bg-card p-5 shadow-card sm:p-6">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1.5 text-sm">
             <span className="font-medium">Nombre de la tienda</span>
@@ -258,7 +258,7 @@ export function PerfilTienda() {
           </span>
         </label>
 
-        <div className="grid gap-2 rounded-2xl border border-border/70 bg-muted/20 p-4">
+        <div className="grid gap-2 rounded-2xl bg-surface-2 p-4">
           <label className="grid gap-1.5 text-sm">
             <span className="font-medium">Dirección de recogida</span>
             <Input

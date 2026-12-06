@@ -63,10 +63,10 @@ export default function VendedorClient() {
 
   return (
     <Container className="py-8 sm:py-12">
-      <header className="grid gap-8 rounded-3xl border border-border/70 bg-card p-6 shadow-card lg:grid-cols-12 lg:items-end sm:p-8">
+      <header className="grid gap-8 rounded-3xl bg-card p-6 shadow-card lg:grid-cols-12 lg:items-end sm:p-8">
         <div className="lg:col-span-8">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-3xl font-semibold tracking-[-0.04em] sm:text-5xl">{c.nombre}</h1>
+            <h1 className="text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">{c.nombre}</h1>
             <VerificacionBadge verificacion={c.verificacion} />
           </div>
           <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
@@ -127,12 +127,12 @@ export default function VendedorClient() {
           </div>
         </section>
       ) : (
-        <p className="mt-10 rounded-3xl border border-dashed border-border/80 bg-muted/20 p-10 text-center text-sm text-muted-foreground">
+        <p className="mt-10 rounded-3xl bg-surface-2 p-10 text-center text-sm text-muted-foreground">
           Este vendedor todavía no publicó productos.
         </p>
       )}
 
-      <section className="mt-8 grid gap-6 rounded-3xl border border-border/70 bg-card p-6 shadow-card sm:grid-cols-2 sm:items-center sm:p-8">
+      <section className="mt-8 grid gap-6 rounded-3xl bg-surface-2 p-6 sm:grid-cols-2 sm:items-center sm:p-8">
         <div>
           <h2 className="text-xl font-semibold tracking-tight">Contactar con la tienda</h2>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">

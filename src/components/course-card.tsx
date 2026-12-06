@@ -16,7 +16,7 @@ const FORMATO_TXT: Record<string, string> = {
 
 export function CourseCard({ curso }: { curso: { slug: string; descripcion: string; duracionHoras: number; nivel: string; formato: string; titulo: string; descargable: boolean } }) {
   return (
-    <article className="group flex flex-col gap-2 rounded-2xl border border-border/70 bg-card p-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-premium">
+    <article className="group flex flex-col gap-2 rounded-2xl bg-card p-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-premium">
       <div className="flex items-center gap-2">
         <span
           className={cn(
