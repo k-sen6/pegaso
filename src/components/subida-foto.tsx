@@ -19,7 +19,7 @@ import {
   UploadCloud,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, Select } from "@/components/ui/input";
 import { EmptyState } from "@/components/empty-state";
 import { comprimirFoto, formatoPeso } from "@/lib/compresor";
 import { guardarBlob, leerBlob, borrarBlob } from "@/lib/blob-db";
@@ -247,8 +247,8 @@ export function SubirFoto() {
         onDragLeave={() => setDrag(false)}
         onDrop={onDrop}
         className={cn(
-          "relative flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-8 text-center transition-colors",
-          drag ? "border-primary bg-primary/5" : "border-muted-foreground/30 bg-card",
+          "relative flex flex-col items-center justify-center gap-3 rounded-3xl border border-dashed p-6 text-center transition-colors sm:p-8",
+          drag ? "border-primary bg-primary/10" : "border-border-subtle bg-surface-2",
         )}
       >
         {comprimiendo ? (
@@ -262,7 +262,7 @@ export function SubirFoto() {
             <img
               src={vista.miniatura}
               alt="Vista previa de la foto comprimida"
-              className="max-h-56 w-full max-w-xs rounded-xl object-cover"
+              className="max-h-56 w-full max-w-xs rounded-2xl object-cover"
             />
             <p className="text-sm text-muted-foreground">
               {vista.ancho}×{vista.alto}px ·{" "}
@@ -271,7 +271,9 @@ export function SubirFoto() {
           </>
         ) : (
           <>
-            <ImagePlus className="size-8 text-primary" aria-hidden="true" />
+            <span className="grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
+              <ImagePlus className="size-6" aria-hidden="true" />
+            </span>
             <p className="font-medium">
               {drag ? "Suelta la foto aquí" : "Arrastra una foto, o"}
             </p>
@@ -334,11 +336,11 @@ export function SubirFoto() {
             aria-label="Nombre del producto"
             className="max-w-xs flex-1"
           />
-          <select
+          <Select
             value={productoSel}
             onChange={(e) => setProductoSel(e.target.value)}
             aria-label="Producto al que pertenece la foto"
-            className="h-9 min-w-[220px] rounded-md border bg-card px-3 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-12 min-w-[220px] rounded-full border-border-subtle bg-card px-4 text-sm shadow-card"
           >
             <option value="">Sin producto asociado</option>
             {catalogo.map((p) => (
@@ -346,7 +348,7 @@ export function SubirFoto() {
                 {p.nombre}
               </option>
             ))}
-          </select>
+          </Select>
           <Button type="button" disabled={!blobActual} onClick={guardar}>
             <CheckCircle2 className="size-4" aria-hidden="true" />
             Añadir a la cola
@@ -360,7 +362,7 @@ export function SubirFoto() {
           <UploadCloud className="size-5 text-primary" aria-hidden="true" />
           Subidas pendientes
           {subidas.length > 0 && (
-            <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
               {subidas.length}
             </span>
           )}
@@ -376,7 +378,7 @@ export function SubirFoto() {
             {subidas.map((subida) => (
               <li
                 key={subida.id}
-                className="flex items-center gap-3 rounded-xl border border-border/70 bg-card p-3"
+                className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-card"
               >
                 <Miniatura
                   fotoId={subida.fotoId}
@@ -397,8 +399,8 @@ export function SubirFoto() {
                   className={cn(
                     "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium",
                     subida.estado === "pendiente"
-                      ? "border-warning/40 bg-warning/10 text-warning"
-                      : "border-destructive/40 bg-destructive/10 text-destructive",
+                      ? "bg-warning/10 text-warning"
+                      : "bg-destructive/10 text-destructive",
                   )}
                 >
                   <Clock className="size-3" aria-hidden="true" />
@@ -473,9 +475,9 @@ function Miniatura({
       .catch(() => {});
   }
   return cacheada ? (
-    <img src={cacheada} alt="" className="size-10 shrink-0 rounded-md object-cover" />
+    <img src={cacheada} alt="" className="size-10 shrink-0 rounded-lg object-cover" />
   ) : (
-    <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
+    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-2">
       <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
     </span>
   );

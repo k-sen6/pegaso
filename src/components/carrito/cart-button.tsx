@@ -14,13 +14,16 @@ export function CartButton({ className }: { className?: string }) {
       onClick={() => carrito.abrir()}
       aria-label={`Abrir carrito${unidades ? `, ${unidades} productos` : ""}`}
       className={cn(
-        "relative inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
+        "relative inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground",
         className
       )}
     >
       <ShoppingBag className="size-5" aria-hidden="true" />
       {unidades > 0 && (
-        <span className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-5 text-primary-foreground">
+        <span
+          key={unidades}
+          className="absolute -right-0.5 -top-0.5 grid min-w-5 animate-fade-in place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-5 text-primary-foreground"
+        >
           {unidades > 99 ? "99+" : unidades}
         </span>
       )}

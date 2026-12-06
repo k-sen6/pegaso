@@ -72,7 +72,7 @@ export default function FichaProducto() {
   });
 
   return (
-    <Container className="py-6 sm:py-10">
+    <Container className="py-6 pb-36 sm:py-10 lg:pb-10">
       <Link
         href="/productos"
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -99,7 +99,7 @@ export default function FichaProducto() {
             {p.descripcion}
           </p>
 
-          <div className="mt-6 grid gap-2">
+          <div className="mt-6 hidden gap-2 lg:grid">
             <AddToCart
               producto={p}
               cooperativa={v}
@@ -186,6 +186,23 @@ export default function FichaProducto() {
               al carrito.
             </p>
           </div>
+        </div>
+      </div>
+
+      <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-40 lg:hidden">
+        <div className="mx-auto flex max-w-md items-center gap-2 rounded-2xl bg-card/95 p-2 shadow-float ring-1 ring-border-subtle backdrop-blur-xl">
+          <div className="min-w-0 flex-1 pl-2">
+            <p className="truncate text-[11px] text-muted-foreground">{p.nombre}</p>
+            <p className="font-mono text-sm font-semibold">{formatoPrecioCup(p.precio_cup)}</p>
+          </div>
+          <BotonWhatsApp telefono={v?.telefono} mensaje={mensaje} compacto />
+          <AddToCart
+            producto={p}
+            cooperativa={v}
+            fotoUrl={foto?.card ?? foto?.thumb ?? null}
+            label="Añadir"
+            className="h-11 px-4"
+          />
         </div>
       </div>
 

@@ -47,7 +47,13 @@ export function MisFotos() {
   }, []);
 
   if (cargando) {
-    return <div className="mt-3 h-20 animate-pulse rounded-xl bg-muted" />;
+    return (
+      <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="aspect-[4/3] animate-pulse rounded-xl bg-surface-2" />
+        ))}
+      </div>
+    );
   }
 
   if (fotos.length === 0) {
@@ -63,7 +69,7 @@ export function MisFotos() {
   return (
     <ul className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4">
       {fotos.map((f) => (
-        <li key={f.id} className="group relative overflow-hidden rounded-xl border border-border/70">
+        <li key={f.id} className="group relative overflow-hidden rounded-xl bg-surface-2">
           {f.url ? (
             <img
               src={f.url}
@@ -73,7 +79,7 @@ export function MisFotos() {
               className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
             />
           ) : (
-            <span className="flex aspect-[4/3] w-full items-center justify-center bg-muted">
+            <span className="flex aspect-[4/3] w-full items-center justify-center bg-surface-2">
               <ImageIcon className="size-6 text-muted-foreground" aria-hidden="true" />
             </span>
           )}

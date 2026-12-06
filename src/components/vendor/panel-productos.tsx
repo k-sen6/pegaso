@@ -13,6 +13,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Sheet } from "@/components/ui/sheet";
+import { EmptyState } from "@/components/empty-state";
 import { supabase } from "@/lib/supabase";
 import { asegurarPerfilVendedor } from "@/lib/auth";
 import { nuevoPendiente, procesarPendientes } from "@/lib/outbox";
@@ -108,15 +110,6 @@ export default function PanelProductosVendedor({
       window.removeEventListener("online", alVolver);
     };
   }, []);
-
-  useEffect(() => {
-    if (!aBorrar) return;
-    const alEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !borrandoRef.current) setABorrar(null);
-    };
-    window.addEventListener("keydown", alEscape);
-    return () => window.removeEventListener("keydown", alEscape);
-  }, [aBorrar]);
 
   async function cargar() {
     const sb = supabase;
@@ -238,22 +231,22 @@ export default function PanelProductosVendedor({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         {mostrarTitulo && (
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Mis productos</h1>
-            <p className="text-muted-foreground">
+            <h1 className="text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">Mis productos</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
               Gestiona tu catálogo. Los cambios se reflejan al instante.
             </p>
           </div>
         )}
-        <Button asChild className="btn-premium h-[48px] px-6">
+        <Button asChild size="lg" className="w-full sm:w-auto">
           <Link href="/mi-cuenta/productos/nuevo">
-            <Plus className="mr-2 size-5" aria-hidden="true" />
+            <Plus className="size-4" aria-hidden="true" />
             Nuevo producto
           </Link>
         </Button>
       </div>
 
       {borrador && (
-        <div className="flex flex-col gap-3 rounded-3xl border border-primary/25 bg-primary/5 p-4 shadow-card sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 rounded-3xl bg-primary/5 p-4 sm:flex-row sm:items-center">
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
             <Sparkles className="size-5" aria-hidden="true" />
           </span>
@@ -281,14 +274,14 @@ export default function PanelProductosVendedor({
       )}
 
       {pendientes > 0 && (
-        <div className="rounded-xl border border-warning/50 bg-warning/10 p-4 text-sm">
+        <div className="rounded-2xl bg-warning/10 p-4 text-sm text-warning">
           {pendientes} producto{pendientes === 1 ? "" : "s"} esperando señal.
           Se publicará{pendientes === 1 ? "" : "n"} automáticamente.
         </div>
       )}
 
       {aviso && (
-        <div className="flex items-start gap-2 rounded-2xl border border-success/40 bg-success/10 p-4 text-sm text-success animate-fade-in">
+        <div className="flex items-start gap-2 rounded-2xl bg-success/10 p-4 text-sm text-success animate-fade-in">
           <CircleCheckBig
             className="mt-0.5 size-4 shrink-0"
             aria-hidden="true"
@@ -298,33 +291,41 @@ export default function PanelProductosVendedor({
       )}
 
       {error && (
-        <div className="rounded-xl border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive">
+        <div className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
           {error}
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cargando ? (
-          <div className="col-span-full flex h-64 animate-pulse items-center justify-center rounded-2xl bg-muted">
-            <Loader2 className="size-8 animate-spin text-muted-foreground" />
-          </div>
+          Array.from({ length: 3 }, (_, i) => (
+            <div key={i} className="overflow-hidden rounded-2xl bg-card p-2 shadow-card">
+              <div className="aspect-[4/3] w-full animate-pulse rounded-xl bg-surface-2" />
+              <div className="space-y-2 px-2 pb-2 pt-3">
+                <div className="h-4 w-3/4 animate-pulse rounded bg-surface-2" />
+                <div className="h-5 w-1/3 animate-pulse rounded bg-surface-2" />
+                <div className="h-3 w-full animate-pulse rounded bg-surface-2" />
+              </div>
+            </div>
+          ))
         ) : productos.length === 0 ? (
-          <div className="col-span-full flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/80 bg-muted/20 py-16 text-muted-foreground">
-            <Plus className="mb-3 size-12 opacity-50" aria-hidden="true" />
-            <p>Aún no tienes productos</p>
-            <Button asChild className="mt-4">
-              <Link href="/mi-cuenta/productos/nuevo">
-                Agregar primer producto
-              </Link>
-            </Button>
-          </div>
+          <EmptyState
+            className="col-span-full"
+            titulo="Aún no tienes productos"
+            mensaje="Publica tu primer producto con foto, precio y descripción para empezar a vender."
+            accion={
+              <Button asChild>
+                <Link href="/mi-cuenta/productos/nuevo">Agregar primer producto</Link>
+              </Button>
+            }
+          />
         ) : (
           productos.map((p) => (
             <article
               key={p.id}
               className="overflow-hidden rounded-2xl bg-card p-2 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-premium"
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-muted">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-surface-2">
                 <img
                   src={fotos.get(p.id) ?? rutaLocal("/img/generica.avif")}
                   alt={p.nombre}
@@ -339,14 +340,14 @@ export default function PanelProductosVendedor({
               </div>
               <div className="px-2 pb-2 pt-3">
                 <div className="mb-1 flex items-start justify-between gap-2">
-                  <h3 className="truncate text-lg font-semibold leading-snug">
+                  <h3 className="truncate text-base font-semibold leading-snug">
                     {p.nombre}
                   </h3>
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {new Date(p.created_at).toLocaleDateString("es-ES")}
                   </span>
                 </div>
-                <p className="mb-2 text-2xl font-bold text-primary">
+                <p className="mb-2 font-mono text-xl font-semibold tracking-[-0.02em]">
                   {formatoPrecioCup(p.precio_cup)}
                 </p>
                 <p className="mb-1 line-clamp-2 text-sm text-muted-foreground">
@@ -382,75 +383,63 @@ export default function PanelProductosVendedor({
         )}
       </div>
 
-      {aBorrar && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => !borrando && setABorrar(null)}
-            aria-hidden="true"
-          />
-          <div
-            className="relative z-10 w-full max-w-sm rounded-3xl border border-border/70 bg-card p-6 shadow-premium animate-fade-in"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="titulo-borrar"
-            aria-describedby="texto-borrar"
-          >
+      <Sheet
+        abierto={Boolean(aBorrar)}
+        onCerrar={() => {
+          if (!borrando) setABorrar(null);
+        }}
+        titulo="Eliminar producto"
+        descripcion="Esta acción no se puede deshacer."
+        lado="bottom"
+        footer={
+          <div className="grid grid-cols-2 gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setABorrar(null)}
+              disabled={borrando}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => aBorrar && eliminar(aBorrar)}
+              disabled={borrando}
+            >
+              {borrando ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  Borrando…
+                </>
+              ) : (
+                <>
+                  <Trash2 className="size-4" aria-hidden="true" />
+                  Eliminar
+                </>
+              )}
+            </Button>
+          </div>
+        }
+      >
+        {aBorrar && (
+          <div className="py-2 text-center">
             <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
               <Trash2 className="size-6" aria-hidden="true" />
             </div>
-            <h2
-              id="titulo-borrar"
-              className="mt-4 text-center text-lg font-bold"
-            >
-              ¿Eliminar este producto?
-            </h2>
-            <p
-              id="texto-borrar"
-              className="mt-2 text-center text-sm text-muted-foreground"
-            >
-              Se borrará «{aBorrar.nombre}» y su foto. Esta acción no se puede
-              deshacer.
+            <p className="mt-4 text-base font-medium">¿Eliminar «{aBorrar.nombre}»?</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Se borrará el producto y su foto. Si estás sin conexión, el cambio
+              se aplicará cuando vuelva la señal.
             </p>
             {error && (
-              <p className="mt-3 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              <p className="mt-4 rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
                 {error}
               </p>
             )}
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setABorrar(null)}
-                disabled={borrando}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="button"
-                variant="destructive"
-                onClick={() => eliminar(aBorrar)}
-                disabled={borrando}
-              >
-                {borrando ? (
-                  <>
-                    <Loader2
-                      className="mr-2 size-4 animate-spin"
-                      aria-hidden="true"
-                    />
-                    Borrando…
-                  </>
-                ) : (
-                  <>
-                    <Trash2 className="mr-2 size-4" aria-hidden="true" />
-                    Eliminar
-                  </>
-                )}
-              </Button>
-            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Sheet>
     </div>
   );
 }

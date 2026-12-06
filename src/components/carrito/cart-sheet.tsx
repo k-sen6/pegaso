@@ -26,8 +26,10 @@ export function CartSheet() {
       setConfirmando(false);
       return;
     }
-    // No longer forcing body overflow; let the page scroll naturally.
-    cerrarRef.current?.focus();
+    const anterior = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    cerrarRef.current?.focus({ preventScroll: true });
     registrarOverlay({ id: "carrito", cerrar: () => carrito.cerrar() });
     const alTeclear = (e: KeyboardEvent) => {
       if (e.key === "Escape") carrito.cerrar();
@@ -36,6 +38,8 @@ export function CartSheet() {
     return () => {
       quitarOverlay("carrito");
       window.removeEventListener("keydown", alTeclear);
+      document.body.style.overflow = overflow;
+      anterior?.focus?.({ preventScroll: true });
     };
   }, [abierto]);
 
@@ -60,7 +64,7 @@ export function CartSheet() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="carrito-titulo"
-        className="relative flex max-h-[calc(100dvh-var(--safe-area-inset-bottom,0))] w-full flex-col overflow-hidden rounded-t-3xl border border-border-subtle bg-card shadow-premium animate-fade-in sm:max-h-none sm:max-w-2xl sm:rounded-l-3xl sm:rounded-r-none sm:border-y-0 sm:border-r-0 safe-area-bottom"
+        className="relative flex max-h-[calc(100dvh-var(--safe-area-inset-bottom,0))] w-full flex-col overflow-hidden rounded-t-[2rem] bg-card shadow-sheet animate-fade-in sm:max-h-none sm:max-w-2xl sm:rounded-l-[2rem] sm:rounded-r-none safe-area-bottom"
       >
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border-subtle bg-card px-5 py-4">
           <div>
@@ -76,7 +80,7 @@ export function CartSheet() {
             type="button"
             onClick={() => carrito.cerrar()}
             aria-label="Cerrar carrito"
-            className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
           >
             <X className="size-5" aria-hidden="true" />
           </button>
@@ -107,7 +111,7 @@ export function CartSheet() {
                 Revisa el pedido antes de enviarlo por WhatsApp a{" "}
                 <strong className="text-foreground">{vendedorNombre || "el vendedor"}</strong>.
               </p>
-              <ul className="mt-5 divide-y border-y">
+              <ul className="mt-5 divide-y divide-border-subtle border-y border-border-subtle">
                 {items.map((item) => (
                   <li key={item.productoId} className="flex items-baseline justify-between gap-3 py-3 text-sm">
                     <span className="min-w-0">
@@ -125,14 +129,14 @@ export function CartSheet() {
                 <span className="font-mono text-2xl font-semibold">{formatoPrecioCup(total)}</span>
               </div>
             </div>
-            <div className="grid gap-2 border-t p-5">
+            <div className="grid gap-2 border-t border-border-subtle p-5">
               {href ? (
                 <Button type="button" size="lg" onClick={enviar} className="gap-2">
                   <WhatsAppIcon />
                   Enviar por WhatsApp
                 </Button>
               ) : (
-                <p className="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+                <p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted-foreground">
                   El vendedor todavía no añadió un número de WhatsApp.
                 </p>
               )}
@@ -144,7 +148,7 @@ export function CartSheet() {
           </>
         ) : items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-            <span className="grid size-14 place-items-center rounded-full bg-muted text-muted-foreground">
+            <span className="grid size-14 place-items-center rounded-full bg-surface-2 text-muted-foreground">
               <ShoppingBag className="size-6" aria-hidden="true" />
             </span>
             <div>
@@ -163,7 +167,7 @@ export function CartSheet() {
               <ul className="divide-y">
                 {items.map((item) => (
                   <li key={item.productoId} className="flex gap-3 p-4">
-                    <div className="size-20 shrink-0 overflow-hidden rounded-xl bg-muted">
+                    <div className="size-20 shrink-0 overflow-hidden rounded-2xl bg-surface-2">
                       {item.fotoUrl ? (
                         <img
                           src={item.fotoUrl}
@@ -190,7 +194,7 @@ export function CartSheet() {
                           type="button"
                           onClick={() => carrito.quitar(item.productoId)}
                           aria-label={`Quitar ${item.nombre}`}
-                          className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
                         </button>
@@ -204,7 +208,7 @@ export function CartSheet() {
                             type="button"
                             onClick={() => carrito.cambiarCantidad(item.productoId, -1)}
                             aria-label={`Quitar una unidad de ${item.nombre}`}
-                            className="grid size-9 place-items-center rounded-full text-muted-foreground hover:text-foreground"
+                            className="grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
                           >
                             <Minus className="size-4" aria-hidden="true" />
                           </button>
@@ -213,7 +217,7 @@ export function CartSheet() {
                             type="button"
                             onClick={() => carrito.cambiarCantidad(item.productoId, 1)}
                             aria-label={`Añadir una unidad de ${item.nombre}`}
-                            className="grid size-9 place-items-center rounded-full text-muted-foreground hover:text-foreground"
+                            className="grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
                           >
                             <Plus className="size-4" aria-hidden="true" />
                           </button>

@@ -192,8 +192,9 @@ export function Catalogo() {
 
   return (
     <div>
-      <div className="relative">
-        <Search
+      <div className="sticky top-[calc(env(safe-area-inset-top)+4.5rem)] z-30 -mx-1 bg-background/95 px-1 pb-3 pt-1 backdrop-blur-xl">
+        <div className="relative">
+          <Search
           className="pointer-events-none absolute left-5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
@@ -255,22 +256,23 @@ export function Catalogo() {
         </label>
       </div>
 
-      {(filtrosActivos > 0 || orden !== "relevancia") && (
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-          {sector !== "todos" && (
-            <ChipActivo etiqueta={etiquetaSector} onQuitar={() => setSector("todos")} />
-          )}
-          {provincia !== "todas" && (
-            <ChipActivo etiqueta={provincia} onQuitar={() => setProvincia("todas")} />
-          )}
-          {precioMax !== null && etiquetaPrecio && (
-            <ChipActivo etiqueta={etiquetaPrecio} onQuitar={() => setPrecioMax(null)} />
-          )}
-          {orden !== "relevancia" && etiquetaOrden && (
-            <ChipActivo etiqueta={`Orden: ${etiquetaOrden}`} onQuitar={() => setOrden("relevancia")} />
-          )}
-        </div>
-      )}
+        {(filtrosActivos > 0 || orden !== "relevancia") && (
+          <div className="mt-3 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+            {sector !== "todos" && (
+              <ChipActivo etiqueta={etiquetaSector} onQuitar={() => setSector("todos")} />
+            )}
+            {provincia !== "todas" && (
+              <ChipActivo etiqueta={provincia} onQuitar={() => setProvincia("todas")} />
+            )}
+            {precioMax !== null && etiquetaPrecio && (
+              <ChipActivo etiqueta={etiquetaPrecio} onQuitar={() => setPrecioMax(null)} />
+            )}
+            {orden !== "relevancia" && etiquetaOrden && (
+              <ChipActivo etiqueta={`Orden: ${etiquetaOrden}`} onQuitar={() => setOrden("relevancia")} />
+            )}
+          </div>
+        )}
+      </div>
 
       <div className="mt-5 flex items-baseline justify-between gap-3">
         <p className="text-sm text-muted-foreground" role="status" aria-live="polite">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product-card";
+import { PortadaOptin } from "@/components/portada-optin";
 import { Container, Section, SectionHeader } from "@/components/ui/layout";
 import { useCatalogoVivo } from "@/lib/catalogo";
 import { formatoPrecioCup } from "@/lib/precio";
@@ -97,36 +98,34 @@ export default function Home() {
             {portada && portadaCoop ? (
               <Link
                 href={`/producto?slug=${portada.slug}`}
-                className="group block overflow-hidden rounded-3xl bg-card shadow-card transition-all hover:-translate-y-0.5 hover:shadow-premium"
+                className="group relative block overflow-hidden rounded-[2rem] bg-card shadow-card transition-all hover:-translate-y-0.5 hover:shadow-premium"
               >
-                <div className="product-media aspect-[4/3]">
-                  {portadaFoto ? (
-                    <img
-                      src={portadaFoto}
-                      alt={portada.nombre}
-                      className="size-full object-cover"
-                    />
-                  ) : (
-                    <div className="grid size-full place-items-center bg-muted text-sm text-muted-foreground">
-                      {portada.nombre}
+                <PortadaOptin
+                  temaId="generica"
+                  hue={portada.hue ?? 82}
+                  nombre={portada.nombre}
+                  priorizar
+                  fotoUrl={portadaFoto}
+                  className="aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5]"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-5 pt-16 text-white">
+                  <p className="text-xs font-medium text-white/75">{portadaCoop.nombre}</p>
+                  <div className="mt-1 flex items-end justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-lg font-semibold leading-snug">{portada.nombre}</p>
+                      <p className="mt-1 font-mono text-sm text-white/85">
+                        {formatoPrecioCup(portada.precio_cup)}
+                      </p>
                     </div>
-                  )}
-                </div>
-                <div className="flex items-end justify-between gap-4 p-5">
-                  <div className="min-w-0">
-                    <p className="text-xs text-muted-foreground">{portadaCoop.nombre}</p>
-                    <p className="mt-1 truncate text-lg font-semibold">{portada.nombre}</p>
-                    <p className="mt-1 font-mono text-sm text-muted-foreground">
-                      {formatoPrecioCup(portada.precio_cup)}
-                    </p>
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium backdrop-blur-sm transition-colors group-hover:bg-white/25">
+                      Ver
+                      <ArrowRight className="size-3.5" aria-hidden="true" />
+                    </span>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
-                    Ver <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                  </span>
                 </div>
               </Link>
             ) : (
-              <div className="flex min-h-80 flex-col justify-between rounded-3xl bg-card p-6 shadow-card">
+              <div className="flex min-h-80 flex-col justify-between rounded-[2rem] bg-surface-2 p-6">
                 <div>
                   <p className="text-sm font-medium">El catálogo está empezando</p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -194,9 +193,10 @@ export default function Home() {
           description="Sin intermediarios y sin comisiones por venta."
         />
         <div className="mt-8 grid gap-8 sm:grid-cols-3 sm:gap-10">
-          {PASOS.map((paso) => (
-            <div key={paso.titulo} className="rounded-2xl bg-card p-6 shadow-card">
-              <h3 className="text-lg font-semibold">{paso.titulo}</h3>
+          {PASOS.map((paso, i) => (
+            <div key={paso.titulo} className="border-t border-border-subtle pt-5">
+              <span className="font-mono text-xs font-medium text-primary">0{i + 1}</span>
+              <h3 className="mt-3 text-lg font-semibold">{paso.titulo}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{paso.texto}</p>
             </div>
           ))}
