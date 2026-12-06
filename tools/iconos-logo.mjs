@@ -3,8 +3,8 @@
 import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 
-const TILE = "#B9D36B";
-const GLYPH = "#10150C";
+const TILE = "#25D366";
+const GLYPH = "#0B141A";
 
 const base = `
 <rect width="24" height="24" fill="${TILE}"/>

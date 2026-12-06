@@ -3,9 +3,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 
-const TILE = "#B9D36B";
-const GLYPH = "#10150C";
-const BG = "#090D08";
+const TILE = "#25D366";
+const GLYPH = "#0B141A";
+const BG = "#0B141A";
 
 const GLIFO = `
 <g fill="none" stroke="${GLYPH}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">

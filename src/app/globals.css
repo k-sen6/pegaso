@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 /*
-  Pegaso — Soft Olive.
+  Pegaso — WhatsApp green.
 
-  Modo claro: lienzo oliva suave, superficies blancas y profundidad ligera.
-  Modo oscuro: bosque nocturno con acento lima oliva.
+  Modo claro: blanco limpio, paneles gris muy suave y verde WhatsApp.
+  Modo oscuro: fondo de WhatsApp (#0B141A) con verde brillante.
   Radios amplios, sombras suaves y glass solo en capas flotantes.
 */
 
@@ -12,50 +12,50 @@
   --radius: 1rem;
   --bottom-nav-space: 0px;
 
-  /* === Modo claro === */
-  --background: #eef1e6;
-  --foreground: #161b13;
-  --muted: #e4e9d9;
-  --muted-foreground: #66705a;
+  /* === Modo claro · WhatsApp === */
+  --background: #ffffff;
+  --foreground: #111b21;
+  --muted: #f0f2f5;
+  --muted-foreground: #667781;
   --card: #ffffff;
-  --card-elevated: #f7f8f2;
-  --border: #d6ddc8;
-  --input: #d6ddc8;
-  --ring: #6e8a4a;
+  --card-elevated: #ffffff;
+  --border: #e4e9ed;
+  --input: #e4e9ed;
+  --ring: #25d366;
 
-  --primary: #4f6b2e;
+  --primary: #0f7f72;
   --primary-foreground: #ffffff;
-  --secondary: #e4e9d9;
-  --secondary-foreground: #171c14;
-  --accent: #dde7cc;
-  --accent-foreground: #2e3d1e;
-  --destructive: #a33b2b;
-  --success: #3f7a4a;
-  --warning: #a66a25;
-  --info: #4f6b2e;
+  --secondary: #f0f2f5;
+  --secondary-foreground: #111b21;
+  --accent: #dcf8c6;
+  --accent-foreground: #075e54;
+  --destructive: #d93025;
+  --success: #0f7f72;
+  --warning: #b45309;
+  --info: #0f7f72;
 }
 
 .dark {
-  --background: #090d08;
-  --foreground: #f2f4ea;
-  --muted: #1b2318;
-  --muted-foreground: #a3ad95;
-  --card: #141a12;
-  --card-elevated: #1b2318;
-  --border: #2a3324;
-  --input: #2a3324;
-  --ring: #9dbf62;
+  --background: #0b141a;
+  --foreground: #e9edef;
+  --muted: #202c33;
+  --muted-foreground: #8696a0;
+  --card: #111b21;
+  --card-elevated: #202c33;
+  --border: #2a3942;
+  --input: #2a3942;
+  --ring: #25d366;
 
-  --primary: #b9d36b;
-  --primary-foreground: #10150c;
-  --secondary: #1b2318;
-  --secondary-foreground: #f1f3e9;
-  --accent: #24301d;
-  --accent-foreground: #dce8c8;
-  --destructive: #e07a5f;
-  --success: #7cc47f;
-  --warning: #e0a458;
-  --info: #b9d36b;
+  --primary: #25d366;
+  --primary-foreground: #0b141a;
+  --secondary: #202c33;
+  --secondary-foreground: #e9edef;
+  --accent: #005c4b;
+  --accent-foreground: #dcf8c6;
+  --destructive: #f15c5c;
+  --success: #25d366;
+  --warning: #f1c40f;
+  --info: #25d366;
 
   --shadow-card: 0 1px 1px rgb(0 0 0 / 0.24), 0 8px 24px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.06);
   --shadow-premium: 0 2px 4px rgb(0 0 0 / 0.28), 0 18px 44px rgb(0 0 0 / 0.38), inset 0 1px 0 rgb(255 255 255 / 0.08);
@@ -117,10 +117,10 @@
   --radius-4xl: 2.25rem;
   --radius-full: 9999px;
 
-  --shadow-card: 0 1px 1px rgb(22 27 19 / 0.03), 0 6px 18px rgb(22 27 19 / 0.05), inset 0 1px 0 rgb(255 255 255 / 0.55);
-  --shadow-premium: 0 2px 4px rgb(22 27 19 / 0.04), 0 16px 40px rgb(22 27 19 / 0.09), inset 0 1px 0 rgb(255 255 255 / 0.6);
-  --shadow-premium-hover: 0 4px 10px rgb(22 27 19 / 0.06), 0 26px 64px rgb(22 27 19 / 0.13), inset 0 1px 0 rgb(255 255 255 / 0.7);
-  --shadow-float: 0 12px 40px rgb(22 27 19 / 0.14), 0 2px 8px rgb(22 27 19 / 0.06);
+  --shadow-card: 0 1px 1px rgb(11 20 26 / 0.04), 0 6px 18px rgb(11 20 26 / 0.06), inset 0 1px 0 rgb(255 255 255 / 0.7);
+  --shadow-premium: 0 2px 4px rgb(11 20 26 / 0.05), 0 16px 40px rgb(11 20 26 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.75);
+  --shadow-premium-hover: 0 4px 10px rgb(11 20 26 / 0.07), 0 26px 64px rgb(11 20 26 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.8);
+  --shadow-float: 0 12px 40px rgb(11 20 26 / 0.15), 0 2px 8px rgb(11 20 26 / 0.06);
 
   --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.16, 1.16, 0.3, 1);

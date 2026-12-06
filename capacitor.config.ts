@@ -5,9 +5,9 @@ const config: CapacitorConfig = {
   appId: 'com.pegaso.app',
   appName: 'Pegaso',
   webDir: 'out',
-  backgroundColor: '#090D08',
+  backgroundColor: '#0B141A',
   android: {
-    backgroundColor: '#090D08',
+    backgroundColor: '#0B141A',
     allowMixedContent: false,
     captureInput: true,
     webContentsDebuggingEnabled: false,
@@ -21,7 +21,7 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 900,
       launchAutoHide: false,
-      backgroundColor: '#090D08',
+      backgroundColor: '#0B141A',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,
       splashFullScreen: true,
