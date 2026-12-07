@@ -1,26 +1,61 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
+import { useSearchParams } from "next/navigation";
 import type { Producto } from "@/lib/catalogo";
 import { useCatalogoVivo } from "@/lib/catalogo";
-import { BadgeCheck, ChevronLeft, MapPin, MessageCircle } from "lucide-react";
+import {
+  BadgeCheck,
+  ChevronLeft,
+  MapPin,
+  MessageCircle,
+  Package,
+  ShieldCheck,
+  Truck,
+} from "lucide-react";
 import { FotoFicha } from "@/components/foto-ficha";
 import { BotonWhatsApp } from "@/components/boton-whatsapp";
 import { ProductCard } from "@/components/product-card";
+import { ProductTags } from "@/components/product-tags";
+import { RatingStars } from "@/components/rating-stars";
 import { VerificacionBadge } from "@/components/coop-card";
 import { AddToCart } from "@/components/carrito/add-to-cart";
 import { Container } from "@/components/ui/layout";
 import { formatoPrecioCup } from "@/lib/precio";
+import {
+  condicionTexto,
+  etiquetasProducto,
+  garantiaTexto,
+  valoracionProducto,
+} from "@/lib/producto-presentacion";
 import { enlaceMapa, mensajeProducto, formatearTelefono } from "@/lib/whatsapp";
 
-export default function FichaProducto() {
-  const [slug, setSlug] = useState("");
+export default function PaginaFichaProducto() {
+  return (
+    <Suspense
+      fallback={
+        <Container className="py-16 text-center">
+          <p className="text-muted-foreground">Cargando producto…</p>
+        </Container>
+      }
+    >
+      <FichaProducto />
+    </Suspense>
+  );
+}
+
+function FichaProducto() {
+  const searchParams = useSearchParams();
+  const slug = searchParams.get("slug") ?? "";
+  const slugAnterior = useRef<string | null>(null);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setSlug(params.get("slug") ?? "");
-  }, []);
+    if (slugAnterior.current !== null && slugAnterior.current !== slug) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+    slugAnterior.current = slug;
+  }, [slug]);
 
   const { productos, cooperativas, fotosPorProducto, vivo } = useCatalogoVivo();
   const producto = useMemo(
@@ -29,6 +64,14 @@ export default function FichaProducto() {
   );
   const v = producto ? cooperativas.get(producto.vendedor_id) ?? null : null;
   const foto = producto ? fotosPorProducto.get(producto.id) : undefined;
+  const etiquetas = producto ? etiquetasProducto(producto, 4) : [];
+  const valoracion = producto ? valoracionProducto(producto) : null;
+  const condicion = producto ? condicionTexto(producto.condicion) : null;
+  const envio = producto ? Boolean(producto.envio_disponible) : false;
+  const garantia = producto ? garantiaTexto(producto.garantia_dias) : null;
+  const precioAnterior = producto?.precio_anterior_cup;
+  const mostrarPrecioAnterior =
+    producto && precioAnterior != null && precioAnterior > producto.precio_cup;
   const relacionados = useMemo(() => {
     if (!producto) return [] as Producto[];
     return productos
@@ -72,7 +115,7 @@ export default function FichaProducto() {
   });
 
   return (
-    <Container className="py-6 pb-36 sm:py-10 lg:pb-10">
+    <Container className="pt-6 pb-16 sm:pt-10 md:pb-28 lg:pb-10">
       <Link
         href="/productos"
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -91,13 +134,59 @@ export default function FichaProducto() {
             <p className="text-sm text-muted-foreground">{etiquetaSector(p.sector)}</p>
             {v && <VerificacionBadge verificacion={v.verificacion} />}
           </div>
+          {etiquetas.length > 0 && (
+            <ProductTags etiquetas={etiquetas} size="md" className="mt-3" />
+          )}
           <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-[-0.035em] sm:text-4xl">
             {p.nombre}
           </h1>
-          <p className="mt-4 font-mono text-3xl font-semibold">{formatoPrecioCup(p.precio_cup)}</p>
+          <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <p className="font-mono text-3xl font-semibold">
+              {formatoPrecioCup(p.precio_cup)}
+            </p>
+            {mostrarPrecioAnterior && (
+              <p className="font-mono text-base text-muted-foreground line-through">
+                {formatoPrecioCup(precioAnterior)}
+              </p>
+            )}
+          </div>
+          {valoracion && (
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <RatingStars valor={valoracion.promedio} size="md" />
+              <span className="font-medium tabular-nums text-foreground">
+                {valoracion.promedio.toFixed(1)}
+              </span>
+              <span>
+                {valoracion.count}{" "}
+                {valoracion.count === 1 ? "valoración" : "valoraciones"}
+              </span>
+            </div>
+          )}
           <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
             {p.descripcion}
           </p>
+          {(condicion || envio || garantia) && (
+            <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted-foreground">
+              {condicion && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5">
+                  <Package className="size-3.5" aria-hidden="true" />
+                  {condicion}
+                </span>
+              )}
+              {envio && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5">
+                  <Truck className="size-3.5" aria-hidden="true" />
+                  Envío disponible
+                </span>
+              )}
+              {garantia && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5">
+                  <ShieldCheck className="size-3.5" aria-hidden="true" />
+                  {garantia}
+                </span>
+              )}
+            </div>
+          )}
 
           <div className="mt-6 hidden gap-2 lg:grid">
             <AddToCart
@@ -189,7 +278,7 @@ export default function FichaProducto() {
         </div>
       </div>
 
-      <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-40 lg:hidden">
+      <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-40 md:bottom-[calc(env(safe-area-inset-bottom)+1rem)] lg:hidden">
         <div className="mx-auto flex max-w-md items-center gap-2 rounded-2xl bg-card/95 p-2 shadow-float ring-1 ring-border-subtle backdrop-blur-xl">
           <div className="min-w-0 flex-1 pl-2">
             <p className="truncate text-[11px] text-muted-foreground">{p.nombre}</p>

@@ -11,7 +11,7 @@ const ANON =
 
 const SELECT =
   "id,slug,nombre,sector,provincia,municipio,descripcion,verificacion,foto_url,telefono,direccion,lat,lng,created_at," +
-  "productos(id,slug,nombre,descripcion,precio_cup,sector,destacado,hue,vendedor_id,created_at," +
+  "productos(id,slug,nombre,descripcion,precio_cup,sector,destacado,hue,vendedor_id,created_at,precio_anterior_cup,condicion,valoracion_promedio,valoraciones_count,envio_disponible,garantia_dias,etiquetas," +
   "fotos(url,card_url,thumb_url,estado,created_at))";
 
 function vacio() {
@@ -65,6 +65,14 @@ async function main() {
           hue: p.hue ?? 225,
           vendedor_id: p.vendedor_id,
           created_at: p.created_at,
+          precio_anterior_cup: p.precio_anterior_cup ?? null,
+          condicion: p.condicion ?? null,
+          valoracion_promedio:
+            p.valoracion_promedio == null ? null : Number(p.valoracion_promedio),
+          valoraciones_count: p.valoraciones_count ?? 0,
+          envio_disponible: p.envio_disponible ?? false,
+          garantia_dias: p.garantia_dias ?? null,
+          etiquetas: p.etiquetas ?? [],
         });
 
         const validas = (p.fotos ?? [])

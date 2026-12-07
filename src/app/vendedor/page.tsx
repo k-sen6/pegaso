@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
+import { useSearchParams } from "next/navigation";
 import { MapPin, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product-card";
@@ -11,13 +12,31 @@ import { Container } from "@/components/ui/layout";
 import { useCatalogoVivo } from "@/lib/catalogo";
 import { enlaceMapa, formatearTelefono, mensajeTienda } from "@/lib/whatsapp";
 
-export default function VendedorClient() {
-  const [slug, setSlug] = useState("");
+export default function PaginaVendedor() {
+  return (
+    <Suspense
+      fallback={
+        <Container className="py-16 text-center">
+          <p className="text-muted-foreground">Cargando vendedor…</p>
+        </Container>
+      }
+    >
+      <VendedorClient />
+    </Suspense>
+  );
+}
+
+function VendedorClient() {
+  const searchParams = useSearchParams();
+  const slug = searchParams.get("slug") ?? "";
+  const slugAnterior = useRef<string | null>(null);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setSlug(params.get("slug") ?? "");
-  }, []);
+    if (slugAnterior.current !== null && slugAnterior.current !== slug) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+    slugAnterior.current = slug;
+  }, [slug]);
 
   const { productos, cooperativas, fotosPorProducto, vivo } = useCatalogoVivo();
   const cooperativa = useMemo(

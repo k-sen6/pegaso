@@ -1,4 +1,5 @@
 import { SECTORES } from "@/lib/perfil-opciones";
+import type { CondicionProducto } from "@/lib/catalogo";
 
 export const PASOS_PRODUCTO = 6;
 
@@ -6,6 +7,10 @@ export interface ProductoForm {
   nombre: string;
   descripcion: string;
   precio_cup: number;
+  precio_anterior_cup: number;
+  condicion: CondicionProducto | "";
+  envio_disponible: boolean;
+  garantia_dias: number;
   sector: string;
   destacado: boolean;
   miniatura: string | null;
@@ -27,6 +32,10 @@ export const FORM_VACIO: ProductoForm = {
   nombre: "",
   descripcion: "",
   precio_cup: 0,
+  precio_anterior_cup: 0,
+  condicion: "",
+  envio_disponible: false,
+  garantia_dias: 0,
   sector: "agroalimentario",
   destacado: false,
   miniatura: null,
@@ -55,6 +64,15 @@ export function validarPaso(paso: number, form: ProductoForm): string | null {
     if (!Number.isFinite(form.precio_cup) || form.precio_cup <= 0) {
       return "Escribe un precio mayor que 0 en CUP.";
     }
+    if (
+      form.precio_anterior_cup > 0 &&
+      form.precio_anterior_cup <= form.precio_cup
+    ) {
+      return "El precio anterior debe ser mayor que el precio actual.";
+    }
+    if (form.garantia_dias < 0) {
+      return "La garantía no puede ser negativa.";
+    }
   }
   return null;
 }
@@ -64,6 +82,10 @@ export function formTieneDatos(form: ProductoForm): boolean {
     form.nombre.trim() ||
       form.descripcion.trim() ||
       form.precio_cup > 0 ||
+      form.precio_anterior_cup > 0 ||
+      form.condicion ||
+      form.envio_disponible ||
+      form.garantia_dias > 0 ||
       form.miniatura ||
       form.fotoActual ||
       form.blob ||

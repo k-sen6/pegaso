@@ -14,8 +14,11 @@ import {
   Palette,
   Pencil,
   Shirt,
+  ShieldCheck,
   Sparkles,
   Sprout,
+  Tag,
+  Truck,
   UploadCloud,
   Wrench,
   type LucideIcon,
@@ -27,6 +30,12 @@ import { cn } from "cn";
 import { formatoPeso } from "@/lib/compresor";
 import { formatoPrecioCup } from "@/lib/precio";
 import { SECTORES, SECTOR_LABELS } from "@/lib/perfil-opciones";
+import type { CondicionProducto } from "@/lib/catalogo";
+import {
+  condicionTexto,
+  descuentoProducto,
+  garantiaTexto,
+} from "@/lib/producto-presentacion";
 import {
   PASOS_PRODUCTO,
   type ProductoForm,
@@ -64,6 +73,13 @@ const AYUDAS = [
   "Indica el precio final en pesos cubanos. Podrás cambiarlo cuando quieras.",
   "Una foto clara y bien iluminada hace que tu producto destaque. Se optimiza automáticamente.",
   "Los productos destacados aparecen con mayor visibilidad en el catálogo. Es opcional.",
+];
+
+const CONDICIONES: { valor: CondicionProducto | ""; etiqueta: string }[] = [
+  { valor: "", etiqueta: "Sin especificar" },
+  { valor: "nuevo", etiqueta: "Nuevo" },
+  { valor: "usado", etiqueta: "Usado" },
+  { valor: "reacondicionado", etiqueta: "Reacondicionado" },
 ];
 
 function alEnfocar(e: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
@@ -535,44 +551,211 @@ function PasoPrecio({
   form: ProductoForm;
   onCambiar: (parcial: Partial<ProductoForm>) => void;
 }) {
+  const descuento = descuentoProducto({
+    precio_cup: form.precio_cup,
+    precio_anterior_cup: form.precio_anterior_cup || null,
+  });
+
   return (
-    <div>
-      <label
-        htmlFor="producto-precio"
-        className="text-sm font-medium text-foreground"
-      >
-        Precio de venta
-      </label>
-      <div className="relative mt-2">
-        <Input
-          id="producto-precio"
-          type="number"
-          min="0"
-          step="1"
-          inputMode="numeric"
-          value={form.precio_cup || ""}
-          onChange={(e) =>
-            onCambiar({ precio_cup: Number(e.target.value) || 0 })
-          }
-          onFocus={alEnfocar}
-          onWheel={(e) => e.currentTarget.blur()}
-          placeholder="0"
-          className="h-16 rounded-2xl border-border-subtle bg-card pl-5 pr-20 text-2xl font-semibold tracking-[-0.03em] shadow-card"
-        />
-        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-muted-foreground">
-          CUP
-        </span>
+    <div className="space-y-5">
+      <div>
+        <label
+          htmlFor="producto-precio"
+          className="text-sm font-medium text-foreground"
+        >
+          Precio de venta
+        </label>
+        <div className="relative mt-2">
+          <Input
+            id="producto-precio"
+            type="number"
+            min="0"
+            step="1"
+            inputMode="numeric"
+            value={form.precio_cup || ""}
+            onChange={(e) =>
+              onCambiar({ precio_cup: Number(e.target.value) || 0 })
+            }
+            onFocus={alEnfocar}
+            onWheel={(e) => e.currentTarget.blur()}
+            placeholder="0"
+            className="h-16 rounded-2xl border-border-subtle bg-card pl-5 pr-20 text-2xl font-semibold tracking-[-0.03em] shadow-card"
+          />
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-muted-foreground">
+            CUP
+          </span>
+        </div>
+        <div className="mt-3 flex items-center gap-2 rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted-foreground">
+          <Sparkles
+            className="size-4 shrink-0 text-primary"
+            aria-hidden="true"
+          />
+          <span>
+            {form.precio_cup > 0
+              ? `Se mostrará como ${formatoPrecioCup(form.precio_cup)}`
+              : "Escribe el precio final que verán los compradores."}
+          </span>
+        </div>
       </div>
-      <div className="mt-3 flex items-center gap-2 rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted-foreground">
-        <Sparkles
-          className="size-4 shrink-0 text-primary"
-          aria-hidden="true"
-        />
-        <span>
-          {form.precio_cup > 0
-            ? `Se mostrará como ${formatoPrecioCup(form.precio_cup)}`
-            : "Escribe el precio final que verán los compradores."}
-        </span>
+
+      <div className="rounded-3xl bg-card p-4 shadow-card sm:p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-sm font-semibold">Detalles opcionales</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Solo se mostrarán si los completas.
+            </p>
+          </div>
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-muted-foreground">
+            <Tag className="size-4" aria-hidden="true" />
+          </span>
+        </div>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="producto-precio-anterior"
+              className="text-xs font-medium text-muted-foreground"
+            >
+              Precio anterior
+            </label>
+            <div className="relative mt-2">
+              <Input
+                id="producto-precio-anterior"
+                type="number"
+                min="0"
+                step="1"
+                inputMode="numeric"
+                value={form.precio_anterior_cup || ""}
+                onChange={(e) =>
+                  onCambiar({
+                    precio_anterior_cup: Number(e.target.value) || 0,
+                  })
+                }
+                onFocus={alEnfocar}
+                onWheel={(e) => e.currentTarget.blur()}
+                placeholder="Sin oferta"
+                className="h-12 rounded-2xl border-border-subtle bg-background pr-16 text-base font-semibold shadow-none"
+              />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground">
+                CUP
+              </span>
+            </div>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+              {descuento
+                ? `Se mostrará con un descuento del ${descuento}%.`
+                : "Déjalo vacío si no está en oferta."}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">Estado</p>
+            <div
+              role="radiogroup"
+              aria-label="Estado del producto"
+              className="mt-2 grid grid-cols-2 gap-1.5"
+            >
+              {CONDICIONES.map((condicion) => {
+                const activo = form.condicion === condicion.valor;
+                return (
+                  <button
+                    key={condicion.valor || "sin-especificar"}
+                    type="button"
+                    role="radio"
+                    aria-checked={activo}
+                    onClick={() => onCambiar({ condicion: condicion.valor })}
+                    className={cn(
+                      "min-h-11 rounded-xl px-2 text-xs font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/30",
+                      activo
+                        ? "bg-primary/10 text-primary ring-1 ring-primary/30"
+                        : "bg-background text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {condicion.etiqueta}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={form.envio_disponible}
+            onClick={() =>
+              onCambiar({ envio_disponible: !form.envio_disponible })
+            }
+            className={cn(
+              "flex items-center gap-3 rounded-2xl p-3 text-left outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/30",
+              form.envio_disponible
+                ? "bg-primary/10 ring-1 ring-primary/30"
+                : "bg-background hover:bg-surface-2"
+            )}
+          >
+            <span
+              className={cn(
+                "grid size-10 shrink-0 place-items-center rounded-full",
+                form.envio_disponible
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-surface-2 text-muted-foreground"
+              )}
+            >
+              <Truck className="size-5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold">Ofrezco envío</span>
+              <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">
+                Coordínalo con el comprador.
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className={cn(
+                "relative h-6 w-10 shrink-0 rounded-full transition-colors",
+                form.envio_disponible ? "bg-primary" : "bg-muted"
+              )}
+            >
+              <span
+                className={cn(
+                  "absolute top-1 size-4 rounded-full bg-white shadow-sm transition-all",
+                  form.envio_disponible ? "left-5" : "left-1"
+                )}
+              />
+            </span>
+          </button>
+
+          <div>
+            <label
+              htmlFor="producto-garantia"
+              className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
+            >
+              <ShieldCheck className="size-3.5" aria-hidden="true" />
+              Garantía
+            </label>
+            <div className="relative mt-2">
+              <Input
+                id="producto-garantia"
+                type="number"
+                min="0"
+                step="1"
+                inputMode="numeric"
+                value={form.garantia_dias || ""}
+                onChange={(e) =>
+                  onCambiar({ garantia_dias: Number(e.target.value) || 0 })
+                }
+                onFocus={alEnfocar}
+                onWheel={(e) => e.currentTarget.blur()}
+                placeholder="Sin garantía"
+                className="h-12 rounded-2xl border-border-subtle bg-background pr-14 text-base shadow-none"
+              />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground">
+                días
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -816,6 +999,16 @@ function Revision({
   onEditarPaso: (paso: number) => void;
 }) {
   const sector = SECTOR_LABELS[form.sector] ?? form.sector;
+  const detalleComercial = [
+    form.precio_anterior_cup > form.precio_cup
+      ? `Antes ${formatoPrecioCup(form.precio_anterior_cup)}`
+      : null,
+    condicionTexto(form.condicion || null),
+    form.envio_disponible ? "Envío disponible" : null,
+    form.garantia_dias > 0 ? garantiaTexto(form.garantia_dias) : null,
+  ]
+    .filter((detalle): detalle is string => Boolean(detalle))
+    .join(" · ");
 
   return (
     <div>
@@ -851,6 +1044,11 @@ function Revision({
               <span className="rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
                 {sector}
               </span>
+              {form.condicion && (
+                <span className="rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+                  {condicionTexto(form.condicion)}
+                </span>
+              )}
               {form.destacado && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
                   <Sparkles className="size-3" aria-hidden="true" />
@@ -861,11 +1059,18 @@ function Revision({
             <h4 className="mt-3 break-words text-xl font-semibold leading-snug tracking-[-0.03em]">
               {form.nombre.trim() || "Producto sin nombre"}
             </h4>
-            <p className="mt-1 font-mono text-2xl font-semibold tracking-[-0.03em]">
-              {form.precio_cup > 0
-                ? formatoPrecioCup(form.precio_cup)
-                : "Precio pendiente"}
-            </p>
+            <div className="mt-1 flex flex-wrap items-baseline gap-2">
+              <p className="font-mono text-2xl font-semibold tracking-[-0.03em]">
+                {form.precio_cup > 0
+                  ? formatoPrecioCup(form.precio_cup)
+                  : "Precio pendiente"}
+              </p>
+              {form.precio_anterior_cup > form.precio_cup && (
+                <p className="font-mono text-sm text-muted-foreground line-through">
+                  {formatoPrecioCup(form.precio_anterior_cup)}
+                </p>
+              )}
+            </div>
             <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
               {form.descripcion.trim() ||
                 "Todavía no has añadido una descripción."}
@@ -902,6 +1107,12 @@ function Revision({
               ? formatoPrecioCup(form.precio_cup)
               : "Precio pendiente"
           }
+          onEditar={() => onEditarPaso(3)}
+        />
+        <RevisionItem
+          icono={Tag}
+          etiqueta="Detalles comerciales"
+          valor={detalleComercial || "Sin detalles adicionales"}
           onEditar={() => onEditarPaso(3)}
         />
         <RevisionItem

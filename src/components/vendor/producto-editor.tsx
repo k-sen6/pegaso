@@ -20,7 +20,7 @@ import { asegurarPerfilVendedor } from "@/lib/auth";
 import { subirFoto } from "@/lib/subida";
 import { nuevoPendiente } from "@/lib/outbox";
 import { guardarPendiente } from "@/lib/db-local";
-import { sincronizarCatalogo } from "@/lib/catalogo";
+import { sincronizarCatalogo, type CondicionProducto } from "@/lib/catalogo";
 import { conTiempo, esDuplicado, nuevoId } from "@/lib/ids";
 import {
   FORM_VACIO,
@@ -49,6 +49,10 @@ interface ProductoRow {
   nombre: string;
   descripcion: string;
   precio_cup: number;
+  precio_anterior_cup: number | null;
+  condicion: CondicionProducto | null;
+  envio_disponible: boolean;
+  garantia_dias: number | null;
   sector: string;
   destacado: boolean;
 }
@@ -116,7 +120,9 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
           const vendedorId = await asegurarPerfilVendedor(user, null);
           const { data, error: errProducto } = await sb
             .from("productos")
-            .select("id, nombre, descripcion, precio_cup, sector, destacado")
+            .select(
+              "id, nombre, descripcion, precio_cup, precio_anterior_cup, condicion, envio_disponible, garantia_dias, sector, destacado"
+            )
             .eq("id", productoId)
             .eq("vendedor_id", vendedorId)
             .maybeSingle();
@@ -147,6 +153,10 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
             nombre: producto.nombre,
             descripcion: producto.descripcion,
             precio_cup: producto.precio_cup,
+            precio_anterior_cup: producto.precio_anterior_cup ?? 0,
+            condicion: producto.condicion ?? "",
+            envio_disponible: producto.envio_disponible ?? false,
+            garantia_dias: producto.garantia_dias ?? 0,
             sector: producto.sector,
             destacado: producto.destacado,
             fotoActual: foto?.thumb_url ?? foto?.url ?? null,
@@ -155,7 +165,7 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
           const guardado = await leerBorrador(user.id);
           if (!activo) return;
           if (guardado && formTieneDatos(guardado.form)) {
-            setForm(guardado.form);
+            setForm({ ...FORM_VACIO, ...guardado.form });
             setPaso(Math.max(0, Math.min(5, guardado.paso)));
             setRevisando(Boolean(guardado.revisando));
           }
@@ -350,6 +360,13 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
         nombre: form.nombre.trim(),
         descripcion: form.descripcion.trim(),
         precio_cup: form.precio_cup,
+        precio_anterior_cup:
+          form.precio_anterior_cup > form.precio_cup
+            ? form.precio_anterior_cup
+            : null,
+        condicion: form.condicion || null,
+        envio_disponible: form.envio_disponible,
+        garantia_dias: form.garantia_dias > 0 ? form.garantia_dias : null,
         sector: form.sector,
         destacado: form.destacado,
       };
@@ -431,6 +448,10 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
         nombre: datos.nombre,
         descripcion: datos.descripcion,
         precio_cup: datos.precio_cup,
+        precio_anterior_cup: datos.precio_anterior_cup,
+        condicion: datos.condicion,
+        envio_disponible: datos.envio_disponible,
+        garantia_dias: datos.garantia_dias,
         sector: datos.sector,
         destacado: datos.destacado,
         vendedor_id: vendedorId,

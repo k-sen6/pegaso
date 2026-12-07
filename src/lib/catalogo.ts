@@ -25,6 +25,7 @@ export interface Cooperativa {
 
 export type Sector = string;
 export type EstadoVerificacion = string;
+export type CondicionProducto = "nuevo" | "usado" | "reacondicionado";
 
 export interface Producto {
   id: string;
@@ -37,6 +38,13 @@ export interface Producto {
   hue: number;
   vendedor_id: string;
   created_at: string;
+  precio_anterior_cup?: number | null;
+  condicion?: CondicionProducto | null;
+  valoracion_promedio?: number | null;
+  valoraciones_count?: number;
+  envio_disponible?: boolean;
+  garantia_dias?: number | null;
+  etiquetas?: string[];
 }
 
 export interface FotoProducto {
@@ -113,6 +121,13 @@ type FilaProducto = {
   hue: number;
   vendedor_id: string;
   created_at: string;
+  precio_anterior_cup?: number | null;
+  condicion?: string | null;
+  valoracion_promedio?: number | string | null;
+  valoraciones_count?: number | null;
+  envio_disponible?: boolean | null;
+  garantia_dias?: number | null;
+  etiquetas?: string[] | null;
   fotos?: FilaFoto[] | null;
 };
 
@@ -154,7 +169,7 @@ export async function traerCatalogo(): Promise<CatalogoSnapshot | null> {
   const { data, error } = await supabase
     .from("vendedores")
     .select(
-      "id,slug,nombre,sector,provincia,municipio,descripcion,verificacion,foto_url,telefono,direccion,lat,lng,created_at,productos(id,slug,nombre,descripcion,precio_cup,sector,destacado,hue,vendedor_id,created_at,fotos(url,card_url,thumb_url,estado,created_at))"
+      "id,slug,nombre,sector,provincia,municipio,descripcion,verificacion,foto_url,telefono,direccion,lat,lng,created_at,productos(id,slug,nombre,descripcion,precio_cup,sector,destacado,hue,vendedor_id,created_at,precio_anterior_cup,condicion,valoracion_promedio,valoraciones_count,envio_disponible,garantia_dias,etiquetas,fotos(url,card_url,thumb_url,estado,created_at))"
     )
     .order("nombre");
 
@@ -193,6 +208,14 @@ export async function traerCatalogo(): Promise<CatalogoSnapshot | null> {
         hue: p.hue ?? 225,
         vendedor_id: p.vendedor_id,
         created_at: p.created_at,
+        precio_anterior_cup: p.precio_anterior_cup ?? null,
+        condicion: (p.condicion as CondicionProducto | null) ?? null,
+        valoracion_promedio:
+          p.valoracion_promedio == null ? null : Number(p.valoracion_promedio),
+        valoraciones_count: p.valoraciones_count ?? 0,
+        envio_disponible: p.envio_disponible ?? false,
+        garantia_dias: p.garantia_dias ?? null,
+        etiquetas: p.etiquetas ?? [],
       });
       const foto = mejorFoto(p.fotos);
       if (foto) fotos[p.id] = foto;

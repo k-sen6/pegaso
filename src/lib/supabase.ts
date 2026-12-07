@@ -39,6 +39,13 @@ export interface PegasoTypes {
         hue: number;
         vendedor_id: string;
         created_at: string;
+        precio_anterior_cup: number | null;
+        condicion: "nuevo" | "usado" | "reacondicionado" | null;
+        valoracion_promedio: number | null;
+        valoraciones_count: number;
+        envio_disponible: boolean;
+        garantia_dias: number | null;
+        etiquetas: string[];
       }>;
       fotos: Tabla<{
         id: string;

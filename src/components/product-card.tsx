@@ -1,11 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck, MapPin, Package, ShieldCheck, Truck } from "lucide-react";
 import type { Cooperativa, Producto } from "@/lib/catalogo";
 import { formatoPrecioCup } from "@/lib/precio";
+import {
+  condicionTexto,
+  envioTexto,
+  etiquetasProducto,
+  garantiaTexto,
+  valoracionProducto,
+} from "@/lib/producto-presentacion";
 import { cn } from "cn";
 import { PortadaOptin } from "@/components/portada-optin";
+import { ProductTags } from "@/components/product-tags";
+import { RatingStars } from "@/components/rating-stars";
 import { AddToCart } from "@/components/carrito/add-to-cart";
 
 export function ProductCard({
@@ -21,7 +30,20 @@ export function ProductCard({
 }) {
   const verificado = cooperativa?.verificacion === "verificado";
   const nombreCoop = cooperativa?.nombre ?? "";
-  const provinciaCoop = cooperativa?.provincia ?? "";
+  const ubicacion = [cooperativa?.municipio, cooperativa?.provincia]
+    .filter(Boolean)
+    .join(", ");
+  const etiquetas = etiquetasProducto(producto, 2);
+  const valoracion = valoracionProducto(producto);
+  const condicion = condicionTexto(producto.condicion);
+  const envio = envioTexto(producto.envio_disponible);
+  const garantia = garantiaTexto(producto.garantia_dias);
+  const precioAnterior = producto.precio_anterior_cup;
+  const mostrarPrecioAnterior =
+    precioAnterior != null && precioAnterior > producto.precio_cup;
+  const detalles = [condicion, envio ? "Envío" : null, garantia].filter(
+    (detalle): detalle is string => Boolean(detalle)
+  );
 
   return (
     <article
@@ -45,6 +67,12 @@ export function ProductCard({
             className="product-media aspect-[4/5]"
           />
         </Link>
+        {etiquetas.length > 0 && (
+          <ProductTags
+            etiquetas={etiquetas}
+            className="pointer-events-none absolute left-2 top-2 z-10 max-w-[calc(100%-1rem)]"
+          />
+        )}
         <AddToCart
           producto={producto}
           cooperativa={cooperativa ?? null}
@@ -55,25 +83,82 @@ export function ProductCard({
         />
       </div>
 
-      <div className="mt-3 flex flex-col gap-1 px-1.5 pb-1.5">
-        <h3 className="line-clamp-2 text-[0.92rem] font-semibold leading-snug tracking-[-0.01em]">
-          <Link href={`/producto?slug=${producto.slug}`} className="hover:underline underline-offset-4">
+      <div className="mt-2.5 flex flex-1 flex-col px-1.5 pb-1.5">
+        {(nombreCoop || ubicacion) && (
+          <p className="flex min-w-0 items-center gap-1 text-[10px] text-muted-foreground">
+            {nombreCoop && <span className="min-w-0 truncate">{nombreCoop}</span>}
+            {verificado && (
+              <BadgeCheck
+                className="size-3 shrink-0 text-success"
+                aria-label="Vendedor verificado"
+              />
+            )}
+            {ubicacion && (
+              <>
+                <span aria-hidden="true">·</span>
+                <MapPin className="size-3 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 truncate">{ubicacion}</span>
+              </>
+            )}
+          </p>
+        )}
+
+        <h3 className="mt-1 line-clamp-2 text-[0.92rem] font-semibold leading-snug tracking-[-0.01em]">
+          <Link
+            href={`/producto?slug=${producto.slug}`}
+            className="underline-offset-4 hover:underline"
+          >
             {producto.nombre}
           </Link>
         </h3>
-        <div className="flex items-center gap-1.5">
-          <p className="font-mono text-base font-semibold tabular-nums">
-            {formatoPrecioCup(producto.precio_cup)}
-          </p>
-          {verificado && (
-            <BadgeCheck className="size-3.5 shrink-0 text-success" aria-label="Vendedor verificado" />
+
+        {valoracion && (
+          <div className="mt-1 flex items-center gap-1">
+            <RatingStars valor={valoracion.promedio} />
+            <span className="text-[10px] font-medium tabular-nums text-muted-foreground">
+              {valoracion.promedio.toFixed(1)}
+            </span>
+            <span className="text-[10px] text-muted-foreground">
+              ({valoracion.count})
+            </span>
+          </div>
+        )}
+
+        <div className="mt-auto pt-1.5">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <p className="font-mono text-base font-semibold tabular-nums">
+              {formatoPrecioCup(producto.precio_cup)}
+            </p>
+            {mostrarPrecioAnterior && (
+              <p className="text-[11px] text-muted-foreground line-through">
+                {formatoPrecioCup(precioAnterior)}
+              </p>
+            )}
+          </div>
+
+          {detalles.length > 0 && (
+            <div className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] text-muted-foreground">
+              {condicion && (
+                <span className="inline-flex items-center gap-0.5">
+                  <Package className="size-3 shrink-0" aria-hidden="true" />
+                  {condicion}
+                </span>
+              )}
+              {envio && (
+                <span className="inline-flex items-center gap-0.5">
+                  <Truck className="size-3 shrink-0" aria-hidden="true" />
+                  Envío
+                </span>
+              )}
+              {garantia && (
+                <span className="inline-flex items-center gap-0.5">
+                  <ShieldCheck className="size-3 shrink-0" aria-hidden="true" />
+                  {garantia}
+                </span>
+              )}
+            </div>
           )}
         </div>
-        {nombreCoop && (
-          <p className="truncate text-xs text-muted-foreground">
-            {nombreCoop}, {provinciaCoop}
-          </p>
-        )}
       </div>
     </article>
   );

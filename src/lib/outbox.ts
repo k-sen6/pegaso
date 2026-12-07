@@ -9,11 +9,16 @@ import {
 } from "@/lib/db-local";
 import { subirFoto } from "@/lib/subida";
 import { esDuplicado, nuevoId } from "@/lib/ids";
+import type { CondicionProducto } from "@/lib/catalogo";
 
 export type DatosProducto = {
   nombre: string;
   descripcion: string;
   precio_cup: number;
+  precio_anterior_cup?: number | null;
+  condicion?: CondicionProducto | null;
+  envio_disponible?: boolean;
+  garantia_dias?: number | null;
   sector: string;
   destacado: boolean;
   vendedor_id: string;
@@ -98,6 +103,10 @@ async function ejecutarPendientes(): Promise<number> {
             nombre: datos.nombre,
             descripcion: datos.descripcion,
             precio_cup: datos.precio_cup,
+            precio_anterior_cup: datos.precio_anterior_cup ?? null,
+            condicion: datos.condicion ?? null,
+            envio_disponible: datos.envio_disponible ?? false,
+            garantia_dias: datos.garantia_dias ?? null,
             sector: datos.sector,
             destacado: datos.destacado,
             vendedor_id: datos.vendedor_id,
@@ -111,6 +120,10 @@ async function ejecutarPendientes(): Promise<number> {
               nombre: datos.nombre,
               descripcion: datos.descripcion,
               precio_cup: datos.precio_cup,
+              precio_anterior_cup: datos.precio_anterior_cup ?? null,
+              condicion: datos.condicion ?? null,
+              envio_disponible: datos.envio_disponible ?? false,
+              garantia_dias: datos.garantia_dias ?? null,
               sector: datos.sector,
               destacado: datos.destacado,
             })
