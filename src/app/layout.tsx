@@ -33,6 +33,12 @@ export const metadata: Metadata = {
     apple: `${BASE}/icons/icon-192.png`,
   },
   applicationName: "Pegaso",
+  appleWebApp: {
+    capable: true,
+    title: "Pegaso",
+    statusBarStyle: "black-translucent",
+  },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
