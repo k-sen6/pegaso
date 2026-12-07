@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Producto } from "@/lib/catalogo";
 import { useCatalogoVivo } from "@/lib/catalogo";
@@ -21,6 +21,7 @@ import { ProductTags } from "@/components/product-tags";
 import { RatingStars } from "@/components/rating-stars";
 import { VerificacionBadge } from "@/components/coop-card";
 import { AddToCart } from "@/components/carrito/add-to-cart";
+import { FavoriteButton } from "@/components/favorite-button";
 import { Container } from "@/components/ui/layout";
 import { formatoPrecioCup } from "@/lib/precio";
 import {
@@ -80,6 +81,29 @@ function FichaProducto() {
       .slice(0, 4);
   }, [productos, producto]);
 
+  const barraCompraRef = useRef<HTMLDivElement>(null);
+  const [barraAlto, setBarraAlto] = useState(0);
+
+  useEffect(() => {
+    const barra = barraCompraRef.current;
+    if (!barra) {
+      setBarraAlto(0);
+      return;
+    }
+
+    const medir = () => setBarraAlto(Math.ceil(barra.getBoundingClientRect().height));
+    medir();
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", medir);
+      return () => window.removeEventListener("resize", medir);
+    }
+
+    const observador = new ResizeObserver(medir);
+    observador.observe(barra);
+    return () => observador.disconnect();
+  }, [producto?.id]);
+
   if (!slug) {
     return (
       <Container className="py-16 text-center">
@@ -115,7 +139,10 @@ function FichaProducto() {
   });
 
   return (
-    <Container className="pt-6 pb-16 sm:pt-10 md:pb-28 lg:pb-10">
+    <Container
+      className="producto-ficha pt-6 sm:pt-10"
+      style={{ "--barra-fija": `${barraAlto}px` } as CSSProperties}
+    >
       <Link
         href="/productos"
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -130,9 +157,12 @@ function FichaProducto() {
         </div>
 
         <div className="lg:col-span-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm text-muted-foreground">{etiquetaSector(p.sector)}</p>
-            {v && <VerificacionBadge verificacion={v.verificacion} />}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm text-muted-foreground">{etiquetaSector(p.sector)}</p>
+              {v && <VerificacionBadge verificacion={v.verificacion} />}
+            </div>
+            <FavoriteButton productoId={p.id} nombre={p.nombre} size="lg" />
           </div>
           {etiquetas.length > 0 && (
             <ProductTags etiquetas={etiquetas} size="md" className="mt-3" />
@@ -278,7 +308,11 @@ function FichaProducto() {
         </div>
       </div>
 
-      <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-40 md:bottom-[calc(env(safe-area-inset-bottom)+1rem)] lg:hidden">
+      <div
+        ref={barraCompraRef}
+        aria-label="Comprar producto"
+        className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-40 md:bottom-[calc(env(safe-area-inset-bottom)+1rem)] lg:hidden"
+      >
         <div className="mx-auto flex max-w-md items-center gap-2 rounded-2xl bg-card/95 p-2 shadow-float ring-1 ring-border-subtle backdrop-blur-xl">
           <div className="min-w-0 flex-1 pl-2">
             <p className="truncate text-[11px] text-muted-foreground">{p.nombre}</p>

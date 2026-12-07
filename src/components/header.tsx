@@ -26,7 +26,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-[calc(env(safe-area-inset-top)+0.5rem)] sm:px-4">
-      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-2 rounded-2xl border border-border-subtle bg-card/90 px-3 shadow-card backdrop-blur-xl supports-[backdrop-filter]:bg-card/85 sm:h-16 sm:gap-4 sm:rounded-full sm:px-5">
+      <div className="glass-strong mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-2 rounded-[1.35rem] px-3 shadow-float sm:h-16 sm:gap-4 sm:rounded-full sm:px-5">
         <Link href="/" className="shrink-0" aria-label="Pegaso, inicio">
           <Logo />
         </Link>

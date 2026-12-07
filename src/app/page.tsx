@@ -241,17 +241,25 @@ export default function Home() {
       )}
 
       <section className="px-3 py-4 sm:px-4">
-        <Container className="flex flex-col gap-6 rounded-[2rem] bg-primary px-6 py-12 text-primary-foreground shadow-premium sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:py-14">
-          <div className="max-w-xl">
+        <Container className="relative flex flex-col gap-6 overflow-hidden rounded-[2rem] border border-primary/15 bg-card px-6 py-12 shadow-premium sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:py-14">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(120% 140% at 100% 0%, color-mix(in oklab, var(--color-primary) 16%, transparent), transparent 62%)",
+            }}
+          />
+          <div className="relative max-w-xl">
             <h2 className="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">
               ¿Tienes un negocio? Empieza hoy.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed opacity-80 sm:text-base">
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
               Publica tus productos, recibe pedidos por WhatsApp y solicita
               financiamiento NAE desde tu cuenta.
             </p>
           </div>
-          <Button asChild size="lg" variant="secondary" className="w-fit">
+          <Button asChild size="lg" className="relative w-fit">
             <Link href="/registro">Registrar mi negocio</Link>
           </Button>
         </Container>

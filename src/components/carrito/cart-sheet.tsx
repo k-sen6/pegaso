@@ -58,15 +58,15 @@ export function CartSheet() {
         type="button"
         aria-label="Cerrar carrito"
         onClick={() => carrito.cerrar()}
-        className="absolute inset-0 bg-overlay"
+        className="absolute inset-0 bg-overlay supports-[backdrop-filter]:backdrop-blur-[2px]"
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="carrito-titulo"
-        className="relative flex max-h-[calc(100dvh-var(--safe-area-inset-bottom,0))] w-full flex-col overflow-hidden rounded-t-[2rem] bg-card shadow-sheet animate-fade-in sm:max-h-none sm:max-w-2xl sm:rounded-l-[2rem] sm:rounded-r-none safe-area-bottom"
+        className="relative flex max-h-[calc(100dvh-var(--safe-area-inset-bottom,0))] w-full flex-col overflow-hidden rounded-t-[2rem] bg-card shadow-sheet animate-fade-in supports-[backdrop-filter]:bg-card/[0.94] supports-[backdrop-filter]:backdrop-blur-2xl sm:max-h-none sm:max-w-2xl sm:rounded-l-[2rem] sm:rounded-r-none safe-area-bottom"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border-subtle bg-card px-5 py-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border-subtle bg-card px-5 py-4 supports-[backdrop-filter]:bg-card/80 supports-[backdrop-filter]:backdrop-blur-xl">
           <div>
             <h2 id="carrito-titulo" className="text-lg font-semibold tracking-tight">
               {confirmando ? "Confirmar pedido" : "Tu pedido"}
@@ -231,7 +231,7 @@ export function CartSheet() {
                 ))}
               </ul>
             </div>
-            <div className="border-t border-border-subtle bg-card p-5">
+            <div className="border-t border-border-subtle bg-card p-5 supports-[backdrop-filter]:bg-card/80 supports-[backdrop-filter]:backdrop-blur-xl">
               <div className="flex items-baseline justify-between">
                 <span className="text-sm text-muted-foreground">
                   {unidades} {unidades === 1 ? "producto" : "productos"}

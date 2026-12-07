@@ -130,7 +130,7 @@ export function Sheet({
         aria-label={`Cerrar ${titulo}`}
         onClick={() => onCerrarRef.current()}
         className={cn(
-          "absolute inset-0 bg-overlay transition-opacity duration-200",
+          "absolute inset-0 bg-overlay transition-opacity duration-200 supports-[backdrop-filter]:backdrop-blur-[2px]",
           visible ? "opacity-100" : "opacity-0"
         )}
       />
@@ -144,7 +144,7 @@ export function Sheet({
         tabIndex={-1}
         data-state={visible ? "abierto" : "cerrado"}
         className={cn(
-          "absolute flex flex-col overflow-hidden border-border-subtle bg-card outline-none transition-transform duration-200 ease-out will-change-transform",
+          "absolute flex flex-col overflow-hidden border-border-subtle bg-card outline-none transition-transform duration-200 ease-out will-change-transform supports-[backdrop-filter]:bg-card/[0.92] supports-[backdrop-filter]:backdrop-blur-2xl",
           lado === "right"
             ? "inset-y-0 right-0 w-[min(88vw,24rem)] rounded-l-[2rem] border-l"
             : "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[2rem] border-t",
@@ -164,7 +164,7 @@ export function Sheet({
         )}
         <div
           className={cn(
-            "flex shrink-0 items-start justify-between gap-4 border-b border-border-subtle px-5 pb-4",
+            "flex shrink-0 items-start justify-between gap-4 border-b border-border-subtle bg-card px-5 pb-4 supports-[backdrop-filter]:bg-card/80 supports-[backdrop-filter]:backdrop-blur-xl",
             lado === "right" && "pt-[calc(env(safe-area-inset-top)+1.15rem)]"
           )}
         >
@@ -200,7 +200,7 @@ export function Sheet({
         </div>
 
         {footer && (
-          <div className="shrink-0 border-t border-border-subtle bg-card px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4">
+          <div className="shrink-0 border-t border-border-subtle bg-card px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4 supports-[backdrop-filter]:bg-card/80 supports-[backdrop-filter]:backdrop-blur-xl">
             {footer}
           </div>
         )}

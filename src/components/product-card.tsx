@@ -16,6 +16,7 @@ import { PortadaOptin } from "@/components/portada-optin";
 import { ProductTags } from "@/components/product-tags";
 import { RatingStars } from "@/components/rating-stars";
 import { AddToCart } from "@/components/carrito/add-to-cart";
+import { FavoriteButton } from "@/components/favorite-button";
 
 export function ProductCard({
   producto,
@@ -48,8 +49,8 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl bg-card p-2 shadow-card transition-[transform,box-shadow] duration-200",
-        "hover:shadow-premium motion-safe:hover:-translate-y-0.5",
+        "group relative flex flex-col overflow-hidden rounded-[1.55rem] border border-border-subtle bg-card p-2 shadow-card transition-[transform,box-shadow,border-color] duration-200",
+        "hover:border-border hover:shadow-premium motion-safe:hover:-translate-y-0.5",
         className
       )}
     >
@@ -70,9 +71,15 @@ export function ProductCard({
         {etiquetas.length > 0 && (
           <ProductTags
             etiquetas={etiquetas}
-            className="pointer-events-none absolute left-2 top-2 z-10 max-w-[calc(100%-1rem)]"
+            className="pointer-events-none absolute left-2 top-2 z-10 max-w-[calc(100%-3.5rem)]"
           />
         )}
+        <FavoriteButton
+          productoId={producto.id}
+          nombre={producto.nombre}
+          size="md"
+          className="absolute right-2 top-2 z-10"
+        />
         <AddToCart
           producto={producto}
           cooperativa={cooperativa ?? null}

@@ -1,3 +1,4 @@
+import { FavoritosLista } from "@/components/favoritos-lista";
 import { SesionPanel } from "@/components/sesion-panel";
 import { PerfilTienda } from "@/components/vendor/perfil-tienda";
 import PanelProductosVendedor from "@/components/vendor/panel-productos";
@@ -15,8 +16,20 @@ export default function PaginaMiCuenta() {
 
       <SesionPanel />
 
+      <section className="mt-10 border-t border-border-subtle pt-8" aria-labelledby="favoritos">
+        <h2 id="favoritos" className="scroll-mt-28 text-xl font-semibold tracking-tight">
+          Favoritos
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Productos que guardaste en este dispositivo.
+        </p>
+        <div className="mt-5">
+          <FavoritosLista />
+        </div>
+      </section>
+
       <section className="mt-10 border-t border-border-subtle pt-8" aria-labelledby="perfil">
-        <h2 id="perfil" className="text-xl font-semibold tracking-tight">
+        <h2 id="perfil" className="scroll-mt-28 text-xl font-semibold tracking-tight">
           Perfil de la tienda
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -28,7 +41,7 @@ export default function PaginaMiCuenta() {
       </section>
 
       <section className="mt-12 border-t border-border-subtle pt-8" aria-labelledby="productos">
-        <h2 id="productos" className="text-xl font-semibold tracking-tight">
+        <h2 id="productos" className="scroll-mt-28 text-xl font-semibold tracking-tight">
           Mis productos
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">

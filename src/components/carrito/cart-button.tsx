@@ -22,7 +22,7 @@ export function CartButton({ className }: { className?: string }) {
       {unidades > 0 && (
         <span
           key={unidades}
-          className="absolute -right-0.5 -top-0.5 grid min-w-5 animate-fade-in place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-5 text-primary-foreground"
+          className="absolute -right-0.5 -top-0.5 grid min-w-5 animate-cart-pop place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-5 text-primary-foreground shadow-card"
         >
           {unidades > 99 ? "99+" : unidades}
         </span>

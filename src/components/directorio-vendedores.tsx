@@ -77,7 +77,7 @@ export function DirectorioVendedores() {
             onChange={(e) => setTexto(e.target.value)}
             placeholder="Busca vendedor, municipio o provincia…"
             aria-label="Buscar vendedores"
-            className="h-12 border-border-subtle bg-card pl-10 pr-10 shadow-card"
+            className="h-12 rounded-full border-border-subtle bg-card pl-10 pr-10 shadow-card"
           />
           {texto && (
             <button

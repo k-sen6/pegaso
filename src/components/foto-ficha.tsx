@@ -21,7 +21,7 @@ export function FotoFicha({
       nombre={producto.nombre}
       priorizar
       fotoUrl={foto?.card ?? foto?.thumb ?? null}
-      className="aspect-[4/3] rounded-3xl shadow-card"
+      className="aspect-[4/3] rounded-[1.75rem] border border-border-subtle shadow-premium"
     />
   );
 }

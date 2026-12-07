@@ -48,10 +48,10 @@ export function BotonWhatsApp({
       size={compacto ? "icon" : "lg"}
       className={cn(
         compacto
-          ? "size-11 rounded-full bg-[#25D366] text-white shadow-lg hover:bg-[#1ebe5b]"
+          ? "size-11 rounded-full shadow-premium"
           : variant === "outline"
             ? "h-12 px-6 border-success/40 bg-transparent text-foreground hover:border-success hover:bg-success/10"
-            : "h-12 px-6 bg-[#25D366] text-white hover:bg-[#1ebe5b]",
+            : "h-12 px-6 shadow-premium",
         className
       )}
     >

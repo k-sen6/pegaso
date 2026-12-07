@@ -203,7 +203,7 @@ export function Catalogo() {
           onChange={(e) => setTexto(e.target.value)}
           placeholder="Busca mango, guayabera, queso…"
           aria-label="Buscar productos"
-          className="h-14 rounded-2xl border-border-subtle bg-card pl-12 pr-12 text-base shadow-card focus-visible:border-ring"
+          className="h-14 rounded-full border-border-subtle bg-card pl-12 pr-12 text-base shadow-card focus-visible:border-ring"
         />
         {texto && (
           <button

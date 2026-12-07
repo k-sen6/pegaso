@@ -5,6 +5,7 @@ import {
   ChevronRight,
   CircleUserRound,
   GraduationCap,
+  Heart,
   Home,
   LogIn,
   PiggyBank,
@@ -69,6 +70,18 @@ export function HeaderMenu({
             </span>
           </span>
           <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </Link>
+
+        <Link
+          href="/mi-cuenta#favoritos"
+          onClick={onCerrar}
+          className="flex min-h-12 items-center gap-3 rounded-2xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
+        >
+          <span className="grid size-9 place-items-center rounded-full bg-surface-2 text-primary">
+            <Heart className="size-4" aria-hidden="true" />
+          </span>
+          <span className="flex-1">Favoritos</span>
+          <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
         </Link>
 
         <nav aria-label="Navegación principal" className="space-y-1">

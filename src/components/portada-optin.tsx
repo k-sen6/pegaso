@@ -36,7 +36,7 @@ export function PortadaOptin({
 
   const tono = 74 + (Math.abs(Math.round(hue)) % 5) * 8;
   const fondo: CSSProperties = {
-    background: `linear-gradient(145deg, oklch(0.84 0.045 ${tono}), oklch(0.52 0.075 ${tono - 10}))`,
+    background: `linear-gradient(145deg, color-mix(in oklab, oklch(0.84 0.045 ${tono}) 72%, var(--color-card)), color-mix(in oklab, oklch(0.52 0.075 ${tono - 10}) 78%, var(--color-card)))`,
   };
 
   return (
