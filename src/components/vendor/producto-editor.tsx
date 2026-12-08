@@ -15,9 +15,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { ProductoWizard } from "@/components/vendor/producto-wizard";
 import { supabase } from "@/lib/supabase";
-import { comprimirFoto } from "@/lib/compresor";
+import { comprimirFoto, formatoPeso } from "@/lib/compresor";
 import { asegurarPerfilVendedor } from "@/lib/auth";
-import { subirFoto } from "@/lib/subida";
+import {
+  borrarFotosStorage,
+  MAX_FOTO_PESO_BYTES,
+  MAX_PRODUCTOS_POR_VENDEDOR,
+  subirFoto,
+} from "@/lib/subida";
 import { nuevoPendiente } from "@/lib/outbox";
 import { guardarPendiente } from "@/lib/db-local";
 import { sincronizarCatalogo, type CondicionProducto } from "@/lib/catalogo";
@@ -275,6 +280,11 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
     setComprimiendo(true);
     try {
       const res = await comprimirFoto(file);
+      if (res.pesoBytes > MAX_FOTO_PESO_BYTES) {
+        throw new Error(
+          `La foto quedó en ${formatoPeso(res.pesoBytes)} después de optimizar. El máximo permitido es ${formatoPeso(MAX_FOTO_PESO_BYTES)}; prueba con una imagen más simple.`
+        );
+      }
       setForm((prev) => ({
         ...prev,
         blob: res.blob,
@@ -419,6 +429,19 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
         return;
       }
 
+      if (!productoId) {
+        const { count } = await sb
+          .from("productos")
+          .select("id", { count: "exact", head: true })
+          .eq("vendedor_id", vendedorId);
+        if ((count ?? 0) >= MAX_PRODUCTOS_POR_VENDEDOR) {
+          setError(
+            `Llegaste al límite de ${MAX_PRODUCTOS_POR_VENDEDOR} productos por tienda. Borra uno que no uses para publicar otro.`
+          );
+          return;
+        }
+      }
+
       const datos = {
         ...baseDatos,
         vendedor_id: vendedorId,
@@ -474,7 +497,15 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
 
       if (urls && fotoId) {
         if (productoId) {
+          const { data: prev } = await sb
+            .from("fotos")
+            .select("url, card_url, thumb_url")
+            .eq("producto_id", productoIdFinal);
           await sb.from("fotos").delete().eq("producto_id", productoIdFinal);
+          await borrarFotosStorage(
+            sb,
+            (prev ?? []).flatMap((f) => [f.url, f.card_url, f.thumb_url])
+          );
         }
         const { error: errFoto } = await sb.from("fotos").insert({
           id: fotoId,
@@ -490,7 +521,15 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
         });
         if (errFoto && !esDuplicado(errFoto)) errorFoto = errFoto.message;
       } else if (form.quitarFoto && productoId) {
+        const { data: prev } = await sb
+          .from("fotos")
+          .select("url, card_url, thumb_url")
+          .eq("producto_id", productoIdFinal);
         await sb.from("fotos").delete().eq("producto_id", productoIdFinal);
+        await borrarFotosStorage(
+          sb,
+          (prev ?? []).flatMap((f) => [f.url, f.card_url, f.thumb_url])
+        );
       }
 
       publicadoRef.current = true;

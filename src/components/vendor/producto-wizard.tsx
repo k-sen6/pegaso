@@ -72,7 +72,7 @@ const AYUDAS = [
   "Elige la categoría que mejor describa lo que vendes.",
   "Describe qué es, cómo se hace y qué lo hace especial. Un buen detalle ayuda a vender.",
   "Indica el precio final en pesos cubanos. Podrás cambiarlo cuando quieras.",
-  "Una foto clara y bien iluminada hace que tu producto destaque. Se optimiza automáticamente.",
+  "Una foto clara y bien iluminada hace que tu producto destaque. Se optimiza automáticamente para ahorrar datos y almacenamiento.",
   "Los productos destacados aparecen con mayor visibilidad en el catálogo. Es opcional.",
 ];
 
@@ -787,6 +787,9 @@ function PasoFoto({
 }) {
   return (
     <div>
+      <p className="mb-3 text-xs text-muted-foreground">
+        1 foto por producto. Se optimiza en tu teléfono para ahorrar datos y almacenamiento.
+      </p>
       {preview ? (
         <div className="overflow-hidden rounded-3xl bg-card shadow-card">
           <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted sm:max-h-[320px]">
@@ -801,9 +804,7 @@ function PasoFoto({
               </p>
               <p className="mt-0.5 text-xs text-white/80">
                 {form.blob
-                  ? `${form.ancho}×${form.alto}px · ${formatoPeso(
-                      form.pesoOriginal
-                    )} → ${formatoPeso(form.pesoBytes)}`
+                  ? `${form.ancho}×${form.alto}px · ${formatoPeso(form.pesoOriginal)} → ${formatoPeso(form.pesoBytes)} (optimizada)`
                   : "Imagen actual"}
               </p>
             </div>

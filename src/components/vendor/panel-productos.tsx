@@ -25,6 +25,7 @@ import { rutaLocal } from "@/lib/base";
 import { esDuplicado } from "@/lib/ids";
 import { formatoPrecioCup } from "@/lib/precio";
 import { SECTOR_LABELS } from "@/lib/perfil-opciones";
+import { borrarFotosStorage, MAX_PRODUCTOS_POR_VENDEDOR } from "@/lib/subida";
 import { formTieneDatos } from "@/lib/producto-form";
 import {
   borrarBorrador,
@@ -214,8 +215,17 @@ export default function PanelProductosVendedor({
         setABorrar(null);
         return;
       }
+      const { data: fotosPrev } = await sb
+        .from("fotos")
+        .select("url, card_url, thumb_url")
+        .eq("producto_id", p.id);
       const { error } = await sb.from("productos").delete().eq("id", p.id);
       if (error && !esDuplicado(error)) throw error;
+      await sb.from("fotos").delete().eq("producto_id", p.id);
+      await borrarFotosStorage(
+        sb,
+        (fotosPrev ?? []).flatMap((f) => [f.url, f.card_url, f.thumb_url])
+      );
       setABorrar(null);
       await cargar();
       void sincronizarCatalogo(true);
@@ -238,12 +248,19 @@ export default function PanelProductosVendedor({
             </p>
           </div>
         )}
-        <Button asChild size="lg" className="w-full sm:w-auto">
-          <Link href="/mi-cuenta/productos/nuevo">
-            <Plus className="size-4" aria-hidden="true" />
-            Nuevo producto
-          </Link>
-        </Button>
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          {!cargando && (
+            <p className="text-xs text-muted-foreground tabular-nums">
+              {productos.length}/{MAX_PRODUCTOS_POR_VENDEDOR} productos
+            </p>
+          )}
+          <Button asChild size="lg" className="w-full sm:w-auto">
+            <Link href="/mi-cuenta/productos/nuevo">
+              <Plus className="size-4" aria-hidden="true" />
+              Nuevo producto
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {borrador && (

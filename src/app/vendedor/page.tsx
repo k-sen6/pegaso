@@ -155,9 +155,9 @@ function VendedorClient() {
         <div>
           <h2 className="text-xl font-semibold tracking-tight">Contactar con la tienda</h2>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-            Sin cuentas ni comisiones. Acuerda disponibilidad, pago y entrega
-            directamente con {c.nombre}.
+            Sin cuentas ni comisiones. Acuerda disponibilidad, pago y entrega directamente con {c.nombre}.
           </p>
+          <p className="mt-2 text-xs text-muted-foreground">Tip: guarda productos en favoritos y comparte este enlace con tus clientes.</p>
         </div>
         <div className="grid gap-2 sm:justify-self-end sm:grid-cols-2">
           <BotonWhatsApp

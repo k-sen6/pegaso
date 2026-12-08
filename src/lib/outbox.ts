@@ -7,7 +7,7 @@ import {
   listarPendientes,
   type Pendiente,
 } from "@/lib/db-local";
-import { subirFoto } from "@/lib/subida";
+import { borrarFotosStorage, subirFoto } from "@/lib/subida";
 import { esDuplicado, nuevoId } from "@/lib/ids";
 import type { CondicionProducto } from "@/lib/catalogo";
 
@@ -73,11 +73,20 @@ async function ejecutarPendientes(): Promise<number> {
   for (const p of pendientes) {
     try {
       if (p.tipo === "producto-borrar" && p.productoId) {
+        const { data: fotosPrev } = await sb
+          .from("fotos")
+          .select("url, card_url, thumb_url")
+          .eq("producto_id", p.productoId);
         const { error } = await sb
           .from("productos")
           .delete()
           .eq("id", p.productoId);
         if (error && !esDuplicado(error)) throw error;
+        await sb.from("fotos").delete().eq("producto_id", p.productoId);
+        await borrarFotosStorage(
+          sb,
+          (fotosPrev ?? []).flatMap((f) => [f.url, f.card_url, f.thumb_url])
+        );
       } else {
         const datos = p.datos as unknown as DatosProducto;
         const productoId =
@@ -129,8 +138,18 @@ async function ejecutarPendientes(): Promise<number> {
             })
             .eq("id", productoId);
           if (error) throw error;
-          if (p.quitarFoto) {
-            await sb.from("fotos").delete().eq("producto_id", productoId);
+          if (p.quitarFoto || urls) {
+            const { data: fotosPrev } = await sb
+              .from("fotos")
+              .select("url, card_url, thumb_url")
+              .eq("producto_id", productoId);
+            if ((fotosPrev ?? []).length > 0) {
+              await sb.from("fotos").delete().eq("producto_id", productoId);
+              await borrarFotosStorage(
+                sb,
+                (fotosPrev ?? []).flatMap((f) => [f.url, f.card_url, f.thumb_url])
+              );
+            }
           }
         }
 

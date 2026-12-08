@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { EmptyState } from "@/components/empty-state";
 import { comprimirFoto, formatoPeso } from "@/lib/compresor";
+import { MAX_FOTOS_GALERIA_POR_USUARIO } from "@/lib/subida";
 import { guardarBlob, leerBlob, borrarBlob } from "@/lib/blob-db";
 import { useCatalogoVivo } from "@/lib/catalogo";
 import { cn } from "cn";
@@ -202,6 +203,10 @@ export function SubirFoto() {
 
   const guardar = async () => {
     if (!blobActual || !vista) return;
+    if (subidas.length >= MAX_FOTOS_GALERIA_POR_USUARIO) {
+      setError(`Límite de ${MAX_FOTOS_GALERIA_POR_USUARIO} fotos en cola. Sube o elimina algunas antes de añadir más.`);
+      return;
+    }
     const fotoId = `foto-${nuevoId()}`;
     await guardarBlob(fotoId, blobActual);
     const producto = catalogo.find((p) => p.id === productoSel);
@@ -217,6 +222,7 @@ export function SubirFoto() {
     setBlobActual(null);
     setNombre("");
     setProductoSel("");
+    setError(null);
   };
 
   const intentar = async (subida: Subida) => {
@@ -298,7 +304,7 @@ export function SubirFoto() {
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Se comprimirá en tu teléfono a ~150 KB. Sube por señal móvil sin drama.
+              Se optimiza en tu teléfono (normalmente ~150 KB) para ahorrar datos y almacenamiento. Máx. {MAX_FOTOS_GALERIA_POR_USUARIO} fotos en cola.
             </p>
           </>
         )}
@@ -323,7 +329,7 @@ export function SubirFoto() {
       />
 
       {error && (
-        <p role="alert" className="text-sm font-medium text-destructive">
+        <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
           {error}
         </p>
       )}

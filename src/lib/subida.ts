@@ -13,10 +13,36 @@ export interface UrlsFoto {
   thumbUrl: string;
 }
 
+export const MAX_FOTO_PESO_BYTES = 900 * 1024; // peso final por imagen optimizada
+export const MAX_PRODUCTOS_POR_VENDEDOR = 50;
+export const MAX_FOTOS_GALERIA_POR_USUARIO = 30;
+
 function extension(blob: Blob): string {
   if (blob.type.includes("jpeg")) return "jpg";
   if (blob.type.includes("png")) return "png";
   return "webp";
+}
+
+function rutaDesdeUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const marca = "/storage/v1/object/public/fotos/";
+  const i = url.indexOf(marca);
+  if (i === -1) return null;
+  try {
+    return decodeURIComponent(url.slice(i + marca.length));
+  } catch {
+    return url.slice(i + marca.length);
+  }
+}
+
+/** Borra archivos del bucket a partir de URLs públicas (ignora fallos). */
+export async function borrarFotosStorage(
+  sb: SupabaseClient<PegasoTypes>,
+  urls: Array<string | null | undefined>
+): Promise<void> {
+  const rutas = Array.from(new Set(urls.map(rutaDesdeUrl).filter((r): r is string => Boolean(r))));
+  if (rutas.length === 0) return;
+  await sb.storage.from("fotos").remove(rutas).catch(() => {});
 }
 
 /** Sube la foto en tres tamaños con caché de un año. */

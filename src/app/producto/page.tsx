@@ -234,10 +234,10 @@ function FichaProducto() {
             />
           </div>
 
-          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-            El pago y la entrega se acuerdan directo con el vendedor. Pegaso no
-            cobra comisiones.
-          </p>
+          <div className="mt-4 rounded-2xl bg-surface-2 p-4 text-xs leading-relaxed text-muted-foreground">
+            <p className="font-medium text-foreground">Cómo comprar</p>
+            <p className="mt-1">1) Añade al carrito o escribe por WhatsApp. 2) Acorda pago y entrega con {v?.nombre ?? "el vendedor"}. 3) Pegaso no cobra comisiones.</p>
+          </div>
 
           <div className="mt-8 rounded-3xl bg-surface-2 p-5">
             <p className="text-xs font-medium text-muted-foreground">Vendido por</p>
