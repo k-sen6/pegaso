@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { useSyncExternalStore, type CSSProperties } from "react";
 import { ui, uiServidor } from "@/store/ui";

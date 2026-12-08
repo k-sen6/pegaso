@@ -3,7 +3,7 @@
 // Aplica el MISMO tratamiento del pipeline inicial: 640x480 cover "attention",
 // saturación 1.05, AVIF quality 40 (fallback q24 si pasa de 40 KB).
 // Salida: public/img/<nombre>.avif
-import { mkdirSync, readFileSync, writeFileSync, existsSync, statSync, readdirSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 

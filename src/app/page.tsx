@@ -11,16 +11,35 @@ import { formatoPrecioCup } from "@/lib/precio";
 
 const PASOS = [
   {
-    titulo: "Publica",
-    texto: "Crea tu tienda, sube fotos y fija tus precios. Todo queda guardado aunque no haya señal.",
+    titulo: "Crea tu tienda",
+    texto: "Registra tu negocio, sube fotos y fija tus precios. Tus productos quedan publicados hasta que tú decidas quitarlos.",
   },
   {
-    titulo: "Descubre",
-    texto: "Los compradores buscan por sector, provincia y precio, y añaden productos a un pedido.",
+    titulo: "Te descubren",
+    texto: "Los compradores buscan por sector, provincia y precio, y preparan un pedido desde el catálogo.",
   },
   {
-    titulo: "Acuerda",
-    texto: "El pedido llega por WhatsApp al vendedor. Pago y entrega se cierran directo, sin comisiones.",
+    titulo: "Recibes el pedido",
+    texto: "El pedido llega por WhatsApp. Hablas con el cliente y acuerdas pago y entrega directamente.",
+  },
+];
+
+const VENTAJAS = [
+  {
+    titulo: "Control total",
+    texto: "Tus productos se quedan en tu catálogo hasta que tú los elimines o los pauses.",
+  },
+  {
+    titulo: "Rápida y ligera",
+    texto: "Pensada para cargar bien incluso con conexiones lentas y datos limitados.",
+  },
+  {
+    titulo: "Pedido directo",
+    texto: "El comprador te escribe por WhatsApp. Sin intermediarios ni pasos extra.",
+  },
+  {
+    titulo: "Funciona sin señal",
+    texto: "Puedes revisar y preparar tu catálogo sin conexión; se sincroniza al volver.",
   },
 ];
 
@@ -65,8 +84,8 @@ export default function Home() {
               Compra y vende cerca, con precios claros y pago directo.
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Pegaso reúne tiendas y productos de tu provincia. Publica sin costo,
-              descubre lo que hay y acuerda la entrega con el vendedor.
+              Pegaso reúne tiendas y productos de tu provincia. Publica tu catálogo,
+              recibe pedidos directos y mantén el control de tu negocio.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -189,8 +208,25 @@ export default function Home() {
 
       <Section>
         <SectionHeader
+          title="Por qué usar Pegaso"
+          description="Hecha para vender con calma, incluso con poca conexión."
+        />
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {VENTAJAS.map((v) => (
+            <div key={v.titulo} className="rounded-3xl bg-card p-5 shadow-card">
+              <p className="font-medium">{v.titulo}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{v.texto}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section>
+        <SectionHeader
           title="Cómo funciona"
-          description="Sin intermediarios y sin comisiones por venta."
+          description="Tres pasos simples para empezar a vender."
+          href="/como-usar"
+          hrefLabel="Ver guía"
         />
         <div className="mt-8 grid gap-8 sm:grid-cols-3 sm:gap-10">
           {PASOS.map((paso, i) => (

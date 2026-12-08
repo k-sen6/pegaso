@@ -62,7 +62,7 @@ export default function DescargarPage() {
             </li>
             <li className="flex gap-3">
               <span className="font-mono opacity-60">3</span>
-              Instala, entra y publica tu primer producto.
+              Instala, entra y revisa el catálogo desde tu teléfono.
             </li>
           </ol>
           <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-primary-foreground/20 pt-5 text-sm">

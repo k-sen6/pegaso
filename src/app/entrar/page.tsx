@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { AuthShell } from "@/components/auth-shell";
 import { iniciarSesion } from "@/lib/auth";
 
@@ -60,8 +61,7 @@ export default function PaginaEntrar() {
 
         <label className="grid gap-2 text-sm">
           <span className="font-medium">Contraseña</span>
-          <Input
-            type="password"
+          <PasswordInput
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}

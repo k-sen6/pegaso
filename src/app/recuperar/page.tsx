@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { AuthShell } from "@/components/auth-shell";
 import { useSesion, actualizarPassword, enviarRecuperacion } from "@/lib/auth";
 
@@ -82,8 +83,7 @@ export default function PaginaRecuperar() {
         <form onSubmit={cambiar} className="mt-8 grid gap-4">
           <label className="grid gap-1.5 text-sm">
             <span className="font-medium">Nueva contraseña</span>
-            <Input
-              type="password"
+            <PasswordInput
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -93,12 +93,12 @@ export default function PaginaRecuperar() {
           </label>
           <label className="grid gap-1.5 text-sm">
             <span className="font-medium">Repite la contraseña</span>
-            <Input
-              type="password"
+            <PasswordInput
               required
               value={confirmar}
               onChange={(e) => setConfirmar(e.target.value)}
               autoComplete="new-password"
+              placeholder="Repite tu contraseña"
             />
           </label>
 

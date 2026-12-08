@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  BookOpen,
   ChevronRight,
   CircleUserRound,
   GraduationCap,
@@ -24,6 +25,7 @@ const ICONOS: Record<(typeof NAVEGACION)[number]["href"], LucideIcon> = {
   "/": Home,
   "/productos": ShoppingBag,
   "/vendedores": Store,
+  "/como-usar": BookOpen,
   "/formacion": GraduationCap,
   "/financiamiento": PiggyBank,
 };

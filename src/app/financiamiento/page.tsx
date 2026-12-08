@@ -48,11 +48,11 @@ export default function PaginaFinanciamiento() {
           </div>
         </div>
 
-        <aside className="rounded-[2.5rem] bg-primary p-8 text-primary-foreground shadow-premium lg:col-span-5">
-          <p className="text-sm font-medium opacity-80">NAE</p>
+        <aside className="rounded-[2rem] border border-border-subtle bg-card p-8 shadow-premium lg:col-span-5">
+          <p className="text-sm font-medium text-primary">NAE</p>
           <p className="mt-4 font-mono text-4xl font-semibold">40 000 USD</p>
-          <p className="mt-1 text-sm opacity-80">máximo por iniciativa</p>
-          <div className="mt-8 grid gap-3 border-t border-primary-foreground/20 pt-6 text-sm leading-relaxed opacity-90">
+          <p className="mt-1 text-sm text-muted-foreground">máximo por iniciativa</p>
+          <div className="mt-8 grid gap-3 border-t border-border-subtle pt-6 text-sm leading-relaxed text-muted-foreground">
             <p>Convocatorias por sector y territorio.</p>
             <p>Preparación documental y acompañamiento.</p>
             <p>Sin intermediarios ni pagos por aplicar.</p>

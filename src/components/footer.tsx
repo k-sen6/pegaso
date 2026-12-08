@@ -6,6 +6,7 @@ const BUILD = (process.env.NEXT_PUBLIC_BUILD ?? "dev").slice(0, 7);
 const ENLACES = [
   { href: "/productos", label: "Productos" },
   { href: "/vendedores", label: "Vendedores" },
+  { href: "/como-usar", label: "Cómo usar" },
   { href: "/formacion", label: "Formación" },
   { href: "/financiamiento", label: "Financiamiento" },
 ];
