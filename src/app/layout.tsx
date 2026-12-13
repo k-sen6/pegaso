@@ -29,8 +29,28 @@ export const metadata: Metadata = {
     "Conectamos vendedores cubanos verificados con compradores nacionales y financiamiento internacional.",
   manifest: `${BASE}/manifest.json`,
   icons: {
-    icon: `${BASE}/icons/icon-192.png`,
-    apple: `${BASE}/icons/icon-192.png`,
+    icon: [
+      {
+        url: `${BASE}/icons/favicon-light-32.png`,
+        type: "image/png",
+        sizes: "32x32",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: `${BASE}/icons/favicon-dark-32.png`,
+        type: "image/png",
+        sizes: "32x32",
+        media: "(prefers-color-scheme: dark)",
+      },
+      { url: `${BASE}/icons/icon-192.png`, type: "image/png", sizes: "192x192" },
+    ],
+    apple: [
+      {
+        url: `${BASE}/icons/apple-touch-icon.png`,
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
   },
   applicationName: "Pegaso",
   appleWebApp: {

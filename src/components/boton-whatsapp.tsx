@@ -14,14 +14,14 @@ export function BotonWhatsApp({
   mensaje,
   children,
   compacto = false,
-  variant = "default",
+  variant = "whatsapp",
   className,
 }: {
   telefono: string | null | undefined;
   mensaje: string;
   children?: React.ReactNode;
   compacto?: boolean;
-  variant?: "default" | "outline" | "ghost" | "secondary";
+  variant?: "whatsapp" | "outline" | "ghost" | "secondary";
   className?: string;
 }) {
   const href = enlaceWhatsApp(telefono, mensaje);
@@ -51,7 +51,7 @@ export function BotonWhatsApp({
           ? "size-11 rounded-full shadow-premium"
           : variant === "outline"
             ? "h-12 px-6 border-success/40 bg-transparent text-foreground hover:border-success hover:bg-success/10"
-            : "h-12 px-6 shadow-premium",
+            : "h-12 px-6",
         className
       )}
     >

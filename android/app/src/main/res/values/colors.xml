@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#25D366</color>
+    <color name="colorPrimary">#4C7C79</color>
     <color name="colorPrimaryDark">#0B141A</color>
-    <color name="colorAccent">#25D366</color>
+    <color name="colorAccent">#4C7C79</color>
     <color name="pegaso_bg">#0B141A</color>
     <color name="pegaso_surface">#111B21</color>
-    <color name="ic_launcher_background">#25D366</color>
+    <color name="ic_launcher_background">#0B141A</color>
 </resources>

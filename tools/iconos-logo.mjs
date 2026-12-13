@@ -1,51 +1,80 @@
-// Regenera los iconos PNG de la PWA desde el glifo de marca (logo.tsx).
+// Regenera la marca (PWA + favicon) a partir de los PNG oficiales en public/brand.
 // Uso: node tools/iconos-logo.mjs
 import { writeFileSync } from "node:fs";
 import sharp from "sharp";
+import { extraerGlifo, glifoEscalado, mascara } from "./marca.mjs";
 
-const TILE = "#25D366";
-const GLYPH = "#0B141A";
+const SRC = "public/brand/pegaso-oscuro.png";
+const BG = "#0B141A";
+const LIGHT_BG = "#FEFEFE";
 
-const base = `
-<rect width="24" height="24" fill="${TILE}"/>
-<g fill="none" stroke="${GLYPH}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M11 6v13.2"/>
-  <path d="M11 6h4.5a3.55 3.55 0 0 1 0 7.1H11"/>
-  <path d="M2.6 7.2c3.2-2.3 6-2.9 7.8-1.4 1.7 1.3 1 3.1-.5 4.2-1.3.9-2.7.8-4.4-.3"/>
-  <path d="M2.6 7.2l2.4 2.4-1.4 1.8"/>
-</g>`;
+const { buffer: GLIFO } = await extraerGlifo(SRC);
 
-function svg(paraMaskable = false) {
-  const grupo = paraMaskable
-    ? `<g transform="translate(3.4 3.4) scale(0.72)">${base}</g>`
-    : base;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${grupo}</svg>`;
+async function icono(size, { fondo, padding = 0.18, radio = 0.22 }) {
+  const interior = Math.max(1, Math.round(size * (1 - padding * 2)));
+  const glifo = await glifoEscalado(GLIFO, interior);
+  let img = await sharp({
+    create: { width: size, height: size, channels: 4, background: fondo },
+  })
+    .composite([{ input: glifo, gravity: "center" }])
+    .png()
+    .toBuffer();
+  if (radio > 0) {
+    img = await sharp(img)
+      .composite([{ input: mascara(size, Math.round(size * radio)), blend: "dest-in" }])
+      .png()
+      .toBuffer();
+  }
+  return img;
 }
 
-async function raster(nombre, size, paraMaskable) {
-  const ruta = `public/icons/${nombre}`;
-  await sharp(Buffer.from(svg(paraMaskable)), { density: 96 })
-    .resize(size, size)
-    .flatten({ background: TILE })
-    .png({ compressionLevel: 9 })
-    .toBuffer()
-    .then((b) => writeFileSync(ruta, b));
-  console.log(`ok ${ruta} ${size}px`);
+function escribir(ruta, buf) {
+  writeFileSync(ruta, buf);
+  console.log(`ok ${ruta} (${(buf.length / 1024).toFixed(1)} KB)`);
 }
 
-for (const [n, s, m] of [
-  ["icon-512.png", 512, false],
-  ["icon-192.png", 192, false],
-  ["icon-maskable.png", 432, true],
-]) {
-  await raster(n, s, m);
+escribir("public/icons/icon-192.png", await icono(192, { fondo: BG, padding: 0.16, radio: 0 }));
+escribir("public/icons/icon-512.png", await icono(512, { fondo: BG, padding: 0.16, radio: 0 }));
+escribir(
+  "public/icons/icon-maskable.png",
+  await icono(432, { fondo: BG, padding: 0.23, radio: 0 })
+);
+escribir(
+  "public/icons/apple-touch-icon.png",
+  await icono(180, { fondo: BG, padding: 0.16, radio: 0 })
+);
+
+escribir(
+  "public/icons/favicon-light-32.png",
+  await icono(32, { fondo: LIGHT_BG, padding: 0.14 })
+);
+escribir(
+  "public/icons/favicon-dark-32.png",
+  await icono(32, { fondo: BG, padding: 0.14 })
+);
+
+// ICO multi-tamaño (16/32/48) con la variante clara: se ve en pestañas claras y oscuras.
+const tamanos = [16, 32, 48];
+const pngs = [];
+for (const s of tamanos) {
+  pngs.push(await icono(s, { fondo: LIGHT_BG, padding: 0.12, radio: 0.2 }));
 }
-// favicon.ico simple desde el PNG 64 (encabezado ICO)
-const png64 = await sharp(Buffer.from(svg(false)), { density: 96 }).resize(64, 64).png().toBuffer();
-const ico = Buffer.concat([
-  Buffer.from([0, 0, 1, 0, 1, 0, 64, 64, 0, 0, 1, 0, 32, 0]),
-  Buffer.from(new Uint32Array([png64.length, 22]).buffer),
-  png64,
-]);
-writeFileSync("src/app/favicon.ico", ico);
-console.log("ok src/app/favicon.ico");
+const cabecera = Buffer.alloc(6);
+cabecera.writeUInt16LE(0, 0);
+cabecera.writeUInt16LE(1, 2);
+cabecera.writeUInt16LE(pngs.length, 4);
+const entradas = Buffer.alloc(16 * pngs.length);
+let offset = 6 + entradas.length;
+pngs.forEach((png, i) => {
+  const base = i * 16;
+  entradas[base] = tamanos[i];
+  entradas[base + 1] = tamanos[i];
+  entradas[base + 2] = 0;
+  entradas[base + 3] = 0;
+  entradas.writeUInt16LE(1, base + 4);
+  entradas.writeUInt16LE(32, base + 6);
+  entradas.writeUInt32LE(png.length, base + 8);
+  entradas.writeUInt32LE(offset, base + 12);
+  offset += png.length;
+});
+escribir("src/app/favicon.ico", Buffer.concat([cabecera, entradas, ...pngs]));

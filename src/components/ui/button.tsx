@@ -9,6 +9,8 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        whatsapp:
+          "bg-[#25d366] text-[#06110c] hover:bg-[#1ebe5b] shadow-premium",
         outline:
           "border-border bg-transparent hover:border-primary/50 hover:bg-accent hover:text-foreground aria-expanded:bg-accent",
         secondary:
