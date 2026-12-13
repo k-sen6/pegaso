@@ -4,8 +4,8 @@ import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { extraerGlifo, glifoEscalado, glifoTintado, mascara } from "./marca.mjs";
 
-const SRC = "public/brand/pegaso-oscuro.png";
-const BG = "#081015";
+const SRC = "public/brand/pegaso-claro.png";
+const BG = "#FEFEFE";
 const TINTE_CLARO = "#2f6f68";
 const TINTE_OSCURO = "#74c3ba";
 

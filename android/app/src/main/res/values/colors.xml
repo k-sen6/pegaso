@@ -5,5 +5,5 @@
     <color name="colorAccent">#4C7C79</color>
     <color name="pegaso_bg">#081015</color>
     <color name="pegaso_surface">#111B21</color>
-    <color name="ic_launcher_background">#081015</color>
+    <color name="ic_launcher_background">#FEFEFE</color>
 </resources>
