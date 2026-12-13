@@ -2,36 +2,17 @@
 // marca oficial (public/brand). Uso: node tools/iconos-android.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
-import { extraerGlifo, glifoEscalado, mascara } from "./marca.mjs";
+import { extraerGlifo, glifoEscalado } from "./marca.mjs";
 
 const SRC = "public/brand/pegaso-oscuro.png";
-const BG = "#0B141A";
+const BG = "#081015";
 
 const { buffer: GLIFO, teal: TEAL } = await extraerGlifo(SRC);
 
-async function icono(size, { padding = 0.16, redondo = false } = {}) {
+// Glifo libre centrado en un lienzo transparente (sin loseta ni máscara).
+async function libre(size, { padding = 0.12 } = {}) {
   const interior = Math.round(size * (1 - padding * 2));
   const glifo = await glifoEscalado(GLIFO, interior);
-  let img = await sharp({
-    create: { width: size, height: size, channels: 4, background: BG },
-  })
-    .composite([{ input: glifo, gravity: "center" }])
-    .png()
-    .toBuffer();
-  img = await sharp(img)
-    .composite([
-      {
-        input: mascara(size, redondo ? Math.round(size / 2) : Math.round(size * 0.22)),
-        blend: "dest-in",
-      },
-    ])
-    .png()
-    .toBuffer();
-  return img;
-}
-
-async function foreground(size) {
-  const glifo = await glifoEscalado(GLIFO, Math.round(size * 0.6));
   return sharp({
     create: {
       width: size,
@@ -45,8 +26,14 @@ async function foreground(size) {
     .toBuffer();
 }
 
+// Contenido adaptativo: cabe dentro de la zona segura (círculo de 66dp del
+// lienzo de 108dp), así ningún launcher recorta el caballo.
+async function foreground(size) {
+  return libre(size, { padding: 0.25 });
+}
+
 async function monocromo(size) {
-  const glifo = await glifoEscalado(GLIFO, Math.round(size * 0.6));
+  const glifo = await glifoEscalado(GLIFO, Math.round(size * 0.5));
   return sharp({
     create: {
       width: size,
@@ -92,8 +79,8 @@ const base = "android/app/src/main/res";
 
 for (const [dens, factor] of DENSIDADES) {
   const legacy = Math.round(48 * factor);
-  png(await icono(legacy), `${base}/mipmap-${dens}/ic_launcher.png`);
-  png(await icono(legacy, { redondo: true }), `${base}/mipmap-${dens}/ic_launcher_round.png`);
+  png(await libre(legacy), `${base}/mipmap-${dens}/ic_launcher.png`);
+  png(await libre(legacy), `${base}/mipmap-${dens}/ic_launcher_round.png`);
   const fg = Math.round(108 * factor);
   png(await foreground(fg), `${base}/mipmap-${dens}/ic_launcher_foreground.png`);
   png(await monocromo(fg), `${base}/mipmap-${dens}/ic_launcher_monochrome.png`);
@@ -119,7 +106,7 @@ writeFileSync(
   `${base}/drawable/ic_launcher_background.xml`,
   `<?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-  <solid android:color="${BG}"/>
+  <solid android:color="#00000000"/>
 </shape>
 `
 );
@@ -137,4 +124,4 @@ for (const nombre of ["ic_launcher.xml", "ic_launcher_round.xml"]) {
   );
 }
 
-console.log(`ok iconos, monocromo y splash de Android (teal ${TEAL})`);
+console.log(`ok iconos libres, monocromo y splash de Android (teal ${TEAL})`);

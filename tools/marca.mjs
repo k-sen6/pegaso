@@ -106,6 +106,34 @@ export async function glifoEscalado(buffer, interior) {
     .toBuffer();
 }
 
+export async function glifoTintado(buffer, color, interior) {
+  const escalado = await glifoEscalado(buffer, interior);
+  const { data, info } = await sharp(escalado)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { r, g, b } = hexARgb(color);
+  for (let i = 0; i < data.length; i += 4) {
+    data[i] = r;
+    data[i + 1] = g;
+    data[i + 2] = b;
+  }
+  return sharp(data, {
+    raw: { width: info.width, height: info.height, channels: 4 },
+  })
+    .png()
+    .toBuffer();
+}
+
+function hexARgb(color) {
+  const limpio = color.replace("#", "");
+  return {
+    r: parseInt(limpio.slice(0, 2), 16),
+    g: parseInt(limpio.slice(2, 4), 16),
+    b: parseInt(limpio.slice(4, 6), 16),
+  };
+}
+
 export function mascara(size, radio) {
   return Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect width="${size}" height="${size}" rx="${radio}" fill="#fff"/></svg>`
