@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { guardarCache, leerCache } from "@/lib/db-local";
+import { borrarCachePorPrefijo, guardarCache, leerCache } from "@/lib/db-local";
 import { rutaLocal } from "@/lib/base";
 
 export interface Cooperativa {
@@ -26,6 +26,7 @@ export interface Cooperativa {
 export type Sector = string;
 export type EstadoVerificacion = string;
 export type CondicionProducto = "nuevo" | "usado" | "reacondicionado";
+export type OrdenCatalogo = "relevancia" | "precio-asc" | "precio-desc" | "nombre";
 
 export interface Producto {
   id: string;
@@ -60,57 +61,40 @@ export interface CatalogoSnapshot {
   fotos: Record<string, FotoProducto>;
 }
 
-export type OrigenCatalogo = "red" | "cache" | "semilla" | "vacio";
+export interface FiltrosCatalogo {
+  q?: string;
+  sector?: string;
+  provincia?: string;
+  precioMax?: number | null;
+  orden?: OrdenCatalogo;
+  vendedorId?: string;
+}
 
-export interface CatalogoRemoto {
+export interface PaginaCatalogo {
   productos: Producto[];
   cooperativas: Map<string, Cooperativa>;
   fotosPorProducto: Map<string, FotoProducto>;
-  vivo: boolean;
-  origen: OrigenCatalogo;
-  actualizado: number | null;
+  total: number;
 }
 
-const CLAVE = "catalogo:v1";
-const TTL_SYNC = 60_000;
-
-let enCurso: Promise<CatalogoSnapshot | null> | null = null;
-let ultimaSync = 0;
-
-function vacio(): CatalogoRemoto {
-  return {
-    productos: [],
-    cooperativas: new Map(),
-    fotosPorProducto: new Map(),
-    vivo: false,
-    origen: "vacio",
-    actualizado: null,
-  };
+export interface DetalleProducto {
+  producto: Producto;
+  cooperativa: Cooperativa;
+  foto: FotoProducto | null;
 }
 
-export function desdeSnapshot(
-  snap: CatalogoSnapshot,
-  origen: OrigenCatalogo
-): CatalogoRemoto {
-  return {
-    productos: snap.productos,
-    cooperativas: new Map(snap.vendedores.map((v) => [v.id, v])),
-    fotosPorProducto: new Map(Object.entries(snap.fotos)),
-    vivo: true,
-    origen,
-    actualizado: snap.ts,
-  };
-}
+export const LIMITE_CATALOGO = 24;
 
-type FilaFoto = {
-  url: string | null;
-  card_url: string | null;
-  thumb_url: string | null;
-  estado: string;
-  created_at: string;
-};
+const CLAVE_DESCARGA = "snapshot:offline";
+const MAX_DESCARGA = 5000;
 
-type FilaProducto = {
+const CAMPOS =
+  "id,slug,nombre,descripcion,precio_cup,sector,destacado,hue,vendedor_id,created_at,updated_at," +
+  "precio_anterior_cup,condicion,valoracion_promedio,valoraciones_count,envio_disponible,garantia_dias,etiquetas," +
+  "vendedor_slug,vendedor_nombre,vendedor_sector,provincia,municipio,vendedor_descripcion,verificacion," +
+  "vendedor_foto_url,telefono,direccion,lat,lng,vendedor_created_at,foto_thumb,foto_card,foto_full";
+
+type FilaCatalogo = {
   id: string;
   slug: string;
   nombre: string;
@@ -121,14 +105,30 @@ type FilaProducto = {
   hue: number;
   vendedor_id: string;
   created_at: string;
-  precio_anterior_cup?: number | null;
-  condicion?: string | null;
-  valoracion_promedio?: number | string | null;
-  valoraciones_count?: number | null;
-  envio_disponible?: boolean | null;
-  garantia_dias?: number | null;
-  etiquetas?: string[] | null;
-  fotos?: FilaFoto[] | null;
+  updated_at: string;
+  precio_anterior_cup: number | null;
+  condicion: string | null;
+  valoracion_promedio: number | string | null;
+  valoraciones_count: number;
+  envio_disponible: boolean;
+  garantia_dias: number | null;
+  etiquetas: string[] | null;
+  vendedor_slug: string;
+  vendedor_nombre: string;
+  vendedor_sector: string;
+  provincia: string;
+  municipio: string;
+  vendedor_descripcion: string;
+  verificacion: string;
+  vendedor_foto_url: string | null;
+  telefono: string | null;
+  direccion: string | null;
+  lat: number | null;
+  lng: number | null;
+  vendedor_created_at: string;
+  foto_thumb: string | null;
+  foto_card: string | null;
+  foto_full: string | null;
 };
 
 type FilaVendedor = {
@@ -146,184 +146,1059 @@ type FilaVendedor = {
   lat: number | null;
   lng: number | null;
   created_at: string;
-  productos?: FilaProducto[] | null;
+  productos_count: number;
 };
 
-function mejorFoto(fotos: FilaFoto[] | null | undefined): FotoProducto | null {
-  if (!fotos || fotos.length === 0) return null;
-  const validas = fotos
-    .filter((f) => f.url && f.estado === "sincronizada")
-    .sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const f = validas[0];
-  if (!f?.url) return null;
+const memoriaProductos = new Map<string, DetalleProducto>();
+const memoriaCoops = new Map<string, Cooperativa>();
+const cachePaginas = new Map<string, PaginaCatalogo>();
+const cacheVendedor = new Map<string, { cooperativa: Cooperativa; pagina: PaginaCatalogo }>();
+let ultimaPagina: { clave: string; pagina: PaginaCatalogo } | null = null;
+let promesaSemilla: Promise<CatalogoSnapshot | null> | null = null;
+
+function paginaVacia(): PaginaCatalogo {
   return {
-    thumb: f.thumb_url ?? f.url,
-    card: f.card_url ?? f.url,
-    full: f.url,
+    productos: [],
+    cooperativas: new Map(),
+    fotosPorProducto: new Map(),
+    total: 0,
   };
 }
 
-/** Una sola consulta con embeds: vendedores → productos → fotos. */
-export async function traerCatalogo(): Promise<CatalogoSnapshot | null> {
-  if (!supabase) return null;
-  const { data, error } = await supabase
-    .from("vendedores")
-    .select(
-      "id,slug,nombre,sector,provincia,municipio,descripcion,verificacion,foto_url,telefono,direccion,lat,lng,created_at,productos(id,slug,nombre,descripcion,precio_cup,sector,destacado,hue,vendedor_id,created_at,precio_anterior_cup,condicion,valoracion_promedio,valoraciones_count,envio_disponible,garantia_dias,etiquetas,fotos(url,card_url,thumb_url,estado,created_at))"
-    )
-    .order("nombre");
-
-  if (error || !data) return null;
-
-  const vendedores = (data as unknown as FilaVendedor[]).map((v) => ({
-    id: v.id,
-    slug: v.slug,
-    nombre: v.nombre,
-    sector: v.sector,
-    provincia: v.provincia,
-    municipio: v.municipio,
-    descripcion: v.descripcion,
-    verificacion: v.verificacion,
-    foto_url: v.foto_url,
-    telefono: v.telefono ?? null,
-    direccion: v.direccion ?? null,
-    lat: v.lat ?? null,
-    lng: v.lng ?? null,
-    created_at: v.created_at,
-  }));
-
-  const productos: Producto[] = [];
-  const fotos: Record<string, FotoProducto> = {};
-
-  for (const v of data as unknown as FilaVendedor[]) {
-    for (const p of v.productos ?? []) {
-      productos.push({
-        id: p.id,
-        slug: p.slug,
-        nombre: p.nombre,
-        descripcion: p.descripcion,
-        precio_cup: p.precio_cup,
-        sector: p.sector,
-        destacado: p.destacado,
-        hue: p.hue ?? 225,
-        vendedor_id: p.vendedor_id,
-        created_at: p.created_at,
-        precio_anterior_cup: p.precio_anterior_cup ?? null,
-        condicion: (p.condicion as CondicionProducto | null) ?? null,
-        valoracion_promedio:
-          p.valoracion_promedio == null ? null : Number(p.valoracion_promedio),
-        valoraciones_count: p.valoraciones_count ?? 0,
-        envio_disponible: p.envio_disponible ?? false,
-        garantia_dias: p.garantia_dias ?? null,
-        etiquetas: p.etiquetas ?? [],
-      });
-      const foto = mejorFoto(p.fotos);
-      if (foto) fotos[p.id] = foto;
-    }
-  }
-
-  productos.sort((a, b) => b.created_at.localeCompare(a.created_at));
-
-  return { ts: Date.now(), vendedores, productos, fotos };
+export function normalizarBusqueda(texto: string): string {
+  return texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
 }
 
-export async function sincronizarCatalogo(
-  forzar = false
-): Promise<CatalogoSnapshot | null> {
-  if (!supabase || typeof navigator === "undefined" || !navigator.onLine) {
-    return null;
+export function claveFiltros(filtros: FiltrosCatalogo): string {
+  return JSON.stringify({
+    q: normalizarBusqueda(filtros.q ?? ""),
+    sector: filtros.sector && filtros.sector !== "todos" ? filtros.sector : "",
+    provincia:
+      filtros.provincia && filtros.provincia !== "todas" ? filtros.provincia : "",
+    precioMax: filtros.precioMax ?? null,
+    orden: filtros.orden ?? "relevancia",
+    vendedorId: filtros.vendedorId ?? "",
+  });
+}
+
+function clavePagina(clave: string, offset: number): string {
+  return `cat:v2:${clave}:${offset}`;
+}
+
+function fotoDesdeFila(fila: FilaCatalogo): FotoProducto | null {
+  const full = fila.foto_full ?? fila.foto_card ?? fila.foto_thumb ?? null;
+  if (!full) return null;
+  return {
+    thumb: fila.foto_thumb ?? full,
+    card: fila.foto_card ?? full,
+    full,
+  };
+}
+
+function guardarDetalle(detalle: DetalleProducto): void {
+  memoriaProductos.set(`id:${detalle.producto.id}`, detalle);
+  memoriaProductos.set(`slug:${detalle.producto.slug}`, detalle);
+  memoriaCoops.set(`id:${detalle.cooperativa.id}`, detalle.cooperativa);
+  memoriaCoops.set(`slug:${detalle.cooperativa.slug}`, detalle.cooperativa);
+}
+
+function mapFilas(filas: FilaCatalogo[]): PaginaCatalogo {
+  const productos: Producto[] = [];
+  const cooperativas = new Map<string, Cooperativa>();
+  const fotosPorProducto = new Map<string, FotoProducto>();
+
+  for (const fila of filas) {
+    const producto: Producto = {
+      id: fila.id,
+      slug: fila.slug,
+      nombre: fila.nombre,
+      descripcion: fila.descripcion,
+      precio_cup: fila.precio_cup,
+      sector: fila.sector,
+      destacado: fila.destacado,
+      hue: fila.hue ?? 225,
+      vendedor_id: fila.vendedor_id,
+      created_at: fila.created_at,
+      precio_anterior_cup: fila.precio_anterior_cup ?? null,
+      condicion: (fila.condicion as CondicionProducto | null) ?? null,
+      valoracion_promedio:
+        fila.valoracion_promedio == null ? null : Number(fila.valoracion_promedio),
+      valoraciones_count: fila.valoraciones_count ?? 0,
+      envio_disponible: fila.envio_disponible ?? false,
+      garantia_dias: fila.garantia_dias ?? null,
+      etiquetas: fila.etiquetas ?? [],
+    };
+
+    const cooperativa: Cooperativa = {
+      id: fila.vendedor_id,
+      slug: fila.vendedor_slug,
+      nombre: fila.vendedor_nombre,
+      sector: fila.vendedor_sector,
+      provincia: fila.provincia,
+      municipio: fila.municipio,
+      descripcion: fila.vendedor_descripcion,
+      verificacion: fila.verificacion,
+      foto_url: fila.vendedor_foto_url ?? null,
+      telefono: fila.telefono ?? null,
+      direccion: fila.direccion ?? null,
+      lat: fila.lat ?? null,
+      lng: fila.lng ?? null,
+      created_at: fila.vendedor_created_at,
+    };
+
+    const foto = fotoDesdeFila(fila);
+    productos.push(producto);
+    cooperativas.set(cooperativa.id, cooperativa);
+    if (foto) fotosPorProducto.set(producto.id, foto);
+    guardarDetalle({ producto, cooperativa, foto });
   }
-  if (!forzar && enCurso) return enCurso;
-  if (!forzar && Date.now() - ultimaSync < TTL_SYNC) return null;
 
-  enCurso = traerCatalogo()
-    .then(async (snap) => {
-      if (snap) {
-        await guardarCache(CLAVE, snap);
-        ultimaSync = Date.now();
-      }
-      return snap;
-    })
-    .catch(() => null)
-    .finally(() => {
-      enCurso = null;
-    });
+  return { productos, cooperativas, fotosPorProducto, total: productos.length };
+}
 
-  return enCurso;
+function mapVendedor(fila: FilaVendedor): Cooperativa {
+  const cooperativa: Cooperativa = {
+    id: fila.id,
+    slug: fila.slug,
+    nombre: fila.nombre,
+    sector: fila.sector,
+    provincia: fila.provincia,
+    municipio: fila.municipio,
+    descripcion: fila.descripcion,
+    verificacion: fila.verificacion,
+    foto_url: fila.foto_url ?? null,
+    telefono: fila.telefono ?? null,
+    direccion: fila.direccion ?? null,
+    lat: fila.lat ?? null,
+    lng: fila.lng ?? null,
+    created_at: fila.created_at,
+    productosCount: Number(fila.productos_count ?? 0),
+  };
+  memoriaCoops.set(`id:${cooperativa.id}`, cooperativa);
+  memoriaCoops.set(`slug:${cooperativa.slug}`, cooperativa);
+  return cooperativa;
+}
+
+function ordenarProductos(productos: Producto[], orden: OrdenCatalogo): Producto[] {
+  return [...productos].sort((a, b) => {
+    switch (orden) {
+      case "precio-asc":
+        return a.precio_cup - b.precio_cup;
+      case "precio-desc":
+        return b.precio_cup - a.precio_cup;
+      case "nombre":
+        return a.nombre.localeCompare(b.nombre, "es");
+      default:
+        return (
+          Number(b.destacado) - Number(a.destacado) ||
+          b.created_at.localeCompare(a.created_at)
+        );
+    }
+  });
+}
+
+function paginaDesdeSnapshot(
+  snap: CatalogoSnapshot,
+  filtros: FiltrosCatalogo,
+  offset: number,
+  limite: number
+): PaginaCatalogo {
+  const cooperativas = new Map(snap.vendedores.map((v) => [v.id, v]));
+  const texto = normalizarBusqueda(filtros.q ?? "");
+
+  const filtrados = snap.productos.filter((producto) => {
+    const coop = cooperativas.get(producto.vendedor_id);
+    if (!coop || coop.verificacion === "rechazado") return false;
+    if (filtros.vendedorId && producto.vendedor_id !== filtros.vendedorId) return false;
+    if (filtros.sector && filtros.sector !== "todos" && producto.sector !== filtros.sector)
+      return false;
+    if (
+      filtros.provincia &&
+      filtros.provincia !== "todas" &&
+      coop.provincia !== filtros.provincia
+    )
+      return false;
+    if (filtros.precioMax != null && producto.precio_cup > filtros.precioMax) return false;
+    if (
+      texto &&
+      !normalizarBusqueda(`${producto.nombre} ${producto.descripcion}`).includes(texto)
+    )
+      return false;
+    return true;
+  });
+
+  const ordenados = ordenarProductos(filtrados, filtros.orden ?? "relevancia");
+  const pagina = ordenados.slice(offset, offset + limite);
+  const fotos = new Map<string, FotoProducto>();
+  const coops = new Map<string, Cooperativa>();
+  for (const producto of pagina) {
+    const coop = cooperativas.get(producto.vendedor_id);
+    if (coop) coops.set(coop.id, coop);
+    const foto = snap.fotos[producto.id];
+    if (foto) fotos.set(producto.id, foto);
+    if (coop) guardarDetalle({ producto, cooperativa: coop, foto: foto ?? null });
+  }
+
+  return {
+    productos: pagina,
+    cooperativas: coops,
+    fotosPorProducto: fotos,
+    total: ordenados.length,
+  };
+}
+
+function fusionarPaginas(actual: PaginaCatalogo, siguiente: PaginaCatalogo): PaginaCatalogo {
+  const vistos = new Set(actual.productos.map((p) => p.id));
+  const productos = [...actual.productos];
+  for (const producto of siguiente.productos) {
+    if (!vistos.has(producto.id)) {
+      productos.push(producto);
+      vistos.add(producto.id);
+    }
+  }
+  const cooperativas = new Map(actual.cooperativas);
+  siguiente.cooperativas.forEach((valor, clave) => cooperativas.set(clave, valor));
+  const fotosPorProducto = new Map(actual.fotosPorProducto);
+  siguiente.fotosPorProducto.forEach((valor, clave) => fotosPorProducto.set(clave, valor));
+  return {
+    productos,
+    cooperativas,
+    fotosPorProducto,
+    total: Math.max(actual.total, siguiente.total),
+  };
+}
+
+function cliente() {
+  if (!supabase) throw new Error("Backend no configurado.");
+  return supabase;
+}
+
+export async function traerPagina(
+  filtros: FiltrosCatalogo,
+  offset = 0,
+  limite = LIMITE_CATALOGO,
+  signal?: AbortSignal
+): Promise<PaginaCatalogo> {
+  const sb = cliente();
+  let consulta = sb
+    .from("catalogo_productos")
+    .select(CAMPOS, { count: "exact" });
+
+  if (filtros.vendedorId) consulta = consulta.eq("vendedor_id", filtros.vendedorId);
+  if (filtros.sector && filtros.sector !== "todos")
+    consulta = consulta.eq("sector", filtros.sector);
+  if (filtros.provincia && filtros.provincia !== "todas")
+    consulta = consulta.eq("provincia", filtros.provincia);
+  if (filtros.precioMax != null)
+    consulta = consulta.lte("precio_cup", filtros.precioMax);
+
+  const texto = normalizarBusqueda(filtros.q ?? "");
+  if (texto) consulta = consulta.ilike("busqueda", `%${texto}%`);
+
+  switch (filtros.orden ?? "relevancia") {
+    case "precio-asc":
+      consulta = consulta
+        .order("precio_cup", { ascending: true })
+        .order("id", { ascending: true });
+      break;
+    case "precio-desc":
+      consulta = consulta
+        .order("precio_cup", { ascending: false })
+        .order("id", { ascending: true });
+      break;
+    case "nombre":
+      consulta = consulta
+        .order("nombre", { ascending: true })
+        .order("id", { ascending: true });
+      break;
+    default:
+      consulta = consulta
+        .order("destacado", { ascending: false })
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: true });
+  }
+
+  if (signal) consulta = consulta.abortSignal(signal);
+  consulta = consulta.range(offset, offset + limite - 1);
+
+  const { data, error, count } = await consulta;
+  if (error) throw error;
+
+  const pagina = mapFilas((data ?? []) as unknown as FilaCatalogo[]);
+  pagina.total = count ?? pagina.productos.length;
+  return pagina;
+}
+
+export async function traerProducto(slug: string): Promise<DetalleProducto | null> {
+  const sb = cliente();
+  const { data, error } = await sb
+    .from("catalogo_productos")
+    .select(CAMPOS)
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const pagina = mapFilas([data as unknown as FilaCatalogo]);
+  const producto = pagina.productos[0];
+  if (!producto) return null;
+  return {
+    producto,
+    cooperativa: pagina.cooperativas.get(producto.vendedor_id)!,
+    foto: pagina.fotosPorProducto.get(producto.id) ?? null,
+  };
+}
+
+export async function traerDestacados(limite = 8): Promise<PaginaCatalogo> {
+  const sb = cliente();
+  const { data, error } = await sb
+    .from("catalogo_productos")
+    .select(CAMPOS)
+    .eq("destacado", true)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: true })
+    .limit(limite);
+  if (error) throw error;
+  const pagina = mapFilas((data ?? []) as unknown as FilaCatalogo[]);
+  pagina.total = pagina.productos.length;
+  return pagina;
+}
+
+export async function traerVendedor(
+  slug: string
+): Promise<{ cooperativa: Cooperativa; pagina: PaginaCatalogo } | null> {
+  const sb = cliente();
+  const { data, error } = await sb
+    .from("catalogo_vendedores")
+    .select("*")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const cooperativa = mapVendedor(data as unknown as FilaVendedor);
+  const pagina = await traerPagina(
+    { vendedorId: cooperativa.id, orden: "relevancia" },
+    0,
+    50
+  );
+  return { cooperativa, pagina };
+}
+
+export async function traerPorIds(ids: string[]): Promise<PaginaCatalogo> {
+  if (ids.length === 0) return paginaVacia();
+  const sb = cliente();
+  const { data, error } = await sb
+    .from("catalogo_productos")
+    .select(CAMPOS)
+    .in("id", ids);
+  if (error) throw error;
+  const pagina = mapFilas((data ?? []) as unknown as FilaCatalogo[]);
+  const orden = new Map(ids.map((id, i) => [id, i]));
+  pagina.productos.sort(
+    (a, b) => (orden.get(a.id) ?? 0) - (orden.get(b.id) ?? 0)
+  );
+  pagina.total = pagina.productos.length;
+  return pagina;
+}
+
+export async function traerProvincias(): Promise<string[]> {
+  const sb = cliente();
+  const { data, error } = await sb
+    .from("catalogo_provincias")
+    .select("provincia,productos")
+    .order("provincia", { ascending: true });
+  if (error) throw error;
+  return (data ?? [])
+    .map((fila) => fila.provincia)
+    .filter((provincia): provincia is string => Boolean(provincia));
+}
+
+async function traerVendedores(limite = 5): Promise<Cooperativa[]> {
+  const sb = cliente();
+  const { data, error } = await sb
+    .from("catalogo_vendedores")
+    .select("*")
+    .order("nombre", { ascending: true })
+    .limit(limite);
+  if (error) throw error;
+  return ((data ?? []) as unknown as FilaVendedor[]).map(mapVendedor);
+}
+
+async function traerSectores(): Promise<string[]> {
+  const sb = cliente();
+  const { data, error } = await sb
+    .from("catalogo_productos")
+    .select("sector")
+    .order("created_at", { ascending: false })
+    .limit(1000);
+  if (error) throw error;
+  const vistos = new Set<string>();
+  const sectores: string[] = [];
+  for (const fila of data ?? []) {
+    if (fila.sector && !vistos.has(fila.sector)) {
+      vistos.add(fila.sector);
+      sectores.push(fila.sector);
+    }
+  }
+  return sectores.slice(0, 6);
+}
+
+async function contarCatalogo(): Promise<{ vendedores: number; productos: number }> {
+  const sb = cliente();
+  const [vendedores, productos] = await Promise.all([
+    sb.from("catalogo_vendedores").select("*", { count: "exact", head: true }),
+    sb.from("catalogo_productos").select("*", { count: "exact", head: true }),
+  ]);
+  if (vendedores.error || productos.error) throw vendedores.error ?? productos.error;
+  return {
+    vendedores: vendedores.count ?? 0,
+    productos: productos.count ?? 0,
+  };
 }
 
 /** Snapshot empaquetado en el build, para el primer arranque sin red. */
 async function leerSemilla(): Promise<CatalogoSnapshot | null> {
-  try {
-    const res = await fetch(rutaLocal("/data/catalogo.json"), {
-      cache: "force-cache",
+  if (!promesaSemilla) {
+    promesaSemilla = (async () => {
+      try {
+        const descargado = await leerCache<CatalogoSnapshot>(CLAVE_DESCARGA);
+        if (
+          descargado?.valor &&
+          Array.isArray(descargado.valor.productos) &&
+          descargado.valor.productos.length > 0
+        ) {
+          return descargado.valor;
+        }
+      } catch {
+        // IndexedDB no disponible; se usa el snapshot del build.
+      }
+
+      try {
+        const res = await fetch(rutaLocal("/data/catalogo.json"), {
+          cache: "force-cache",
+        });
+        if (!res.ok) return null;
+        const json = (await res.json()) as CatalogoSnapshot;
+        if (!Array.isArray(json.productos) || !Array.isArray(json.vendedores)) {
+          return null;
+        }
+        return json;
+      } catch {
+        promesaSemilla = null;
+        return null;
+      }
+    })();
+  }
+  return promesaSemilla;
+}
+
+export async function descargarCatalogoCompleto(
+  onProgreso?: (hechos: number, total: number) => void
+): Promise<CatalogoSnapshot> {
+  const sb = cliente();
+  const paso = 100;
+  const productos: Producto[] = [];
+  const cooperativas = new Map<string, Cooperativa>();
+  const fotos: Record<string, FotoProducto> = {};
+  let total = 0;
+  let offset = 0;
+
+  do {
+    const { data, error, count } = await sb
+      .from("catalogo_productos")
+      .select(CAMPOS, { count: "exact" })
+      .order("destacado", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(offset, offset + paso - 1);
+    if (error) throw error;
+    if (count != null) total = count;
+
+    const filas = (data ?? []) as unknown as FilaCatalogo[];
+    const pagina = mapFilas(filas);
+    productos.push(...pagina.productos);
+    pagina.cooperativas.forEach((valor, clave) => cooperativas.set(clave, valor));
+    pagina.fotosPorProducto.forEach((foto, id) => {
+      fotos[id] = foto;
     });
-    if (!res.ok) return null;
-    const json = (await res.json()) as CatalogoSnapshot;
-    if (!Array.isArray(json.productos) || !Array.isArray(json.vendedores)) {
-      return null;
+    offset += filas.length;
+    onProgreso?.(productos.length, total);
+
+    if (filas.length < paso || productos.length >= MAX_DESCARGA) break;
+  } while (productos.length < total);
+
+  let offsetVendedores = 0;
+  do {
+    const { data, error } = await sb
+      .from("catalogo_vendedores")
+      .select("*")
+      .order("nombre", { ascending: true })
+      .range(offsetVendedores, offsetVendedores + 199);
+    if (error) throw error;
+    const filas = (data ?? []) as unknown as FilaVendedor[];
+    for (const fila of filas) {
+      const cooperativa = mapVendedor(fila);
+      cooperativas.set(cooperativa.id, cooperativa);
     }
-    return json;
+    offsetVendedores += filas.length;
+    if (filas.length < 200) break;
+  } while (true);
+
+  const snap: CatalogoSnapshot = {
+    ts: Date.now(),
+    productos,
+    vendedores: Array.from(cooperativas.values()),
+    fotos,
+  };
+
+  await guardarCache(CLAVE_DESCARGA, snap);
+  cachePaginas.clear();
+  promesaSemilla = Promise.resolve(snap);
+  return snap;
+}
+
+export async function estadoCatalogoDescargado(): Promise<{
+  productos: number;
+  vendedores: number;
+  ts: number;
+} | null> {
+  try {
+    const guardado = await leerCache<CatalogoSnapshot>(CLAVE_DESCARGA);
+    if (!guardado?.valor || !Array.isArray(guardado.valor.productos)) return null;
+    return {
+      productos: guardado.valor.productos.length,
+      vendedores: guardado.valor.vendedores?.length ?? 0,
+      ts: guardado.valor.ts || guardado.ts,
+    };
   } catch {
     return null;
   }
 }
 
-export async function leerCatalogoLocal(): Promise<{
-  snap: CatalogoSnapshot;
-  origen: OrigenCatalogo;
-} | null> {
-  try {
-    const guardado = await leerCache<CatalogoSnapshot>(CLAVE);
-    if (guardado?.valor) {
-      return { snap: guardado.valor, origen: "cache" };
-    }
-  } catch {
-    // IndexedDB no disponible: seguimos con la semilla.
-  }
-  const semilla = await leerSemilla();
-  return semilla ? { snap: semilla, origen: "semilla" } : null;
+export function invalidarCatalogo(): void {
+  cachePaginas.clear();
+  cacheVendedor.clear();
+  memoriaProductos.clear();
+  memoriaCoops.clear();
+  ultimaPagina = null;
+  promesaSemilla = null;
+  void borrarCachePorPrefijo("cat:v2:").catch(() => {});
 }
 
-export function useCatalogoVivo(): CatalogoRemoto {
-  const [estado, setEstado] = useState<CatalogoRemoto>(vacio);
+export function usePaginaCatalogo(
+  filtros: FiltrosCatalogo,
+  limite = LIMITE_CATALOGO
+) {
+  const clave = claveFiltros(filtros);
+  const filtrosRef = useRef(filtros);
+  filtrosRef.current = filtros;
+  const claveRef = useRef(clave);
+  claveRef.current = clave;
+
+  const [pagina, setPagina] = useState<PaginaCatalogo>(() => {
+    const enMemoria = cachePaginas.get(clave);
+    if (enMemoria) return enMemoria;
+    if (ultimaPagina?.clave === clave) return ultimaPagina.pagina;
+    return paginaVacia();
+  });
+  const [paginaClave, setPaginaClave] = useState(clave);
+  const [cargando, setCargando] = useState(!cachePaginas.has(clave));
+  const [cargandoMas, setCargandoMas] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const generacion = useRef(0);
 
   useEffect(() => {
-    let montado = true;
+    const actual = ++generacion.current;
+    const control = new AbortController();
+    let activo = true;
 
-    async function arrancar() {
-      const local = await leerCatalogoLocal();
-      if (montado && local) {
-        setEstado(desdeSnapshot(local.snap, local.origen));
+    async function cargar() {
+      const enMemoria = cachePaginas.get(clave);
+      if (enMemoria) {
+        setPagina(enMemoria);
+        setPaginaClave(clave);
+        setCargando(false);
+      } else {
+        setCargando(true);
+        try {
+          const guardada = await leerCache<PaginaCatalogo>(clavePagina(clave, 0));
+          if (
+            activo &&
+            actual === generacion.current &&
+            guardada?.valor &&
+            Date.now() - guardada.ts < 10 * 60_000
+          ) {
+            setPagina(guardada.valor);
+            setPaginaClave(clave);
+            setCargando(false);
+          }
+        } catch {
+          // IndexedDB no disponible.
+        }
       }
 
-      const vivo = await sincronizarCatalogo(!local);
-      if (montado && vivo) {
-        setEstado(desdeSnapshot(vivo, "red"));
-      } else if (montado && !local) {
-        setEstado((prev) => (prev.vivo ? prev : { ...prev, vivo: false }));
+      try {
+        const fresca = await traerPagina(filtrosRef.current, 0, limite, control.signal);
+        if (!activo || actual !== generacion.current) return;
+        cachePaginas.set(clave, fresca);
+        ultimaPagina = { clave, pagina: fresca };
+        setPagina(fresca);
+        setPaginaClave(clave);
+        setError(null);
+        void guardarCache(clavePagina(clave, 0), fresca).catch(() => {});
+      } catch (e) {
+        if (!activo || actual !== generacion.current) return;
+        if (e instanceof DOMException && e.name === "AbortError") return;
+        const semilla = await leerSemilla();
+        if (!activo || actual !== generacion.current) return;
+        if (semilla) {
+          const deSemilla = paginaDesdeSnapshot(
+            semilla,
+            filtrosRef.current,
+            0,
+            limite
+          );
+          setPagina(deSemilla);
+          setPaginaClave(clave);
+          setError(null);
+        } else {
+          setError("No se pudo cargar el catálogo.");
+        }
+      } finally {
+        if (activo && actual === generacion.current) setCargando(false);
       }
     }
 
-    void arrancar();
-
-    const alVolver = () => {
-      void sincronizarCatalogo(true).then((snap) => {
-        if (montado && snap) setEstado(desdeSnapshot(snap, "red"));
-      });
-    };
-    const alEnfocar = () => {
-      if (document.visibilityState === "visible") alVolver();
-    };
-
-    window.addEventListener("online", alVolver);
-    document.addEventListener("visibilitychange", alEnfocar);
+    void cargar();
     return () => {
-      montado = false;
-      window.removeEventListener("online", alVolver);
-      document.removeEventListener("visibilitychange", alEnfocar);
+      activo = false;
+      control.abort();
+    };
+  }, [clave, limite]);
+
+  const hayMas = paginaClave === clave && pagina.productos.length < pagina.total;
+
+  const cargarMas = useCallback(async () => {
+    if (cargandoMas || cargando || !hayMas) return;
+    if (paginaClave !== claveRef.current) return;
+    const claveActual = claveRef.current;
+    const base = cachePaginas.get(claveActual) ?? pagina;
+    setCargandoMas(true);
+    try {
+      const siguiente = await traerPagina(
+        filtrosRef.current,
+        base.productos.length,
+        limite
+      );
+      if (claveRef.current !== claveActual) return;
+      setPagina((prev) => {
+        const actual = cachePaginas.get(claveActual) ?? prev;
+        const fusionada = fusionarPaginas(actual, siguiente);
+        cachePaginas.set(claveActual, fusionada);
+        ultimaPagina = { clave: claveActual, pagina: fusionada };
+        void guardarCache(clavePagina(claveActual, 0), fusionada).catch(() => {});
+        return fusionada;
+      });
+      setError(null);
+    } catch {
+      setError("No se pudieron cargar más productos.");
+    } finally {
+      setCargandoMas(false);
+    }
+  }, [cargando, cargandoMas, hayMas, limite, pagina, paginaClave]);
+
+  return {
+    pagina,
+    cargando,
+    cargandoMas,
+    error,
+    hayMas,
+    cargarMas,
+  };
+}
+
+export function useProducto(slug: string) {
+  const inicial = slug ? memoriaProductos.get(`slug:${slug}`) ?? null : null;
+  const [detalle, setDetalle] = useState<DetalleProducto | null>(inicial);
+  const [cargando, setCargando] = useState(Boolean(slug) && !inicial);
+  const [noEncontrado, setNoEncontrado] = useState(false);
+
+  useEffect(() => {
+    if (!slug) {
+      setDetalle(null);
+      setCargando(false);
+      setNoEncontrado(false);
+      return;
+    }
+    let activo = true;
+    const enMemoria = memoriaProductos.get(`slug:${slug}`) ?? null;
+    if (enMemoria) {
+      setDetalle(enMemoria);
+      setCargando(false);
+    } else {
+      setCargando(true);
+    }
+
+    traerProducto(slug)
+      .then((res) => {
+        if (!activo) return;
+        setDetalle(res);
+        setNoEncontrado(!res);
+        setCargando(false);
+      })
+      .catch(async () => {
+        if (!activo) return;
+        if (!enMemoria) {
+          const semilla = await leerSemilla();
+          const encontrado = semilla?.productos.find((p) => p.slug === slug);
+          if (activo && encontrado) {
+            const coop = semilla?.vendedores.find((v) => v.id === encontrado.vendedor_id);
+            if (coop) {
+              setDetalle({
+                producto: encontrado,
+                cooperativa: coop,
+                foto: semilla?.fotos[encontrado.id] ?? null,
+              });
+              setNoEncontrado(false);
+              setCargando(false);
+              return;
+            }
+          }
+        }
+        if (activo) {
+          setNoEncontrado(!enMemoria);
+          setCargando(false);
+        }
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, [slug]);
+
+  return { detalle, cargando, noEncontrado };
+}
+
+export function useVendedor(slug: string) {
+  const inicial = slug ? cacheVendedor.get(slug) ?? null : null;
+  const [cooperativa, setCooperativa] = useState<Cooperativa | null>(
+    inicial?.cooperativa ?? (slug ? memoriaCoops.get(`slug:${slug}`) ?? null : null)
+  );
+  const [pagina, setPagina] = useState<PaginaCatalogo>(inicial?.pagina ?? paginaVacia());
+  const [cargando, setCargando] = useState(Boolean(slug) && !inicial);
+
+  useEffect(() => {
+    if (!slug) {
+      setCooperativa(null);
+      setPagina(paginaVacia());
+      setCargando(false);
+      return;
+    }
+    let activo = true;
+    const enMemoria = cacheVendedor.get(slug);
+    if (enMemoria) {
+      setCooperativa(enMemoria.cooperativa);
+      setPagina(enMemoria.pagina);
+      setCargando(false);
+    } else {
+      setCargando(true);
+    }
+
+    traerVendedor(slug)
+      .then((res) => {
+        if (!activo) return;
+        if (!res) {
+          setCooperativa(null);
+          setPagina(paginaVacia());
+          return;
+        }
+        cacheVendedor.set(slug, res);
+        setCooperativa(res.cooperativa);
+        setPagina(res.pagina);
+      })
+      .catch(async () => {
+        if (!activo || enMemoria) return;
+        const semilla = await leerSemilla();
+        if (!activo || !semilla) return;
+        const coop = semilla.vendedores.find((v) => v.slug === slug);
+        if (!coop) return;
+        const deSemilla = paginaDesdeSnapshot(
+          semilla,
+          { vendedorId: coop.id, orden: "relevancia" },
+          0,
+          50
+        );
+        setCooperativa(coop);
+        setPagina(deSemilla);
+      })
+      .finally(() => {
+        if (activo) setCargando(false);
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, [slug]);
+
+  return { cooperativa, pagina, cargando };
+}
+
+export function useRelacionados(
+  vendedorId: string | null,
+  excluirId: string | null,
+  limite = 4
+) {
+  const [pagina, setPagina] = useState<PaginaCatalogo>(paginaVacia());
+
+  useEffect(() => {
+    if (!vendedorId) {
+      setPagina(paginaVacia());
+      return;
+    }
+    let activo = true;
+
+    function recortar(res: PaginaCatalogo): PaginaCatalogo {
+      const productos = res.productos
+        .filter((producto) => producto.id !== excluirId)
+        .slice(0, limite);
+      return { ...res, productos, total: productos.length };
+    }
+
+    traerPagina({ vendedorId, orden: "relevancia" }, 0, limite + 1)
+      .then((res) => {
+        if (activo) setPagina(recortar(res));
+      })
+      .catch(async () => {
+        if (!activo) return;
+        const semilla = await leerSemilla();
+        if (!activo || !semilla) return;
+        const res = paginaDesdeSnapshot(
+          semilla,
+          { vendedorId, orden: "relevancia" },
+          0,
+          limite + 1
+        );
+        setPagina(recortar(res));
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, [vendedorId, excluirId, limite]);
+
+  return { pagina };
+}
+
+export function useFavoritosProductos(ids: string[]) {
+  const clave = ids.join("|");
+  const [pagina, setPagina] = useState<PaginaCatalogo>(() => {
+    if (ids.length === 0) return paginaVacia();
+    const productos: Producto[] = [];
+    const cooperativas = new Map<string, Cooperativa>();
+    const fotos = new Map<string, FotoProducto>();
+    for (const id of ids) {
+      const detalle = memoriaProductos.get(`id:${id}`);
+      if (!detalle) continue;
+      productos.push(detalle.producto);
+      cooperativas.set(detalle.cooperativa.id, detalle.cooperativa);
+      if (detalle.foto) fotos.set(id, detalle.foto);
+    }
+    return { productos, cooperativas, fotosPorProducto: fotos, total: productos.length };
+  });
+  const [cargando, setCargando] = useState(ids.length > 0);
+
+  useEffect(() => {
+    if (ids.length === 0) {
+      setPagina(paginaVacia());
+      setCargando(false);
+      return;
+    }
+    let activo = true;
+    setCargando(true);
+
+    traerPorIds(ids)
+      .then((res) => {
+        if (!activo) return;
+        setPagina(res);
+        setCargando(false);
+      })
+      .catch(async () => {
+        if (!activo) return;
+        const semilla = await leerSemilla();
+        if (!activo || !semilla) {
+          setCargando(false);
+          return;
+        }
+        const set = new Set(ids);
+        const productos = semilla.productos.filter((p) => set.has(p.id));
+        const cooperativas = new Map<string, Cooperativa>();
+        const fotos = new Map<string, FotoProducto>();
+        for (const producto of productos) {
+          const coop = semilla.vendedores.find((v) => v.id === producto.vendedor_id);
+          if (coop) cooperativas.set(coop.id, coop);
+          const foto = semilla.fotos[producto.id];
+          if (foto) fotos.set(producto.id, foto);
+        }
+        setPagina({
+          productos,
+          cooperativas,
+          fotosPorProducto: fotos,
+          total: productos.length,
+        });
+        setCargando(false);
+      });
+
+    return () => {
+      activo = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clave]);
+
+  return { pagina, cargando };
+}
+
+export function useDestacados(limite = 8) {
+  const [pagina, setPagina] = useState<PaginaCatalogo>(paginaVacia());
+  const [cargando, setCargando] = useState(true);
+
+  useEffect(() => {
+    let activo = true;
+    traerDestacados(limite)
+      .then((res) => {
+        if (!activo) return;
+        setPagina(res);
+        setCargando(false);
+      })
+      .catch(async () => {
+        if (!activo) return;
+        const semilla = await leerSemilla();
+        if (!activo || !semilla) {
+          setCargando(false);
+          return;
+        }
+        const filtrados = ordenarProductos(
+          semilla.productos.filter((p) => p.destacado),
+          "relevancia"
+        ).slice(0, limite);
+        setPagina(
+          paginaDesdeSnapshot(
+            { ...semilla, productos: filtrados },
+            { orden: "relevancia" },
+            0,
+            limite
+          )
+        );
+        setCargando(false);
+      });
+    return () => {
+      activo = false;
+    };
+  }, [limite]);
+
+  return { pagina, cargando };
+}
+
+export function useProvincias() {
+  const [provincias, setProvincias] = useState<string[]>([]);
+  const [cargando, setCargando] = useState(true);
+
+  useEffect(() => {
+    let activo = true;
+    traerProvincias()
+      .then((res) => {
+        if (!activo) return;
+        setProvincias(res);
+        setCargando(false);
+      })
+      .catch(async () => {
+        if (!activo) return;
+        const semilla = await leerSemilla();
+        const unicas = Array.from(
+          new Set((semilla?.vendedores ?? []).map((v) => v.provincia))
+        ).sort();
+        if (activo) {
+          setProvincias(unicas);
+          setCargando(false);
+        }
+      });
+    return () => {
+      activo = false;
     };
   }, []);
 
-  return estado;
+  return { provincias, cargando };
+}
+
+export function useInicio() {
+  const [portada, setPortada] = useState<PaginaCatalogo>(paginaVacia());
+  const [vendedores, setVendedores] = useState<Cooperativa[]>([]);
+  const [sectores, setSectores] = useState<string[]>([]);
+  const [totalVendedores, setTotalVendedores] = useState(0);
+  const [totalProductos, setTotalProductos] = useState(0);
+  const [cargando, setCargando] = useState(true);
+
+  useEffect(() => {
+    let activo = true;
+
+    async function cargar() {
+      try {
+        const [pagina, coops, sectoresRed, conteo] = await Promise.all([
+          traerPagina({ orden: "relevancia" }, 0, 4),
+          traerVendedores(5),
+          traerSectores(),
+          contarCatalogo(),
+        ]);
+        if (!activo) return;
+        setPortada(pagina);
+        setVendedores(coops);
+        setSectores(sectoresRed);
+        setTotalVendedores(conteo.vendedores);
+        setTotalProductos(conteo.productos);
+      } catch {
+        const semilla = await leerSemilla();
+        if (!activo || !semilla) return;
+        const coops = semilla.vendedores.slice(0, 5);
+        const productos = ordenarProductos(semilla.productos, "relevancia").slice(0, 4);
+        const unicos = new Set<string>();
+        const listaSectores: string[] = [];
+        for (const producto of semilla.productos) {
+          if (producto.sector && !unicos.has(producto.sector)) {
+            unicos.add(producto.sector);
+            listaSectores.push(producto.sector);
+          }
+        }
+        setPortada(
+          paginaDesdeSnapshot(
+            { ...semilla, productos },
+            { orden: "relevancia" },
+            0,
+            4
+          )
+        );
+        setVendedores(coops);
+        setSectores(listaSectores.slice(0, 6));
+        setTotalVendedores(semilla.vendedores.length);
+        setTotalProductos(semilla.productos.length);
+      } finally {
+        if (activo) setCargando(false);
+      }
+    }
+
+    void cargar();
+    return () => {
+      activo = false;
+    };
+  }, []);
+
+  return {
+    portada,
+    vendedores,
+    sectores,
+    totalVendedores,
+    totalProductos,
+    cargando,
+  };
 }

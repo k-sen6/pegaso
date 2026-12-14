@@ -55,6 +55,17 @@ export async function borrarCache(clave: string): Promise<void> {
   await pedir(store.delete(clave));
 }
 
+export async function borrarCachePorPrefijo(prefijo: string): Promise<void> {
+  const store = await lista("readwrite", CACHE);
+  const claves = await pedir(store.getAllKeys() as IDBRequest<IDBValidKey[]>);
+  await Promise.all(
+    claves
+      .filter((clave): clave is string => typeof clave === "string")
+      .filter((clave) => clave.startsWith(prefijo))
+      .map((clave) => pedir(store.delete(clave)))
+  );
+}
+
 export interface Pendiente {
   id: string;
   tipo: "producto-crear" | "producto-editar" | "producto-borrar";

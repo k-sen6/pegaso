@@ -9,6 +9,7 @@ const ENLACES = [
   { href: "/como-usar", label: "Cómo usar" },
   { href: "/formacion", label: "Formación" },
   { href: "/financiamiento", label: "Financiamiento" },
+  { href: "/offline", label: "Modo sin conexión" },
 ];
 
 export function Footer() {

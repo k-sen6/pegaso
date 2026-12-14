@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import {
+  useEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -25,7 +26,8 @@ import { EmptyState } from "@/components/empty-state";
 import { comprimirFoto, formatoPeso } from "@/lib/compresor";
 import { MAX_FOTOS_GALERIA_POR_USUARIO } from "@/lib/subida";
 import { guardarBlob, leerBlob, borrarBlob } from "@/lib/blob-db";
-import { useCatalogoVivo } from "@/lib/catalogo";
+import { useSesion } from "@/lib/auth";
+import { supabase } from "@/lib/supabase";
 import { cn } from "cn";
 
 export interface Subida {
@@ -128,7 +130,11 @@ export async function enviarSubida(subida: Subida, blob: Blob): Promise<string> 
   const nombre = `${subida.id}.webp`;
   const { error: errSubida } = await supabase.storage
     .from("fotos")
-    .upload(nombre, blob, { contentType: "image/webp", upsert: true });
+    .upload(nombre, blob, {
+      contentType: "image/webp",
+      cacheControl: "31536000",
+      upsert: true,
+    });
   if (errSubida) throw errSubida;
   const { data } = supabase.storage.from("fotos").getPublicUrl(nombre);
   const { error: errFila } = await supabase.from("fotos").insert({
@@ -170,7 +176,29 @@ export function SubirFoto() {
   const [productoSel, setProductoSel] = useState<string>("");
   const inputArchivo = useRef<HTMLInputElement>(null);
   const inputCamara = useRef<HTMLInputElement>(null);
-  const { productos: catalogo } = useCatalogoVivo();
+  const { session } = useSesion();
+  const [catalogo, setCatalogo] = useState<{ id: string; nombre: string }[]>([]);
+
+  useEffect(() => {
+    const uid = session?.user.id;
+    if (!uid || !supabase) {
+      setCatalogo([]);
+      return;
+    }
+    let activo = true;
+    supabase
+      .from("productos")
+      .select("id,nombre")
+      .eq("vendedor_id", uid)
+      .order("created_at", { ascending: false })
+      .limit(50)
+      .then(({ data }) => {
+        if (activo) setCatalogo((data ?? []) as { id: string; nombre: string }[]);
+      });
+    return () => {
+      activo = false;
+    };
+  }, [session?.user.id]);
 
   const procesar = async (files: FileList | File[]) => {
     const file = Array.from(files)[0];

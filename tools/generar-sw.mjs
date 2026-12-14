@@ -32,7 +32,7 @@ const result = await generateSW({
       handler: "StaleWhileRevalidate",
       options: {
         cacheName: "imagenes",
-        expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 7 },
+        expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 30 },
       },
     },
     {

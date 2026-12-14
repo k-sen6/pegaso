@@ -26,11 +26,22 @@ export function DirectorioVendedores() {
     (async () => {
       try {
         const { data, error } = await supabase
-          .from("vendedores")
+          .from("catalogo_vendedores")
           .select("*")
-          .order("nombre");
+          .order("nombre")
+          .limit(500);
         if (error) throw error;
-        if (montado) setVendedores((data ?? []) as unknown as Cooperativa[]);
+        if (montado) {
+          const filas = (data ?? []) as unknown as (Cooperativa & {
+            productos_count?: number;
+          })[];
+          setVendedores(
+            filas.map((fila) => ({
+              ...fila,
+              productosCount: Number(fila.productos_count ?? 0),
+            }))
+          );
+        }
       } catch {
         // sin red
       } finally {

@@ -1,16 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { Input, Select } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { ProductCard } from "@/components/product-card";
 import { EmptyState } from "@/components/empty-state";
-import { useCatalogoVivo, type Sector } from "@/lib/catalogo";
+import {
+  usePaginaCatalogo,
+  useProvincias,
+  type OrdenCatalogo,
+  type Sector,
+} from "@/lib/catalogo";
 import { cn } from "cn";
 
-type Orden = "relevancia" | "precio-asc" | "precio-desc" | "nombre";
+type Orden = OrdenCatalogo;
 
 const PRECIOS: { valor: string; etiqueta: string; max: number | null }[] = [
   { valor: "sin-limite", etiqueta: "Sin límite", max: null },
@@ -88,11 +93,6 @@ function ChipActivo({ etiqueta, onQuitar }: { etiqueta: string; onQuitar: () => 
 }
 
 export function Catalogo() {
-  const {
-    productos: PRODUCTOS,
-    cooperativas,
-    fotosPorProducto,
-  } = useCatalogoVivo();
   const [texto, setTexto] = useState("");
   const [sector, setSector] = useState<"todos" | Sector>("todos");
   const [provincia, setProvincia] = useState("todas");
@@ -103,6 +103,37 @@ export function Catalogo() {
   const [provinciaBorrador, setProvinciaBorrador] = useState("todas");
   const [precioBorrador, setPrecioBorrador] = useState<null | number>(null);
   const [ordenBorrador, setOrdenBorrador] = useState<Orden>("relevancia");
+  const [textoDebounced, setTextoDebounced] = useState("");
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const { pagina, cargando, cargandoMas, error, hayMas, cargarMas } =
+    usePaginaCatalogo({
+      q: textoDebounced,
+      sector,
+      provincia,
+      precioMax,
+      orden,
+    });
+  const { provincias } = useProvincias();
+  const listados = pagina.productos;
+  const total = pagina.total;
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setTextoDebounced(texto), 250);
+    return () => window.clearTimeout(id);
+  }, [texto]);
+
+  useEffect(() => {
+    const nodo = sentinelRef.current;
+    if (!nodo || !hayMas) return;
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        if (entradas[0]?.isIntersecting) void cargarMas();
+      },
+      { rootMargin: "600px 0px" }
+    );
+    observador.observe(nodo);
+    return () => observador.disconnect();
+  }, [hayMas, cargarMas]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -111,42 +142,6 @@ export function Catalogo() {
     const p = params.get("provincia");
     if (p) setProvincia(p);
   }, []);
-
-  const provincias = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          PRODUCTOS.map((p) => cooperativas.get(p.vendedor_id)?.provincia).filter(Boolean)
-        )
-      ).sort() as string[],
-    [PRODUCTOS, cooperativas]
-  );
-
-  const listados = useMemo(() => {
-    const t = texto.trim().toLowerCase();
-    const filtrados = PRODUCTOS.filter((producto) => {
-      const coop = cooperativas.get(producto.vendedor_id);
-      if (!coop || coop.verificacion === "rechazado") return false;
-      if (sector !== "todos" && producto.sector !== sector) return false;
-      if (provincia !== "todas" && coop.provincia !== provincia) return false;
-      if (precioMax !== null && producto.precio_cup > precioMax) return false;
-      if (t && !`${producto.nombre} ${producto.descripcion}`.toLowerCase().includes(t))
-        return false;
-      return true;
-    });
-    return [...filtrados].sort((a, b) => {
-      switch (orden) {
-        case "precio-asc":
-          return a.precio_cup - b.precio_cup;
-        case "precio-desc":
-          return b.precio_cup - a.precio_cup;
-        case "nombre":
-          return a.nombre.localeCompare(b.nombre, "es");
-        default:
-          return Number(b.destacado) - Number(a.destacado);
-      }
-    });
-  }, [texto, sector, provincia, precioMax, orden, PRODUCTOS, cooperativas]);
 
   const filtrosActivos =
     Number(sector !== "todos") + Number(provincia !== "todas") + Number(precioMax !== null);
@@ -276,7 +271,10 @@ export function Catalogo() {
 
       <div className="mt-5 flex items-baseline justify-between gap-3">
         <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
-          {listados.length} {listados.length === 1 ? "producto" : "productos"}
+          {total} {total === 1 ? "producto" : "productos"}
+          {cargando && listados.length > 0 && (
+            <span className="ml-2 text-xs">Actualizando…</span>
+          )}
         </p>
         {hayFiltros && (
           <button
@@ -290,24 +288,59 @@ export function Catalogo() {
       </div>
 
       {listados.length > 0 ? (
+        <>
+          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+            {listados.map((producto) => {
+              const coop = pagina.cooperativas.get(producto.vendedor_id);
+              if (!coop) return null;
+              return (
+                <ProductCard
+                  key={producto.id}
+                  producto={producto}
+                  cooperativa={coop}
+                  fotoUrl={pagina.fotosPorProducto.get(producto.id)?.thumb ?? null}
+                />
+              );
+            })}
+          </div>
+          {hayMas && (
+            <div ref={sentinelRef} className="mt-8 flex justify-center">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void cargarMas()}
+                disabled={cargandoMas}
+              >
+                {cargandoMas ? "Cargando más…" : "Cargar más productos"}
+              </Button>
+            </div>
+          )}
+          {!hayMas && (
+            <p className="mt-8 text-center text-xs text-muted-foreground">
+              Has visto todo el catálogo con estos filtros.
+            </p>
+          )}
+          {error && (
+            <p className="mt-4 text-center text-xs text-destructive" role="alert">
+              {error}
+            </p>
+          )}
+        </>
+      ) : cargando ? (
         <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
-          {listados.map((producto) => {
-            const coop = cooperativas.get(producto.vendedor_id)!;
-            return (
-              <ProductCard
-                key={producto.id}
-                producto={producto}
-                cooperativa={coop}
-                fotoUrl={fotosPorProducto.get(producto.id)?.thumb ?? null}
-              />
-            );
-          })}
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="aspect-[4/5] animate-pulse rounded-[1.55rem] bg-muted" />
+          ))}
         </div>
       ) : (
         <EmptyState
           className="mt-8"
-          titulo="Sin resultados"
-          mensaje="Prueba con otra palabra o quita algún filtro."
+          titulo={error ? "No se pudo cargar" : "Sin resultados"}
+          mensaje={
+            error
+              ? "Revisa tu conexión e inténtalo de nuevo."
+              : "Prueba con otra palabra o quita algún filtro."
+          }
           accion={
             <Button type="button" variant="outline" onClick={limpiar}>
               Ver todo el catálogo

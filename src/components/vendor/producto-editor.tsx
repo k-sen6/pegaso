@@ -25,7 +25,7 @@ import {
 } from "@/lib/subida";
 import { nuevoPendiente } from "@/lib/outbox";
 import { guardarPendiente } from "@/lib/db-local";
-import { sincronizarCatalogo, type CondicionProducto } from "@/lib/catalogo";
+import { invalidarCatalogo, type CondicionProducto } from "@/lib/catalogo";
 import { conTiempo, esDuplicado, nuevoId } from "@/lib/ids";
 import {
   FORM_VACIO,
@@ -534,7 +534,7 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
 
       publicadoRef.current = true;
       if (!productoId && usuarioId) await borrarBorrador(usuarioId);
-      void sincronizarCatalogo(true);
+      invalidarCatalogo();
       setResultado({
         tipo: productoId ? "editado" : "creado",
         nombre: datos.nombre,

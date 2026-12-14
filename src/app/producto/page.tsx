@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
-import type { Producto } from "@/lib/catalogo";
-import { useCatalogoVivo } from "@/lib/catalogo";
+import { useProducto, useRelacionados } from "@/lib/catalogo";
 import {
   BadgeCheck,
   ChevronLeft,
@@ -58,13 +57,16 @@ function FichaProducto() {
     slugAnterior.current = slug;
   }, [slug]);
 
-  const { productos, cooperativas, fotosPorProducto, vivo } = useCatalogoVivo();
-  const producto = useMemo(
-    () => productos.find((p) => p.slug === slug) ?? null,
-    [productos, slug]
+  const { detalle, noEncontrado } = useProducto(slug);
+  const producto = detalle?.producto ?? null;
+  const v = detalle?.cooperativa ?? null;
+  const foto = detalle?.foto ?? null;
+  const relacionadosPagina = useRelacionados(
+    producto?.vendedor_id ?? null,
+    producto?.id ?? null,
+    4
   );
-  const v = producto ? cooperativas.get(producto.vendedor_id) ?? null : null;
-  const foto = producto ? fotosPorProducto.get(producto.id) : undefined;
+  const relacionados = relacionadosPagina.pagina.productos;
   const etiquetas = producto ? etiquetasProducto(producto, 4) : [];
   const valoracion = producto ? valoracionProducto(producto) : null;
   const condicion = producto ? condicionTexto(producto.condicion) : null;
@@ -73,13 +75,6 @@ function FichaProducto() {
   const precioAnterior = producto?.precio_anterior_cup;
   const mostrarPrecioAnterior =
     producto && precioAnterior != null && precioAnterior > producto.precio_cup;
-  const relacionados = useMemo(() => {
-    if (!producto) return [] as Producto[];
-    return productos
-      .filter((r) => r.vendedor_id === producto.vendedor_id && r.id !== producto.id)
-      .sort((a, b) => Number(b.destacado) - Number(a.destacado))
-      .slice(0, 4);
-  }, [productos, producto]);
 
   const barraCompraRef = useRef<HTMLDivElement>(null);
   const [barraAlto, setBarraAlto] = useState(0);
@@ -116,7 +111,7 @@ function FichaProducto() {
     return (
       <Container className="py-16 text-center">
         <p className="text-muted-foreground">
-          {vivo ? "Este producto ya no está disponible." : "Cargando producto…"}
+          {noEncontrado ? "Este producto ya no está disponible." : "Cargando producto…"}
         </p>
       </Container>
     );
@@ -153,7 +148,7 @@ function FichaProducto() {
 
       <div className="mt-5 grid gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-7">
-          <FotoFicha producto={p} foto={foto} />
+          <FotoFicha producto={p} foto={foto ?? undefined} />
         </div>
 
         <div className="lg:col-span-5">
@@ -347,8 +342,8 @@ function FichaProducto() {
               <ProductCard
                 key={r.id}
                 producto={r}
-                cooperativa={v}
-                fotoUrl={fotosPorProducto.get(r.id)?.thumb ?? null}
+                cooperativa={relacionadosPagina.pagina.cooperativas.get(r.vendedor_id) ?? v}
+                fotoUrl={relacionadosPagina.pagina.fotosPorProducto.get(r.id)?.thumb ?? null}
               />
             ))}
           </div>

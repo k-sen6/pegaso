@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { MapPin, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { ProductCard } from "@/components/product-card";
 import { VerificacionBadge } from "@/components/coop-card";
 import { BotonWhatsApp } from "@/components/boton-whatsapp";
 import { Container } from "@/components/ui/layout";
-import { useCatalogoVivo } from "@/lib/catalogo";
+import { useVendedor } from "@/lib/catalogo";
 import { enlaceMapa, formatearTelefono, mensajeTienda } from "@/lib/whatsapp";
 
 export default function PaginaVendedor() {
@@ -38,20 +38,8 @@ function VendedorClient() {
     slugAnterior.current = slug;
   }, [slug]);
 
-  const { productos, cooperativas, fotosPorProducto, vivo } = useCatalogoVivo();
-  const cooperativa = useMemo(
-    () => Array.from(cooperativas.values()).find((v) => v.slug === slug) ?? null,
-    [cooperativas, slug]
-  );
-  const productosVendedor = useMemo(
-    () =>
-      cooperativa
-        ? productos
-            .filter((p) => p.vendedor_id === cooperativa.id)
-            .sort((a, b) => Number(b.destacado) - Number(a.destacado))
-        : [],
-    [productos, cooperativa]
-  );
+  const { cooperativa, pagina, cargando } = useVendedor(slug);
+  const productosVendedor = pagina.productos;
 
   if (!slug) {
     return (
@@ -65,7 +53,7 @@ function VendedorClient() {
     return (
       <Container className="py-16 text-center">
         <p className="text-muted-foreground">
-          {vivo ? "Este vendedor no está disponible." : "Cargando vendedor…"}
+          {cargando ? "Cargando vendedor…" : "Este vendedor no está disponible."}
         </p>
       </Container>
     );
@@ -112,7 +100,7 @@ function VendedorClient() {
         <dl className="grid grid-cols-2 gap-6 lg:col-span-4 lg:justify-items-end">
           <div>
             <dt className="text-xs text-muted-foreground">Productos</dt>
-            <dd className="mt-1 font-mono text-2xl font-semibold">{productosVendedor.length}</dd>
+            <dd className="mt-1 font-mono text-2xl font-semibold">{pagina.total}</dd>
           </div>
           <div>
             <dt className="text-xs text-muted-foreground">Sector</dt>
@@ -140,7 +128,7 @@ function VendedorClient() {
                 key={p.id}
                 producto={p}
                 cooperativa={c}
-                fotoUrl={fotosPorProducto.get(p.id)?.thumb ?? null}
+                fotoUrl={pagina.fotosPorProducto.get(p.id)?.thumb ?? null}
               />
             ))}
           </div>

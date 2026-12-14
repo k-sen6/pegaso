@@ -9,6 +9,11 @@ type Tabla<Row> = {
   Relationships: [];
 };
 
+type Vista<Row> = {
+  Row: Row;
+  Relationships: [];
+};
+
 export interface PegasoTypes {
   public: {
     Tables: {
@@ -69,7 +74,67 @@ export interface PegasoTypes {
         created_at: string;
       }>;
     };
-    Views: Record<string, never>;
+    Views: {
+      catalogo_productos: Vista<{
+        id: string;
+        slug: string;
+        nombre: string;
+        descripcion: string;
+        precio_cup: number;
+        sector: string;
+        destacado: boolean;
+        hue: number;
+        vendedor_id: string;
+        created_at: string;
+        updated_at: string;
+        precio_anterior_cup: number | null;
+        condicion: string | null;
+        valoracion_promedio: number | string | null;
+        valoraciones_count: number;
+        envio_disponible: boolean;
+        garantia_dias: number | null;
+        etiquetas: string[];
+        busqueda: string | null;
+        vendedor_slug: string;
+        vendedor_nombre: string;
+        vendedor_sector: string;
+        provincia: string;
+        municipio: string;
+        vendedor_descripcion: string;
+        verificacion: string;
+        vendedor_foto_url: string | null;
+        telefono: string | null;
+        direccion: string | null;
+        lat: number | null;
+        lng: number | null;
+        vendedor_created_at: string;
+        foto_thumb: string | null;
+        foto_card: string | null;
+        foto_full: string | null;
+      }>;
+      catalogo_provincias: Vista<{
+        provincia: string;
+        productos: number;
+      }>;
+      catalogo_vendedores: Vista<{
+        id: string;
+        slug: string;
+        nombre: string;
+        sector: string;
+        provincia: string;
+        municipio: string;
+        descripcion: string;
+        verificacion: string;
+        foto_url: string | null;
+        telefono: string | null;
+        direccion: string | null;
+        lat: number | null;
+        lng: number | null;
+        created_at: string;
+        updated_at: string;
+        productos_count: number;
+      }>;
+    };
     Functions: {
       eliminar_mi_cuenta: { Args: Record<string, never>; Returns: null };
     };

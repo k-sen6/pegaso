@@ -5,7 +5,7 @@ import { useTheme } from "next-themes";
 import { ES_APK } from "@/lib/base";
 import { actualizarRed } from "@/store/red";
 import { procesarPendientes } from "@/lib/outbox";
-import { sincronizarCatalogo } from "@/lib/catalogo";
+import { invalidarCatalogo } from "@/lib/catalogo";
 import { cerrarOverlaySuperior } from "@/lib/overlays";
 
 /**
@@ -58,7 +58,7 @@ export function Nativo() {
 
     function vaciarCola() {
       void procesarPendientes().then((hechos) => {
-        if (hechos > 0) void sincronizarCatalogo(true);
+        if (hechos > 0) invalidarCatalogo();
       });
     }
 

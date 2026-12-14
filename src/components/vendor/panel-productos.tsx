@@ -20,7 +20,7 @@ import { supabase } from "@/lib/supabase";
 import { asegurarPerfilVendedor } from "@/lib/auth";
 import { nuevoPendiente, procesarPendientes } from "@/lib/outbox";
 import { guardarPendiente, listarPendientes } from "@/lib/db-local";
-import { sincronizarCatalogo } from "@/lib/catalogo";
+import { invalidarCatalogo } from "@/lib/catalogo";
 import { rutaLocal } from "@/lib/base";
 import { esDuplicado } from "@/lib/ids";
 import { formatoPrecioCup } from "@/lib/precio";
@@ -100,7 +100,7 @@ export default function PanelProductosVendedor({
       if (activo) setPendientes(restantes);
       if (hechos > 0) {
         await cargar();
-        void sincronizarCatalogo(true);
+        invalidarCatalogo();
       }
     }
 
@@ -228,7 +228,7 @@ export default function PanelProductosVendedor({
       );
       setABorrar(null);
       await cargar();
-      void sincronizarCatalogo(true);
+      invalidarCatalogo();
     } catch {
       setError("No se pudo eliminar el producto. Intenta de nuevo.");
     } finally {

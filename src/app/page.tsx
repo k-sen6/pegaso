@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product-card";
 import { PortadaOptin } from "@/components/portada-optin";
 import { Container, Section, SectionHeader } from "@/components/ui/layout";
-import { useCatalogoVivo } from "@/lib/catalogo";
+import { useInicio } from "@/lib/catalogo";
 import { formatoPrecioCup } from "@/lib/precio";
 
 const PASOS = [
@@ -44,27 +44,25 @@ const VENTAJAS = [
 ];
 
 export default function Home() {
-  const { productos, cooperativas, fotosPorProducto, vivo } = useCatalogoVivo();
+  const {
+    portada: paginaPortada,
+    vendedores,
+    sectores,
+    totalVendedores,
+    totalProductos,
+    cargando,
+  } = useInicio();
 
-  const destacados = productos
-    .filter((p) => p.destacado)
-    .concat(productos.filter((p) => !p.destacado))
-    .slice(0, 4);
-
-  const vendedoresVisibles = Array.from(cooperativas.values()).filter(
-    (c) => c.verificacion !== "rechazado"
-  );
-  const vendedores = vendedoresVisibles.slice(0, 5);
-
+  const destacados = paginaPortada.productos;
   const portada = destacados[0] ?? null;
-  const portadaCoop = portada ? cooperativas.get(portada.vendedor_id) ?? null : null;
-  const portadaFoto = portada ? fotosPorProducto.get(portada.id)?.card ?? null : null;
+  const portadaCoop = portada
+    ? paginaPortada.cooperativas.get(portada.vendedor_id) ?? null
+    : null;
+  const portadaFoto = portada
+    ? paginaPortada.fotosPorProducto.get(portada.id)?.card ?? null
+    : null;
 
-  const sectores = Array.from(
-    new Set(productos.map((p) => p.sector).filter(Boolean))
-  ).slice(0, 6);
-
-  if (!vivo) {
+  if (cargando) {
     return (
       <Container className="py-20">
         <div className="h-80 animate-pulse rounded-2xl bg-muted" />
@@ -100,11 +98,11 @@ export default function Home() {
             <dl className="mt-10 grid max-w-lg grid-cols-2 gap-x-8 gap-y-5 rounded-2xl bg-surface-2 p-5 sm:grid-cols-3">
               <div>
                 <dt className="text-xs text-muted-foreground">Vendedores</dt>
-                <dd className="mt-1 font-mono text-2xl font-semibold">{vendedoresVisibles.length}</dd>
+                <dd className="mt-1 font-mono text-2xl font-semibold">{totalVendedores}</dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Productos</dt>
-                <dd className="mt-1 font-mono text-2xl font-semibold">{productos.length}</dd>
+                <dd className="mt-1 font-mono text-2xl font-semibold">{totalProductos}</dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Financiamiento NAE</dt>
@@ -194,8 +192,8 @@ export default function Home() {
               <ProductCard
                 key={producto.id}
                 producto={producto}
-                cooperativa={cooperativas.get(producto.vendedor_id) ?? null}
-                fotoUrl={fotosPorProducto.get(producto.id)?.thumb ?? null}
+                cooperativa={paginaPortada.cooperativas.get(producto.vendedor_id) ?? null}
+                fotoUrl={paginaPortada.fotosPorProducto.get(producto.id)?.thumb ?? null}
               />
             ))}
           </div>

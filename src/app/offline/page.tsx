@@ -1,6 +1,7 @@
 import { WifiOff } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { DescargarCatalogo } from "@/components/descargar-catalogo";
 
 export const metadata = { title: "Sin conexión" };
 
@@ -18,6 +19,13 @@ export default function PaginaOffline() {
       <Link href="/" className={`${buttonVariants()} mt-6`}>
         Reintentar
       </Link>
+      <div className="mt-8 w-full text-left">
+        <p className="mb-3 text-sm text-muted-foreground">
+          ¿Ya recuperaste la señal? Guarda el catálogo completo para la próxima
+          vez que te quedes sin datos.
+        </p>
+        <DescargarCatalogo />
+      </div>
     </div>
   );
 }

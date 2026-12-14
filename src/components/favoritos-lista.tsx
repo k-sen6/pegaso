@@ -5,18 +5,15 @@ import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
 import { ProductCard } from "@/components/product-card";
-import { useCatalogoVivo } from "@/lib/catalogo";
+import { useFavoritosProductos } from "@/lib/catalogo";
 import { useFavoritos } from "@/lib/favoritos";
 
 export function FavoritosLista() {
   const ids = useFavoritos();
-  const { productos, cooperativas, fotosPorProducto, vivo } = useCatalogoVivo();
-  const guardados = ids.flatMap((id) => {
-    const producto = productos.find((actual) => actual.id === id);
-    return producto ? [producto] : [];
-  });
+  const { pagina, cargando } = useFavoritosProductos(ids);
+  const guardados = pagina.productos;
 
-  if (!vivo && guardados.length === 0) {
+  if (cargando && guardados.length === 0) {
     return (
       <div className="grid grid-cols-2 gap-4">
         {[0, 1].map((i) => (
@@ -49,8 +46,8 @@ export function FavoritosLista() {
         <ProductCard
           key={producto.id}
           producto={producto}
-          cooperativa={cooperativas.get(producto.vendedor_id) ?? null}
-          fotoUrl={fotosPorProducto.get(producto.id)?.thumb ?? null}
+          cooperativa={pagina.cooperativas.get(producto.vendedor_id) ?? null}
+          fotoUrl={pagina.fotosPorProducto.get(producto.id)?.thumb ?? null}
         />
       ))}
     </div>
