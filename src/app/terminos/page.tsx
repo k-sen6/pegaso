@@ -74,8 +74,8 @@ export default function PaginaTerminos() {
           <h2 className="text-lg font-semibold text-foreground">Contacto</h2>
           <p className="mt-2">
             Dudas o reportes:{" "}
-            <a href="mailto:hola@pegaso.cu" className="text-primary hover:underline">
-              hola@pegaso.cu
+            <a href="mailto:solicitudes.pegaso@gmail.com" className="text-primary hover:underline">
+              solicitudes.pegaso@gmail.com
             </a>
             .
           </p>

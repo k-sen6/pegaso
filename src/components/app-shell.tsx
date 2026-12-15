@@ -24,7 +24,9 @@ function rutaSinBase(pathname: string): string {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "/";
-  const esEditor = RUTAS_EDITOR.has(rutaSinBase(pathname));
+  const ruta = rutaSinBase(pathname);
+  const esEditor = RUTAS_EDITOR.has(ruta);
+  const esFichaProducto = ruta === "/producto";
 
   if (esEditor) {
     return <main className="min-h-dvh bg-background">{children}</main>;
@@ -35,9 +37,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       <OfflineBanner />
       <div className="flex min-h-dvh flex-col">
         <Header />
-        <main className="main-safe flex-1">{children}</main>
+        <main className={esFichaProducto ? "flex-1" : "main-safe flex-1"}>
+          {children}
+        </main>
         <Footer />
-        <BottomNav />
+        {!esFichaProducto && <BottomNav />}
         <CartSheet />
       </div>
     </>

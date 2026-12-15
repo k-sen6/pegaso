@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link";
-import { Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useProducto, useRelacionados } from "@/lib/catalogo";
 import {
@@ -71,28 +71,6 @@ function FichaProducto() {
   const condicion = producto ? condicionTexto(producto.condicion) : null;
   const envio = producto ? Boolean(producto.envio_disponible) : false;
   const garantia = producto ? garantiaTexto(producto.garantia_dias) : null;
-  const barraCompraRef = useRef<HTMLDivElement>(null);
-  const [barraAlto, setBarraAlto] = useState(0);
-
-  useEffect(() => {
-    const barra = barraCompraRef.current;
-    if (!barra) {
-      setBarraAlto(0);
-      return;
-    }
-
-    const medir = () => setBarraAlto(Math.ceil(barra.getBoundingClientRect().height));
-    medir();
-
-    if (typeof ResizeObserver === "undefined") {
-      window.addEventListener("resize", medir);
-      return () => window.removeEventListener("resize", medir);
-    }
-
-    const observador = new ResizeObserver(medir);
-    observador.observe(barra);
-    return () => observador.disconnect();
-  }, [producto?.id]);
 
   if (!slug) {
     return (
@@ -131,10 +109,7 @@ function FichaProducto() {
   });
 
   return (
-    <Container
-      className="producto-ficha pt-6 sm:pt-10"
-      style={{ "--barra-fija": `${barraAlto}px` } as CSSProperties}
-    >
+    <Container className="pb-4 pt-6 sm:pt-10">
       <Link
         href="/productos"
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -198,19 +173,19 @@ function FichaProducto() {
             </div>
           )}
 
-          <div className="mt-6 hidden gap-2 lg:grid">
+          <div className="mt-6 grid gap-2 rounded-[1.75rem] border border-border-subtle bg-card/75 p-2.5 shadow-card backdrop-blur-sm">
             <AddToCart
               producto={p}
               cooperativa={v}
               fotoUrl={foto?.card ?? foto?.thumb ?? null}
               size="lg"
-              className="w-full"
+              className="h-12 w-full"
             />
             <BotonWhatsApp
               telefono={v?.telefono}
               mensaje={mensaje}
               variant="outline"
-              className="w-full"
+              className="h-12 w-full"
             />
           </div>
 
@@ -299,27 +274,6 @@ function FichaProducto() {
               al carrito.
             </p>
           </div>
-        </div>
-      </div>
-
-      <div
-        ref={barraCompraRef}
-        aria-label="Comprar producto"
-        className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-40 md:bottom-[calc(env(safe-area-inset-bottom)+1rem)] lg:hidden"
-      >
-        <div className="mx-auto flex max-w-md items-center gap-2 rounded-2xl bg-card/95 p-2 shadow-float ring-1 ring-border-subtle backdrop-blur-xl">
-          <div className="min-w-0 flex-1 pl-2">
-            <p className="truncate text-[11px] text-muted-foreground">{p.nombre}</p>
-            <p className="font-mono text-sm font-semibold">{precio.texto}</p>
-          </div>
-          <BotonWhatsApp telefono={v?.telefono} mensaje={mensaje} compacto />
-          <AddToCart
-            producto={p}
-            cooperativa={v}
-            fotoUrl={foto?.card ?? foto?.thumb ?? null}
-            label="Añadir"
-            className="h-11 px-4"
-          />
         </div>
       </div>
 

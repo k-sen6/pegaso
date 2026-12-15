@@ -41,6 +41,24 @@ export const PROVINCIAS = [
   "Isla de la Juventud",
 ] as const;
 
+export const MUNICIPIOS_LA_HABANA = [
+  "Arroyo Naranjo",
+  "Boyeros",
+  "Centro Habana",
+  "Cerro",
+  "Cotorro",
+  "Diez de Octubre",
+  "Guanabacoa",
+  "Habana del Este",
+  "Habana Vieja",
+  "La Lisa",
+  "Marianao",
+  "Playa",
+  "Plaza de la Revolución",
+  "Regla",
+  "San Miguel del Padrón",
+] as const;
+
 export const SECTOR_LABELS: Record<string, string> = Object.fromEntries(
   SECTORES.map((s) => [s.valor, s.etiqueta])
 );

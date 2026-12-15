@@ -69,8 +69,8 @@ export default function PaginaPrivacidad() {
             </Link>{" "}
             y eliminar tu cuenta y tus datos desde esa misma página. También puedes
             escribir a{" "}
-            <a href="mailto:hola@pegaso.cu" className="text-primary hover:underline">
-              hola@pegaso.cu
+            <a href="mailto:solicitudes.pegaso@gmail.com" className="text-primary hover:underline">
+              solicitudes.pegaso@gmail.com
             </a>
             .
           </p>

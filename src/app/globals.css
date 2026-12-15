@@ -506,27 +506,6 @@ img {
   padding-bottom: var(--bottom-nav-space);
 }
 
-/* La ficha reserva el alto real de la barra de compra. */
-.producto-ficha {
-  padding-bottom: calc(
-    var(--barra-fija, 4.5rem) + 6.5rem + env(safe-area-inset-bottom)
-  );
-}
-
-@media (min-width: 768px) {
-  .producto-ficha {
-    padding-bottom: calc(
-      var(--barra-fija, 4.5rem) + 2rem + env(safe-area-inset-bottom)
-    );
-  }
-}
-
-@media (min-width: 1024px) {
-  .producto-ficha {
-    padding-bottom: 2.5rem;
-  }
-}
-
 .footer-safe {
   padding-bottom: max(3rem, var(--bottom-nav-space));
 }

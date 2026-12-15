@@ -47,8 +47,8 @@ export function Footer() {
             y el programa NAE (UE / PNUD / MEP).
           </p>
           <p className="mt-4 text-xs">
-            <a href="mailto:hola@pegaso.cu" className="hover:text-foreground">
-              hola@pegaso.cu
+            <a href="mailto:solicitudes.pegaso@gmail.com" className="hover:text-foreground">
+              solicitudes.pegaso@gmail.com
             </a>
             <span className="mx-2">/</span>
             Soporte offline en la app instalada

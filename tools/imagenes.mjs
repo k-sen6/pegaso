@@ -15,7 +15,7 @@ const TEMAS = JSON.parse(
 
 const ANON = {
   headers: {
-    "User-Agent": "PegasoPipeline/0.1 (contacto@pegaso.cu) node-fetch",
+    "User-Agent": "PegasoPipeline/0.1 (solicitudes.pegaso@gmail.com) node-fetch",
     Accept: "application/json",
   },
 };

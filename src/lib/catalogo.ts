@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { borrarCachePorPrefijo, guardarCache, leerCache } from "@/lib/db-local";
 import { rutaLocal } from "@/lib/base";
 import { esMoneda, precioProducto, type MonedaProducto } from "@/lib/precio";
+import { MUNICIPIOS_LA_HABANA } from "@/lib/perfil-opciones";
 
 export interface Cooperativa {
   id: string;
@@ -67,6 +68,7 @@ export interface FiltrosCatalogo {
   q?: string;
   sector?: string;
   provincia?: string;
+  municipio?: string;
   moneda?: MonedaProducto | "";
   precioMin?: number | null;
   precioMax?: number | null;
@@ -184,6 +186,7 @@ export function claveFiltros(filtros: FiltrosCatalogo): string {
     sector: filtros.sector && filtros.sector !== "todos" ? filtros.sector : "",
     provincia:
       filtros.provincia && filtros.provincia !== "todas" ? filtros.provincia : "",
+    municipio: filtros.municipio?.trim() ?? "",
     moneda: esMoneda(filtros.moneda) ? filtros.moneda : "",
     precioMin: filtros.precioMin ?? null,
     precioMax: filtros.precioMax ?? null,
@@ -333,6 +336,7 @@ function paginaDesdeSnapshot(
       coop.provincia !== filtros.provincia
     )
       return false;
+    if (filtros.municipio && coop.municipio !== filtros.municipio) return false;
     const moneda = esMoneda(filtros.moneda) ? filtros.moneda : null;
     const monedaProducto = producto.moneda === "USD" ? "USD" : "CUP";
     if (moneda && monedaProducto !== moneda) return false;
@@ -409,6 +413,7 @@ export async function traerPagina(
     consulta = consulta.eq("sector", filtros.sector);
   if (filtros.provincia && filtros.provincia !== "todas")
     consulta = consulta.eq("provincia", filtros.provincia);
+  if (filtros.municipio) consulta = consulta.eq("municipio", filtros.municipio);
   const moneda = esMoneda(filtros.moneda) ? filtros.moneda : null;
   const campoPrecio = moneda === "USD" ? "precio_usd" : moneda === "CUP" ? "precio_cup" : null;
   if (moneda) consulta = consulta.eq("moneda", moneda);
@@ -542,6 +547,27 @@ export async function traerProvincias(): Promise<string[]> {
   return (data ?? [])
     .map((fila) => fila.provincia)
     .filter((provincia): provincia is string => Boolean(provincia));
+}
+
+function municipiosBase(provincia: string): string[] {
+  return provincia === "La Habana" ? [...MUNICIPIOS_LA_HABANA] : [];
+}
+
+function ordenarMunicipios(municipios: Iterable<string>): string[] {
+  return Array.from(new Set(municipios))
+    .filter((municipio) => Boolean(municipio))
+    .sort((a, b) => a.localeCompare(b, "es"));
+}
+
+export async function traerMunicipios(provincia: string): Promise<string[]> {
+  const sb = cliente();
+  const { data, error } = await sb
+    .from("catalogo_vendedores")
+    .select("municipio")
+    .eq("provincia", provincia);
+  if (error) throw error;
+  const dinamicos = (data ?? []).map((fila) => fila.municipio ?? "");
+  return ordenarMunicipios([...municipiosBase(provincia), ...dinamicos]);
 }
 
 async function traerVendedores(limite = 5): Promise<Cooperativa[]> {
@@ -1159,6 +1185,48 @@ export function useProvincias() {
   }, []);
 
   return { provincias, cargando };
+}
+
+export function useMunicipios(provincia: string) {
+  const [municipios, setMunicipios] = useState<string[]>(() =>
+    ordenarMunicipios(municipiosBase(provincia))
+  );
+  const [cargando, setCargando] = useState(false);
+
+  useEffect(() => {
+    if (!provincia || provincia === "todas") {
+      setMunicipios([]);
+      setCargando(false);
+      return;
+    }
+    let activo = true;
+    setMunicipios(ordenarMunicipios(municipiosBase(provincia)));
+    setCargando(true);
+
+    traerMunicipios(provincia)
+      .then((res) => {
+        if (!activo) return;
+        setMunicipios(res);
+        setCargando(false);
+      })
+      .catch(async () => {
+        if (!activo) return;
+        const semilla = await leerSemilla();
+        const dinamicos = (semilla?.vendedores ?? [])
+          .filter((v) => v.provincia === provincia)
+          .map((v) => v.municipio);
+        setMunicipios(
+          ordenarMunicipios([...municipiosBase(provincia), ...dinamicos])
+        );
+        setCargando(false);
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, [provincia]);
+
+  return { municipios, cargando };
 }
 
 export function useInicio() {

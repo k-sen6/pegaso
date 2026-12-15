@@ -8,6 +8,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { ProductCard } from "@/components/product-card";
 import { EmptyState } from "@/components/empty-state";
 import {
+  useMunicipios,
   usePaginaCatalogo,
   useProvincias,
   type OrdenCatalogo,
@@ -45,16 +46,23 @@ function GrupoFiltro({
   opciones,
   activo,
   alCambiar,
+  nota,
+  compacto = false,
 }: {
   titulo: string;
   opciones: { valor: string; etiqueta: string }[];
   activo: string;
   alCambiar: (v: string) => void;
+  nota?: string;
+  compacto?: boolean;
 }) {
   return (
     <section>
-      <h3 className="mb-2.5 text-sm font-semibold tracking-[-0.01em]">{titulo}</h3>
-      <div className="flex flex-wrap gap-2">
+      <h3 className="text-sm font-semibold tracking-[-0.01em]">{titulo}</h3>
+      {nota && (
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{nota}</p>
+      )}
+      <div className="mt-2.5 flex flex-wrap gap-2">
         {opciones.map((op) => (
           <button
             key={op.valor}
@@ -62,7 +70,10 @@ function GrupoFiltro({
             onClick={() => alCambiar(op.valor)}
             aria-pressed={activo === op.valor}
             className={cn(
-              "min-h-10 rounded-full px-3.5 py-2 text-sm transition-colors",
+              "rounded-full transition-colors",
+              compacto
+                ? "min-h-9 px-3 py-1.5 text-[13px]"
+                : "min-h-10 px-3.5 py-2 text-sm",
               activo === op.valor
                 ? "bg-primary font-medium text-primary-foreground shadow-card"
                 : "bg-surface-2 text-muted-foreground hover:bg-surface-3 hover:text-foreground"
@@ -109,6 +120,7 @@ export function Catalogo() {
   const [texto, setTexto] = useState("");
   const [sector, setSector] = useState<"todos" | Sector>("todos");
   const [provincia, setProvincia] = useState("todas");
+  const [municipio, setMunicipio] = useState("");
   const [moneda, setMoneda] = useState<MonedaProducto | "">("");
   const [precioMin, setPrecioMin] = useState<null | number>(null);
   const [precioMax, setPrecioMax] = useState<null | number>(null);
@@ -116,6 +128,7 @@ export function Catalogo() {
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
   const [sectorBorrador, setSectorBorrador] = useState<"todos" | Sector>("todos");
   const [provinciaBorrador, setProvinciaBorrador] = useState("todas");
+  const [municipioBorrador, setMunicipioBorrador] = useState("");
   const [monedaBorrador, setMonedaBorrador] = useState<MonedaProducto | "">("");
   const [precioMinBorrador, setPrecioMinBorrador] = useState<null | number>(null);
   const [precioMaxBorrador, setPrecioMaxBorrador] = useState<null | number>(null);
@@ -127,12 +140,14 @@ export function Catalogo() {
       q: textoDebounced,
       sector,
       provincia,
+      municipio,
       moneda,
       precioMin,
       precioMax,
       orden,
     });
   const { provincias } = useProvincias();
+  const { municipios, cargando: cargandoMunicipios } = useMunicipios(provinciaBorrador);
   const listados = pagina.productos;
   const total = pagina.total;
 
@@ -165,12 +180,17 @@ export function Catalogo() {
     const s = params.get("sector");
     if (s) setSector(s);
     const p = params.get("provincia");
-    if (p) setProvincia(p);
+    if (p) {
+      setProvincia(p);
+      const m = params.get("municipio");
+      if (m) setMunicipio(m);
+    }
   }, []);
 
   const filtrosActivos =
     Number(sector !== "todos") +
     Number(provincia !== "todas") +
+    Number(municipio !== "") +
     Number(Boolean(moneda)) +
     Number(precioMin !== null || precioMax !== null);
   const hayFiltros =
@@ -186,6 +206,7 @@ export function Catalogo() {
     setTexto("");
     setSector("todos");
     setProvincia("todas");
+    setMunicipio("");
     setMoneda("");
     setPrecioMin(null);
     setPrecioMax(null);
@@ -195,6 +216,7 @@ export function Catalogo() {
   function abrirFiltros() {
     setSectorBorrador(sector);
     setProvinciaBorrador(provincia);
+    setMunicipioBorrador(municipio);
     setMonedaBorrador(moneda);
     setPrecioMinBorrador(precioMin);
     setPrecioMaxBorrador(precioMax);
@@ -205,6 +227,7 @@ export function Catalogo() {
   function limpiarBorrador() {
     setSectorBorrador("todos");
     setProvinciaBorrador("todas");
+    setMunicipioBorrador("");
     setMonedaBorrador("");
     setPrecioMinBorrador(null);
     setPrecioMaxBorrador(null);
@@ -224,6 +247,7 @@ export function Catalogo() {
         : ordenBorrador;
     setSector(sectorBorrador);
     setProvincia(provinciaBorrador);
+    setMunicipio(provinciaBorrador === "todas" ? "" : municipioBorrador);
     setMoneda(monedaBorrador);
     setPrecioMin(monedaBorrador ? min : null);
     setPrecioMax(monedaBorrador ? max : null);
@@ -310,7 +334,16 @@ export function Catalogo() {
               <ChipActivo etiqueta={etiquetaSector} onQuitar={() => setSector("todos")} />
             )}
             {provincia !== "todas" && (
-              <ChipActivo etiqueta={provincia} onQuitar={() => setProvincia("todas")} />
+              <ChipActivo
+                etiqueta={provincia}
+                onQuitar={() => {
+                  setProvincia("todas");
+                  setMunicipio("");
+                }}
+              />
+            )}
+            {municipio && (
+              <ChipActivo etiqueta={municipio} onQuitar={() => setMunicipio("")} />
             )}
             {moneda && (
               <ChipActivo
@@ -448,12 +481,37 @@ export function Catalogo() {
           <GrupoFiltro
             titulo="Provincia"
             activo={provinciaBorrador}
-            alCambiar={setProvinciaBorrador}
+            alCambiar={(v) => {
+              setProvinciaBorrador(v);
+              setMunicipioBorrador("");
+            }}
             opciones={[
               { valor: "todas", etiqueta: "Toda Cuba" },
               ...provincias.map((p) => ({ valor: p, etiqueta: p })),
             ]}
           />
+          {provinciaBorrador !== "todas" &&
+            (provinciaBorrador === "La Habana" ||
+              cargandoMunicipios ||
+              municipios.length > 0) && (
+              <GrupoFiltro
+                titulo="Municipio"
+                nota={
+                  cargandoMunicipios && municipios.length === 0
+                    ? "Cargando municipios…"
+                    : provinciaBorrador === "La Habana"
+                      ? "Elige entre los 15 municipios de La Habana."
+                      : "Municipios con vendedores en esta provincia."
+                }
+                activo={municipioBorrador}
+                alCambiar={setMunicipioBorrador}
+                compacto
+                opciones={[
+                  { valor: "", etiqueta: "Todos" },
+                  ...municipios.map((m) => ({ valor: m, etiqueta: m })),
+                ]}
+              />
+            )}
           <GrupoFiltro
             titulo="Moneda"
             activo={monedaBorrador || "todas"}
