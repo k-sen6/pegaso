@@ -18,7 +18,6 @@ import { FotoFicha } from "@/components/foto-ficha";
 import { BotonWhatsApp } from "@/components/boton-whatsapp";
 import { ProductCard } from "@/components/product-card";
 import { ProductTags } from "@/components/product-tags";
-import { RatingStars } from "@/components/rating-stars";
 import { VerificacionBadge } from "@/components/coop-card";
 import { AddToCart } from "@/components/carrito/add-to-cart";
 import { FavoriteButton } from "@/components/favorite-button";
@@ -29,7 +28,6 @@ import {
   condicionTexto,
   etiquetasProducto,
   garantiaTexto,
-  valoracionProducto,
 } from "@/lib/producto-presentacion";
 import { enlaceMapa, mensajeProducto, formatearTelefono } from "@/lib/whatsapp";
 
@@ -70,7 +68,6 @@ function FichaProducto() {
   );
   const relacionados = relacionadosPagina.pagina.productos;
   const etiquetas = producto ? etiquetasProducto(producto, 4) : [];
-  const valoracion = producto ? valoracionProducto(producto) : null;
   const condicion = producto ? condicionTexto(producto.condicion) : null;
   const envio = producto ? Boolean(producto.envio_disponible) : false;
   const garantia = producto ? garantiaTexto(producto.garantia_dias) : null;
@@ -175,18 +172,6 @@ function FichaProducto() {
               </p>
             )}
           </div>
-          {valoracion && (
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <RatingStars valor={valoracion.promedio} size="md" />
-              <span className="font-medium tabular-nums text-foreground">
-                {valoracion.promedio.toFixed(1)}
-              </span>
-              <span>
-                {valoracion.count}{" "}
-                {valoracion.count === 1 ? "valoración" : "valoraciones"}
-              </span>
-            </div>
-          )}
           <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
             {p.descripcion}
           </p>

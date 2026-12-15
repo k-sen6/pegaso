@@ -102,9 +102,6 @@ async function main() {
         precio_anterior_cup: p.precio_anterior_cup ?? null,
         precio_anterior_usd: p.precio_anterior_usd ?? null,
         condicion: p.condicion ?? null,
-        valoracion_promedio:
-          p.valoracion_promedio == null ? null : Number(p.valoracion_promedio),
-        valoraciones_count: p.valoraciones_count ?? 0,
         envio_disponible: p.envio_disponible ?? false,
         garantia_dias: p.garantia_dias ?? null,
         etiquetas: p.etiquetas ?? [],

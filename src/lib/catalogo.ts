@@ -45,8 +45,6 @@ export interface Producto {
   precio_anterior_cup?: number | null;
   precio_anterior_usd?: number | null;
   condicion?: CondicionProducto | null;
-  valoracion_promedio?: number | null;
-  valoraciones_count?: number;
   envio_disponible?: boolean;
   garantia_dias?: number | null;
   etiquetas?: string[];
@@ -96,7 +94,7 @@ const MAX_DESCARGA = 5000;
 
 const CAMPOS =
   "id,slug,nombre,descripcion,moneda,precio_cup,precio_usd,sector,destacado,hue,vendedor_id,created_at,updated_at," +
-  "precio_anterior_cup,precio_anterior_usd,condicion,valoracion_promedio,valoraciones_count,envio_disponible,garantia_dias,etiquetas," +
+  "precio_anterior_cup,precio_anterior_usd,condicion,envio_disponible,garantia_dias,etiquetas," +
   "vendedor_slug,vendedor_nombre,vendedor_sector,provincia,municipio,vendedor_descripcion,verificacion," +
   "vendedor_foto_url,telefono,direccion,lat,lng,vendedor_created_at,foto_thumb,foto_card,foto_full";
 
@@ -117,8 +115,6 @@ type FilaCatalogo = {
   precio_anterior_cup: number | null;
   precio_anterior_usd: number | null;
   condicion: string | null;
-  valoracion_promedio: number | string | null;
-  valoraciones_count: number;
   envio_disponible: boolean;
   garantia_dias: number | null;
   etiquetas: string[] | null;
@@ -239,9 +235,6 @@ function mapFilas(filas: FilaCatalogo[]): PaginaCatalogo {
       precio_anterior_cup: fila.precio_anterior_cup ?? null,
       precio_anterior_usd: fila.precio_anterior_usd ?? null,
       condicion: (fila.condicion as CondicionProducto | null) ?? null,
-      valoracion_promedio:
-        fila.valoracion_promedio == null ? null : Number(fila.valoracion_promedio),
-      valoraciones_count: fila.valoraciones_count ?? 0,
       envio_disponible: fila.envio_disponible ?? false,
       garantia_dias: fila.garantia_dias ?? null,
       etiquetas: fila.etiquetas ?? [],

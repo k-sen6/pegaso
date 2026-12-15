@@ -33,18 +33,6 @@ export function esProductoNuevo(
   return Date.now() - fecha <= dias * DIA_MS;
 }
 
-export function valoracionProducto(
-  producto: Pick<Producto, "valoracion_promedio" | "valoraciones_count">
-): { promedio: number; count: number } | null {
-  const count = producto.valoraciones_count ?? 0;
-  const promedio = producto.valoracion_promedio;
-  if (count <= 0 || promedio == null || !Number.isFinite(promedio)) return null;
-  return {
-    promedio: Math.min(5, Math.max(0, Number(promedio))),
-    count,
-  };
-}
-
 export function condicionTexto(
   condicion: CondicionProducto | null | undefined
 ): string | null {
@@ -72,7 +60,6 @@ export function etiquetasProducto(
   const etiquetas: EtiquetaProducto[] = [];
   const manuales = new Set((producto.etiquetas ?? []).map(normalizar));
   const descuento = descuentoProducto(producto);
-  const valoracion = valoracionProducto(producto);
 
   if (descuento) {
     etiquetas.push({ texto: `-${descuento}%`, tono: "primary" });
@@ -82,10 +69,6 @@ export function etiquetasProducto(
 
   if (esProductoNuevo(producto.created_at)) {
     etiquetas.push({ texto: "Nuevo", tono: "accent" });
-  }
-
-  if (valoracion && valoracion.count >= 5 && valoracion.promedio >= 4.5) {
-    etiquetas.push({ texto: "Popular", tono: "warning" });
   }
 
   if (producto.destacado) {

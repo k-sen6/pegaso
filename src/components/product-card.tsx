@@ -9,12 +9,10 @@ import {
   envioTexto,
   etiquetasProducto,
   garantiaTexto,
-  valoracionProducto,
 } from "@/lib/producto-presentacion";
 import { cn } from "cn";
 import { PortadaOptin } from "@/components/portada-optin";
 import { ProductTags } from "@/components/product-tags";
-import { RatingStars } from "@/components/rating-stars";
 import { AddToCart } from "@/components/carrito/add-to-cart";
 import { FavoriteButton } from "@/components/favorite-button";
 
@@ -35,7 +33,6 @@ export function ProductCard({
     .filter(Boolean)
     .join(", ");
   const etiquetas = etiquetasProducto(producto, 2);
-  const valoracion = valoracionProducto(producto);
   const condicion = condicionTexto(producto.condicion);
   const envio = envioTexto(producto.envio_disponible);
   const garantia = garantiaTexto(producto.garantia_dias);
@@ -116,18 +113,6 @@ export function ProductCard({
             {producto.nombre}
           </Link>
         </h3>
-
-        {valoracion && (
-          <div className="mt-1 flex items-center gap-1">
-            <RatingStars valor={valoracion.promedio} />
-            <span className="text-[10px] font-medium tabular-nums text-muted-foreground">
-              {valoracion.promedio.toFixed(1)}
-            </span>
-            <span className="text-[10px] text-muted-foreground">
-              ({valoracion.count})
-            </span>
-          </div>
-        )}
 
         <div className="mt-auto pt-1.5">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">

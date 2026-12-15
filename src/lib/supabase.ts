@@ -49,8 +49,6 @@ export interface PegasoTypes {
         precio_anterior_cup: number | null;
         precio_anterior_usd: number | null;
         condicion: "nuevo" | "usado" | "reacondicionado" | null;
-        valoracion_promedio: number | null;
-        valoraciones_count: number;
         envio_disponible: boolean;
         garantia_dias: number | null;
         etiquetas: string[];
@@ -95,8 +93,6 @@ export interface PegasoTypes {
         precio_anterior_cup: number | null;
         precio_anterior_usd: number | null;
         condicion: string | null;
-        valoracion_promedio: number | string | null;
-        valoraciones_count: number;
         envio_disponible: boolean;
         garantia_dias: number | null;
         etiquetas: string[];
