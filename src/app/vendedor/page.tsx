@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import Link from "next/link";
@@ -11,6 +12,7 @@ import { BotonWhatsApp } from "@/components/boton-whatsapp";
 import { Container } from "@/components/ui/layout";
 import { useVendedor } from "@/lib/catalogo";
 import { enlaceMapa, formatearTelefono, mensajeTienda } from "@/lib/whatsapp";
+import { SECTOR_LABELS } from "@/lib/perfil-opciones";
 
 export default function PaginaVendedor() {
   return (
@@ -72,9 +74,22 @@ function VendedorClient() {
     <Container className="py-8 sm:py-12">
       <header className="grid gap-8 rounded-3xl bg-card p-6 shadow-card lg:grid-cols-12 lg:items-end sm:p-8">
         <div className="lg:col-span-8">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">{c.nombre}</h1>
-            <VerificacionBadge verificacion={c.verificacion} />
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-accent text-2xl font-semibold text-accent-foreground shadow-card">
+              {c.foto_url ? (
+                <img
+                  src={c.foto_url}
+                  alt=""
+                  className="size-full object-cover"
+                />
+              ) : (
+                c.nombre.charAt(0)
+              )}
+            </span>
+            <div className="flex min-w-0 flex-wrap items-center gap-3">
+              <h1 className="text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">{c.nombre}</h1>
+              <VerificacionBadge verificacion={c.verificacion} />
+            </div>
           </div>
           <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1">
@@ -172,12 +187,5 @@ function VendedorClient() {
 }
 
 function etiquetaSector(sector: string): string {
-  const mapa: Record<string, string> = {
-    agroalimentario: "Agroalimentario",
-    textil: "Textil",
-    artesania: "Artesanía",
-    servicios: "Servicios",
-    tic: "TIC",
-  };
-  return mapa[sector] ?? sector;
+  return SECTOR_LABELS[sector] ?? sector;
 }

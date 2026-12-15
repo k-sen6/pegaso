@@ -7,6 +7,7 @@ import { CoopCard } from "@/components/coop-card";
 import { EmptyState } from "@/components/empty-state";
 import { supabase } from "@/lib/supabase";
 import type { Cooperativa, Sector } from "@/lib/catalogo";
+import { SECTORES } from "@/lib/perfil-opciones";
 import { cn } from "cn";
 
 type Filtro = "todos" | Sector;
@@ -102,30 +103,20 @@ export function DirectorioVendedores() {
           )}
         </div>
         <div className="flex flex-wrap gap-x-5 gap-y-2">
-          {["todos", "agroalimentario", "textil", "artesania", "servicios", "tic"].map((s) => (
+          {[{ valor: "todos", etiqueta: "Todos" }, ...SECTORES].map((s) => (
             <button
-              key={s}
+              key={s.valor}
               type="button"
-              onClick={() => setFiltro(s)}
-              aria-pressed={filtro === s}
+              onClick={() => setFiltro(s.valor as Filtro)}
+              aria-pressed={filtro === s.valor}
               className={cn(
                 "min-h-10 rounded-full px-3.5 py-2 text-sm transition-colors",
-                filtro === s
+                filtro === s.valor
                   ? "bg-primary font-medium text-primary-foreground shadow-card"
                   : "bg-surface-2 text-muted-foreground hover:bg-surface-3 hover:text-foreground",
               )}
             >
-              {s === "todos"
-                ? "Todos"
-                : s === "agroalimentario"
-                ? "Agroalimentario"
-                : s === "textil"
-                ? "Textil"
-                : s === "artesania"
-                ? "Artesanía"
-                : s === "servicios"
-                ? "Servicios"
-                : "TIC"}
+              {s.etiqueta}
             </button>
           ))}
         </div>

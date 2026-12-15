@@ -7,7 +7,7 @@ import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { carrito, totalesCarrito, useCarrito } from "@/lib/carrito";
 import { quitarOverlay, registrarOverlay } from "@/lib/overlays";
-import { formatoPrecioCup } from "@/lib/precio";
+import { formatearPrecio } from "@/lib/precio";
 import { enlaceWhatsApp, mensajeCarrito } from "@/lib/whatsapp";
 
 export function CartSheet() {
@@ -15,10 +15,16 @@ export function CartSheet() {
   const [confirmando, setConfirmando] = useState(false);
   const cerrarRef = useRef<HTMLButtonElement>(null);
 
-  const { unidades, total } = totalesCarrito(items);
+  const { unidades, totalCup, totalUsd } = totalesCarrito(items);
   const mensaje = useMemo(
-    () => mensajeCarrito({ vendedor: vendedorNombre, items, total }),
-    [vendedorNombre, items, total]
+    () =>
+      mensajeCarrito({
+        vendedor: vendedorNombre,
+        items,
+        totalCup,
+        totalUsd,
+      }),
+    [vendedorNombre, items, totalCup, totalUsd]
   );
   const href = enlaceWhatsApp(telefono, mensaje);
 
@@ -120,14 +126,28 @@ export function CartSheet() {
                       <span className="ml-2 text-muted-foreground">× {item.cantidad}</span>
                     </span>
                     <span className="shrink-0 font-mono text-sm">
-                      {formatoPrecioCup(item.precioCup * item.cantidad)}
+                      {formatearPrecio(item.moneda, item.precio * item.cantidad)}
                     </span>
                   </li>
                 ))}
               </ul>
-              <div className="mt-4 flex items-baseline justify-between">
-                <span className="text-sm text-muted-foreground">Total</span>
-                <span className="font-mono text-2xl font-semibold">{formatoPrecioCup(total)}</span>
+              <div className="mt-4 space-y-1.5">
+                {totalCup > 0 && (
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-sm text-muted-foreground">Total CUP</span>
+                    <span className="font-mono text-2xl font-semibold">
+                      {formatearPrecio("CUP", totalCup)}
+                    </span>
+                  </div>
+                )}
+                {totalUsd > 0 && (
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-sm text-muted-foreground">Total USD</span>
+                    <span className="font-mono text-2xl font-semibold">
+                      {formatearPrecio("USD", totalUsd)}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
             <div className="grid gap-2 border-t border-border-subtle p-5">
@@ -201,7 +221,7 @@ export function CartSheet() {
                         </button>
                       </div>
                       <p className="mt-1 font-mono text-sm text-muted-foreground">
-                        {formatoPrecioCup(item.precioCup)}
+                        {formatearPrecio(item.moneda, item.precio)}
                       </p>
                       <div className="mt-auto flex items-center justify-between gap-2 pt-2">
                         <div className="inline-flex items-center rounded-full bg-surface-2">
@@ -224,7 +244,7 @@ export function CartSheet() {
                           </button>
                         </div>
                         <span className="font-mono text-sm font-semibold">
-                          {formatoPrecioCup(item.precioCup * item.cantidad)}
+                          {formatearPrecio(item.moneda, item.precio * item.cantidad)}
                         </span>
                       </div>
                     </div>
@@ -233,11 +253,14 @@ export function CartSheet() {
               </ul>
             </div>
             <div className="border-t border-border-subtle bg-card p-5 supports-[backdrop-filter]:bg-card/80 supports-[backdrop-filter]:backdrop-blur-xl">
-              <div className="flex items-baseline justify-between">
+              <div className="flex items-start justify-between gap-3">
                 <span className="text-sm text-muted-foreground">
                   {unidades} {unidades === 1 ? "producto" : "productos"}
                 </span>
-                <span className="font-mono text-xl font-semibold">{formatoPrecioCup(total)}</span>
+                <div className="text-right font-mono text-xl font-semibold">
+                  {totalCup > 0 && <p>{formatearPrecio("CUP", totalCup)}</p>}
+                  {totalUsd > 0 && <p>{formatearPrecio("USD", totalUsd)}</p>}
+                </div>
               </div>
               <Button
                 type="button"

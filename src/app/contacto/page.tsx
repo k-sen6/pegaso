@@ -1,37 +1,35 @@
 import Link from "next/link";
 import { Mail } from "lucide-react";
 import { Container } from "@/components/ui/layout";
+import { ContactoForm } from "@/app/contacto/contacto-form";
 
 export const metadata = { title: "Contacto" };
 
 export default function PaginaContacto() {
   return (
     <Container className="max-w-2xl py-10 sm:py-16">
-      <h1 className="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">Contacto</h1>
+      <h1 className="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">
+        Abre tu tienda en Pegaso
+      </h1>
       <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-        ¿Un problema con un pedido, una cuenta o una publicación? Escríbenos.
+        Cuéntanos qué vendes y te ayudamos a crear tu cuenta de vendedor. También
+        puedes escribirnos si tienes un problema con un pedido o tu publicación.
       </p>
 
-      <div className="mt-8 grid gap-2">
-        <a
-          href="mailto:hola@pegaso.cu?subject=Soporte%20Pegaso"
-          className="flex items-start gap-3 rounded-2xl bg-card p-5 shadow-card transition-colors hover:text-primary"
-        >
-          <Mail className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-          <span>
-            <span className="block font-medium">Correo de soporte</span>
-            <span className="block text-sm text-muted-foreground">hola@pegaso.cu</span>
-          </span>
-        </a>
+      <ContactoForm />
 
-        <div className="rounded-2xl bg-card p-5 shadow-card">
-          <p className="font-medium">Cómo funciona</p>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            Pegaso conecta compradores y vendedores; el pago y la entrega se
-            acuerdan directamente con cada vendedor.
-          </p>
-        </div>
-      </div>
+      <a
+        href="mailto:solicitudes.pegaso@gmail.com?subject=Solicitud%20de%20cuenta%20Pegaso"
+        className="mt-4 flex items-start gap-3 rounded-2xl bg-surface-2 p-5 transition-colors hover:text-primary"
+      >
+        <Mail className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+        <span>
+          <span className="block font-medium">Correo directo</span>
+          <span className="block text-sm text-muted-foreground">
+            solicitudes.pegaso@gmail.com
+          </span>
+        </span>
+      </a>
 
       <p className="mt-8 text-sm text-muted-foreground">
         Antes de escribir, revisa los{" "}

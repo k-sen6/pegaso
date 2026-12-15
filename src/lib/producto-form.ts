@@ -1,13 +1,17 @@
 import { SECTORES } from "@/lib/perfil-opciones";
 import type { CondicionProducto } from "@/lib/catalogo";
+import type { MonedaProducto } from "@/lib/precio";
 
 export const PASOS_PRODUCTO = 6;
 
 export interface ProductoForm {
   nombre: string;
   descripcion: string;
+  moneda: MonedaProducto;
   precio_cup: number;
+  precio_usd: number;
   precio_anterior_cup: number;
+  precio_anterior_usd: number;
   condicion: CondicionProducto | "";
   envio_disponible: boolean;
   garantia_dias: number;
@@ -31,8 +35,11 @@ export interface ProductoForm {
 export const FORM_VACIO: ProductoForm = {
   nombre: "",
   descripcion: "",
+  moneda: "CUP",
   precio_cup: 0,
+  precio_usd: 0,
   precio_anterior_cup: 0,
+  precio_anterior_usd: 0,
   condicion: "",
   envio_disponible: false,
   garantia_dias: 0,
@@ -61,13 +68,15 @@ export function validarPaso(paso: number, form: ProductoForm): string | null {
     return "Selecciona el sector de tu producto.";
   }
   if (paso === 3) {
-    if (!Number.isFinite(form.precio_cup) || form.precio_cup <= 0) {
-      return "Escribe un precio mayor que 0 en CUP.";
+    const precio = form.moneda === "USD" ? form.precio_usd : form.precio_cup;
+    const anterior =
+      form.moneda === "USD"
+        ? form.precio_anterior_usd
+        : form.precio_anterior_cup;
+    if (!Number.isFinite(precio) || precio <= 0) {
+      return `Escribe un precio mayor que 0 en ${form.moneda}.`;
     }
-    if (
-      form.precio_anterior_cup > 0 &&
-      form.precio_anterior_cup <= form.precio_cup
-    ) {
+    if (anterior > 0 && anterior <= precio) {
       return "El precio anterior debe ser mayor que el precio actual.";
     }
     if (form.garantia_dias < 0) {
@@ -81,8 +90,11 @@ export function formTieneDatos(form: ProductoForm): boolean {
   return Boolean(
     form.nombre.trim() ||
       form.descripcion.trim() ||
+      form.moneda !== FORM_VACIO.moneda ||
       form.precio_cup > 0 ||
+      form.precio_usd > 0 ||
       form.precio_anterior_cup > 0 ||
+      form.precio_anterior_usd > 0 ||
       form.condicion ||
       form.envio_disponible ||
       form.garantia_dias > 0 ||

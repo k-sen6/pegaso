@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { BadgeCheck, MapPin, Package, ShieldCheck, Truck } from "lucide-react";
 import type { Cooperativa, Producto } from "@/lib/catalogo";
-import { formatoPrecioCup } from "@/lib/precio";
+import { precioProducto } from "@/lib/precio";
 import {
   condicionTexto,
   envioTexto,
@@ -39,9 +39,7 @@ export function ProductCard({
   const condicion = condicionTexto(producto.condicion);
   const envio = envioTexto(producto.envio_disponible);
   const garantia = garantiaTexto(producto.garantia_dias);
-  const precioAnterior = producto.precio_anterior_cup;
-  const mostrarPrecioAnterior =
-    precioAnterior != null && precioAnterior > producto.precio_cup;
+  const precio = precioProducto(producto);
   const detalles = [condicion, envio ? "Envío" : null, garantia].filter(
     (detalle): detalle is string => Boolean(detalle)
   );
@@ -58,7 +56,7 @@ export function ProductCard({
         <Link
           href={`/producto?slug=${producto.slug}`}
           className="block overflow-hidden rounded-[1.1rem] bg-muted focus-visible:outline-none"
-          aria-label={`${producto.nombre}, ${formatoPrecioCup(producto.precio_cup)}`}
+          aria-label={`${producto.nombre}, ${precio.texto}`}
         >
           <PortadaOptin
             temaId="generica"
@@ -134,11 +132,11 @@ export function ProductCard({
         <div className="mt-auto pt-1.5">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <p className="font-mono text-base font-semibold tabular-nums">
-              {formatoPrecioCup(producto.precio_cup)}
+              {precio.texto}
             </p>
-            {mostrarPrecioAnterior && (
+            {precio.textoAnterior && (
               <p className="text-[11px] text-muted-foreground line-through">
-                {formatoPrecioCup(precioAnterior)}
+                {precio.textoAnterior}
               </p>
             )}
           </div>

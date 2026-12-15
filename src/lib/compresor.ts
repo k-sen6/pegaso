@@ -176,6 +176,15 @@ interface Fuente {
   ancho: number;
   alto: number;
   dibujar: (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
+  recortar: (
+    ctx: CanvasRenderingContext2D,
+    sx: number,
+    sy: number,
+    sw: number,
+    sh: number,
+    dw: number,
+    dh: number
+  ) => void;
   liberar?: () => void;
 }
 
@@ -195,6 +204,8 @@ async function decodificar(file: File): Promise<Fuente> {
       ancho: bmp.width,
       alto: bmp.height,
       dibujar: (ctx, w, h) => ctx.drawImage(bmp, 0, 0, w, h),
+      recortar: (ctx, sx, sy, sw, sh, dw, dh) =>
+        ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, dw, dh),
       liberar: () => bmp.close?.(),
     };
   } catch {
@@ -219,6 +230,8 @@ async function decodificar(file: File): Promise<Fuente> {
         ancho: img.naturalWidth || img.width,
         alto: img.naturalHeight || img.height,
         dibujar: (ctx, w, h) => ctx.drawImage(img, 0, 0, w, h),
+        recortar: (ctx, sx, sy, sw, sh, dw, dh) =>
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh),
       };
     } finally {
       URL.revokeObjectURL(url);
@@ -328,6 +341,30 @@ export async function comprimirFoto(file: File): Promise<FotoComprimida> {
     }
   }
   return comprimirEnHilo(file);
+}
+
+/** Recorta al centro y comprime el avatar cuadrado de la tienda. */
+export async function comprimirAvatar(file: File, lado = 480): Promise<Blob> {
+  if (!file.type.startsWith("image/") && !/\.(heic|heif)$/i.test(file.name)) {
+    throw new Error("El archivo no es una imagen.");
+  }
+  const fuente = await decodificar(file);
+  try {
+    const corte = Math.min(fuente.ancho, fuente.alto);
+    const sx = Math.max(0, Math.round((fuente.ancho - corte) / 2));
+    const sy = Math.max(0, Math.round((fuente.alto - corte) / 2));
+    const lienzo = document.createElement("canvas");
+    lienzo.width = lado;
+    lienzo.height = lado;
+    const ctx = lienzo.getContext("2d");
+    if (!ctx) throw new Error("No se pudo preparar el lienzo.");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    fuente.recortar(ctx, sx, sy, corte, corte, lado, lado);
+    return await blobWebp(lienzo, 0.82);
+  } finally {
+    fuente.liberar?.();
+  }
 }
 
 export function formatoPeso(bytes: number): string {

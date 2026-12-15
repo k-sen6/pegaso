@@ -12,23 +12,30 @@ interface ItemNav {
   icono: LucideIcon;
   exacto?: boolean;
   prefijos?: string[];
+  excluir?: string[];
 }
 
 const NAV_ITEMS: ItemNav[] = [
   { href: "/", label: "Inicio", icono: Home, exacto: true },
   { href: "/productos", label: "Buscar", icono: Search, prefijos: ["/productos", "/producto"] },
   {
-    href: "/mi-cuenta#productos",
+    href: "/mi-cuenta/productos",
     label: "Publicar",
     icono: PlusCircle,
     prefijos: ["/mi-cuenta/productos"],
   },
   { href: "/vendedores", label: "Vendedores", icono: Store },
-  { href: "/mi-cuenta", label: "Cuenta", icono: User, exacto: true },
+  {
+    href: "/mi-cuenta",
+    label: "Cuenta",
+    icono: User,
+    prefijos: ["/mi-cuenta"],
+    excluir: ["/mi-cuenta/productos"],
+  },
 ];
 
 export function BottomNav() {
-  const pathname = usePathname() ?? "/";
+  const pathname = (usePathname() ?? "/").replace(/\/+$/, "") || "/";
 
   return (
     <nav
@@ -40,12 +47,18 @@ export function BottomNav() {
     >
       {NAV_ITEMS.map((item) => {
         const prefijos = item.prefijos ?? [item.href.split("#")[0]];
-        const activa = item.exacto
-          ? pathname === item.href
-          : prefijos.some(
-              (prefijo) =>
-                pathname === prefijo || pathname.startsWith(`${prefijo}/`)
-            );
+        const excluida = (item.excluir ?? []).some(
+          (prefijo) =>
+            pathname === prefijo || pathname.startsWith(`${prefijo}/`)
+        );
+        const activa =
+          !excluida &&
+          (item.exacto
+            ? pathname === item.href
+            : prefijos.some(
+                (prefijo) =>
+                  pathname === prefijo || pathname.startsWith(`${prefijo}/`)
+              ));
         const Icono = item.icono;
         return (
           <Link

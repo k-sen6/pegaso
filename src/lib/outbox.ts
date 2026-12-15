@@ -14,8 +14,11 @@ import type { CondicionProducto } from "@/lib/catalogo";
 export type DatosProducto = {
   nombre: string;
   descripcion: string;
+  moneda?: "CUP" | "USD";
   precio_cup: number;
+  precio_usd?: number | null;
   precio_anterior_cup?: number | null;
+  precio_anterior_usd?: number | null;
   condicion?: CondicionProducto | null;
   envio_disponible?: boolean;
   garantia_dias?: number | null;
@@ -111,8 +114,11 @@ async function ejecutarPendientes(): Promise<number> {
             id: productoId,
             nombre: datos.nombre,
             descripcion: datos.descripcion,
+            moneda: datos.moneda ?? "CUP",
             precio_cup: datos.precio_cup,
+            precio_usd: datos.precio_usd ?? null,
             precio_anterior_cup: datos.precio_anterior_cup ?? null,
+            precio_anterior_usd: datos.precio_anterior_usd ?? null,
             condicion: datos.condicion ?? null,
             envio_disponible: datos.envio_disponible ?? false,
             garantia_dias: datos.garantia_dias ?? null,
@@ -128,8 +134,11 @@ async function ejecutarPendientes(): Promise<number> {
             .update({
               nombre: datos.nombre,
               descripcion: datos.descripcion,
+              moneda: datos.moneda ?? "CUP",
               precio_cup: datos.precio_cup,
+              precio_usd: datos.precio_usd ?? null,
               precio_anterior_cup: datos.precio_anterior_cup ?? null,
+              precio_anterior_usd: datos.precio_anterior_usd ?? null,
               condicion: datos.condicion ?? null,
               envio_disponible: datos.envio_disponible ?? false,
               garantia_dias: datos.garantia_dias ?? null,

@@ -15,6 +15,7 @@ export interface PerfilVendedor {
   direccion?: string;
   lat?: number | null;
   lng?: number | null;
+  foto_url?: string | null;
 }
 
 const DRAFT_KEY = "pegaso.perfil.pendiente";
@@ -207,6 +208,9 @@ export async function actualizarPerfilVendedor(
         : {}),
       ...(datos.lat !== undefined ? { lat: datos.lat } : {}),
       ...(datos.lng !== undefined ? { lng: datos.lng } : {}),
+      ...(datos.foto_url !== undefined
+        ? { foto_url: datos.foto_url || null }
+        : {}),
     })
     .eq("id", userId);
   if (error) throw error;

@@ -5,20 +5,34 @@ import { useRef, useState, type FocusEvent } from "react";
 import {
   ArrowLeft,
   ArrowRight,
+  BatteryCharging,
+  BookOpen,
   Camera,
+  Car,
   Check,
   CircleAlert,
   Cpu,
+  Dumbbell,
+  Hammer,
+  HeartPulse,
+  House,
   Image as ImageIcon,
   Loader2,
+  Music,
   Package,
   Palette,
+  PawPrint,
   Pencil,
+  Plane,
+  PlugZap,
   Shirt,
   ShieldCheck,
+  Smartphone,
+  Sofa,
   Sparkles,
   Sprout,
   Tag,
+  ToyBrick,
   Truck,
   UploadCloud,
   Wrench,
@@ -29,12 +43,15 @@ import { ConnectionIndicator } from "@/components/connection-indicator";
 import { Input, Textarea } from "@/components/ui/input";
 import { cn } from "cn";
 import { formatoPeso } from "@/lib/compresor";
-import { formatoPrecioCup } from "@/lib/precio";
+import {
+  descuentoPrecio,
+  formatearPrecio,
+  MONEDAS,
+} from "@/lib/precio";
 import { SECTORES, SECTOR_LABELS } from "@/lib/perfil-opciones";
 import type { CondicionProducto } from "@/lib/catalogo";
 import {
   condicionTexto,
-  descuentoProducto,
   garantiaTexto,
 } from "@/lib/producto-presentacion";
 import {
@@ -48,6 +65,22 @@ const SECTOR_ICONS: Record<string, LucideIcon> = {
   artesania: Palette,
   servicios: Wrench,
   tic: Cpu,
+  belleza: Sparkles,
+  hogar: House,
+  muebles: Sofa,
+  electrodomesticos: PlugZap,
+  electronica: Smartphone,
+  ferreteria: Hammer,
+  autopartes: Car,
+  salud: HeartPulse,
+  deportes: Dumbbell,
+  juguetes: ToyBrick,
+  mascotas: PawPrint,
+  libros: BookOpen,
+  arte: Music,
+  energia: BatteryCharging,
+  turismo: Plane,
+  otros: Package,
 };
 
 const SECTOR_AYUDAS: Record<string, string> = {
@@ -56,13 +89,29 @@ const SECTOR_AYUDAS: Record<string, string> = {
   artesania: "Piezas hechas a mano",
   servicios: "Trabajos y encargos",
   tic: "Tecnología y digital",
+  belleza: "Cuidado personal y estética",
+  hogar: "Artículos para el día a día",
+  muebles: "Para casa y oficina",
+  electrodomesticos: "Equipos para el hogar",
+  electronica: "Equipos y accesorios",
+  ferreteria: "Herramientas y materiales",
+  autopartes: "Piezas y accesorios",
+  salud: "Bienestar y cuidado",
+  deportes: "Ejercicio y aire libre",
+  juguetes: "Para todas las edades",
+  mascotas: "Productos y cuidados",
+  libros: "Lectura y escritorio",
+  arte: "Obras e instrumentos",
+  energia: "Equipos y soluciones",
+  turismo: "Estadías y experiencias",
+  otros: "Si no encaja en otra categoría",
 };
 
 const TITULOS = [
   "¿Cómo se llama tu producto?",
   "¿A qué sector pertenece tu producto?",
   "Cuéntanos un poco sobre tu producto",
-  "¿Cuál será el precio de tu producto?",
+  "¿Cuál será el precio y la moneda?",
   "¡Añade una imagen a tu producto!",
   "¿Quieres destacar este producto?",
 ];
@@ -71,7 +120,7 @@ const AYUDAS = [
   "Usa un nombre corto y fácil de recordar. Será lo primero que vean los compradores.",
   "Elige la categoría que mejor describa lo que vendes.",
   "Describe qué es, cómo se hace y qué lo hace especial. Un buen detalle ayuda a vender.",
-  "Indica el precio final en pesos cubanos. Podrás cambiarlo cuando quieras.",
+  "Elige CUP o USD e indica el precio final. No se convierte: el comprador verá exactamente esa moneda.",
   "Una foto clara y bien iluminada hace que tu producto destaque. Se optimiza automáticamente para ahorrar datos y almacenamiento.",
   "Los productos destacados aparecen con mayor visibilidad en el catálogo. Es opcional.",
 ];
@@ -552,17 +601,61 @@ function PasoPrecio({
   form: ProductoForm;
   onCambiar: (parcial: Partial<ProductoForm>) => void;
 }) {
-  const descuento = descuentoProducto({
-    precio_cup: form.precio_cup,
-    precio_anterior_cup: form.precio_anterior_cup || null,
-  });
+  const esUsd = form.moneda === "USD";
+  const precioActual = esUsd ? form.precio_usd : form.precio_cup;
+  const precioAnterior = esUsd
+    ? form.precio_anterior_usd
+    : form.precio_anterior_cup;
+  const descuento = descuentoPrecio(precioActual, precioAnterior || null);
+
+  function cambiarPrecio(valor: number) {
+    onCambiar(esUsd ? { precio_usd: valor } : { precio_cup: valor });
+  }
+
+  function cambiarPrecioAnterior(valor: number) {
+    onCambiar(
+      esUsd
+        ? { precio_anterior_usd: valor }
+        : { precio_anterior_cup: valor }
+    );
+  }
 
   return (
     <div className="space-y-5">
       <div>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-sm font-medium text-foreground">Moneda</span>
+          <div
+            role="radiogroup"
+            aria-label="Moneda del precio"
+            className="inline-flex rounded-full bg-surface-2 p-1"
+          >
+            {MONEDAS.map((moneda) => {
+              const activo = form.moneda === moneda.valor;
+              return (
+                <button
+                  key={moneda.valor}
+                  type="button"
+                  role="radio"
+                  aria-checked={activo}
+                  onClick={() => onCambiar({ moneda: moneda.valor })}
+                  className={cn(
+                    "min-h-9 rounded-full px-4 text-xs font-semibold transition-colors",
+                    activo
+                      ? "bg-card text-foreground shadow-card"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {moneda.etiqueta}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <label
           htmlFor="producto-precio"
-          className="text-sm font-medium text-foreground"
+          className="mt-4 block text-sm font-medium text-foreground"
         >
           Precio de venta
         </label>
@@ -571,19 +664,17 @@ function PasoPrecio({
             id="producto-precio"
             type="number"
             min="0"
-            step="1"
-            inputMode="numeric"
-            value={form.precio_cup || ""}
-            onChange={(e) =>
-              onCambiar({ precio_cup: Number(e.target.value) || 0 })
-            }
+            step={esUsd ? "0.01" : "1"}
+            inputMode={esUsd ? "decimal" : "numeric"}
+            value={precioActual || ""}
+            onChange={(e) => cambiarPrecio(Number(e.target.value) || 0)}
             onFocus={alEnfocar}
             onWheel={(e) => e.currentTarget.blur()}
             placeholder="0"
             className="h-16 rounded-2xl border-border-subtle bg-card pl-5 pr-20 text-2xl font-semibold tracking-[-0.03em] shadow-card"
           />
           <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-muted-foreground">
-            CUP
+            {form.moneda}
           </span>
         </div>
         <div className="mt-3 flex items-center gap-2 rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted-foreground">
@@ -592,11 +683,15 @@ function PasoPrecio({
             aria-hidden="true"
           />
           <span>
-            {form.precio_cup > 0
-              ? `Se mostrará como ${formatoPrecioCup(form.precio_cup)}`
+            {precioActual > 0
+              ? `Se mostrará como ${formatearPrecio(form.moneda, precioActual)}`
               : "Escribe el precio final que verán los compradores."}
           </span>
         </div>
+        <p className="mt-2 px-1 text-xs leading-relaxed text-muted-foreground">
+          No hacemos conversión entre monedas. El precio anterior debe estar en
+          la misma moneda.
+        </p>
       </div>
 
       <div className="rounded-3xl bg-card p-4 shadow-card sm:p-5">
@@ -625,13 +720,11 @@ function PasoPrecio({
                 id="producto-precio-anterior"
                 type="number"
                 min="0"
-                step="1"
-                inputMode="numeric"
-                value={form.precio_anterior_cup || ""}
+                step={esUsd ? "0.01" : "1"}
+                inputMode={esUsd ? "decimal" : "numeric"}
+                value={precioAnterior || ""}
                 onChange={(e) =>
-                  onCambiar({
-                    precio_anterior_cup: Number(e.target.value) || 0,
-                  })
+                  cambiarPrecioAnterior(Number(e.target.value) || 0)
                 }
                 onFocus={alEnfocar}
                 onWheel={(e) => e.currentTarget.blur()}
@@ -639,7 +732,7 @@ function PasoPrecio({
                 className="h-12 rounded-2xl border-border-subtle bg-background pr-16 text-base font-semibold shadow-none"
               />
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground">
-                CUP
+                {form.moneda}
               </span>
             </div>
             <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
@@ -1001,9 +1094,18 @@ function Revision({
   onEditarPaso: (paso: number) => void;
 }) {
   const sector = SECTOR_LABELS[form.sector] ?? form.sector;
+  const esUsd = form.moneda === "USD";
+  const precioActual = esUsd ? form.precio_usd : form.precio_cup;
+  const precioAnterior = esUsd
+    ? form.precio_anterior_usd
+    : form.precio_anterior_cup;
+  const precioTexto =
+    precioActual > 0
+      ? formatearPrecio(form.moneda, precioActual)
+      : "Precio pendiente";
   const detalleComercial = [
-    form.precio_anterior_cup > form.precio_cup
-      ? `Antes ${formatoPrecioCup(form.precio_anterior_cup)}`
+    precioAnterior > precioActual
+      ? `Antes ${formatearPrecio(form.moneda, precioAnterior)}`
       : null,
     condicionTexto(form.condicion || null),
     form.envio_disponible ? "Envío disponible" : null,
@@ -1063,13 +1165,11 @@ function Revision({
             </h4>
             <div className="mt-1 flex flex-wrap items-baseline gap-2">
               <p className="font-mono text-2xl font-semibold tracking-[-0.03em]">
-                {form.precio_cup > 0
-                  ? formatoPrecioCup(form.precio_cup)
-                  : "Precio pendiente"}
+                {precioTexto}
               </p>
-              {form.precio_anterior_cup > form.precio_cup && (
+              {precioAnterior > precioActual && (
                 <p className="font-mono text-sm text-muted-foreground line-through">
-                  {formatoPrecioCup(form.precio_anterior_cup)}
+                  {formatearPrecio(form.moneda, precioAnterior)}
                 </p>
               )}
             </div>
@@ -1104,11 +1204,7 @@ function Revision({
         <RevisionItem
           icono={Sparkles}
           etiqueta="Precio"
-          valor={
-            form.precio_cup > 0
-              ? formatoPrecioCup(form.precio_cup)
-              : "Precio pendiente"
-          }
+          valor={precioTexto}
           onEditar={() => onEditarPaso(3)}
         />
         <RevisionItem

@@ -4,6 +4,22 @@ export const SECTORES = [
   { valor: "artesania", etiqueta: "Artesanía" },
   { valor: "servicios", etiqueta: "Servicios" },
   { valor: "tic", etiqueta: "TIC" },
+  { valor: "belleza", etiqueta: "Belleza y cuidado" },
+  { valor: "hogar", etiqueta: "Hogar y limpieza" },
+  { valor: "muebles", etiqueta: "Muebles y decoración" },
+  { valor: "electrodomesticos", etiqueta: "Electrodomésticos" },
+  { valor: "electronica", etiqueta: "Electrónica y telefonía" },
+  { valor: "ferreteria", etiqueta: "Ferretería y construcción" },
+  { valor: "autopartes", etiqueta: "Autopartes y transporte" },
+  { valor: "salud", etiqueta: "Salud y bienestar" },
+  { valor: "deportes", etiqueta: "Deportes y aire libre" },
+  { valor: "juguetes", etiqueta: "Juguetes y juegos" },
+  { valor: "mascotas", etiqueta: "Mascotas" },
+  { valor: "libros", etiqueta: "Libros y papelería" },
+  { valor: "arte", etiqueta: "Arte e instrumentos" },
+  { valor: "energia", etiqueta: "Energía y equipos" },
+  { valor: "turismo", etiqueta: "Turismo y alojamiento" },
+  { valor: "otros", etiqueta: "Otros" },
 ] as const;
 
 export const PROVINCIAS = [

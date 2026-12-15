@@ -2,12 +2,14 @@
 
 import { useSyncExternalStore } from "react";
 import type { Cooperativa, Producto } from "@/lib/catalogo";
+import { precioProducto, type MonedaProducto } from "@/lib/precio";
 
 export interface ItemCarrito {
   productoId: string;
   slug: string;
   nombre: string;
-  precioCup: number;
+  moneda: MonedaProducto;
+  precio: number;
   cantidad: number;
   fotoUrl?: string | null;
   vendedorId: string;
@@ -73,16 +75,40 @@ function hidratar() {
     if (!crudo) return;
     const datos = JSON.parse(crudo) as Partial<DatosCarrito>;
     if (!Array.isArray(datos.items)) return;
-    const items = datos.items.filter(
-      (i): i is ItemCarrito =>
-        Boolean(i) &&
-        typeof i.productoId === "string" &&
-        typeof i.nombre === "string" &&
-        typeof i.vendedorId === "string" &&
-        Number.isFinite(i.precioCup) &&
-        Number.isFinite(i.cantidad) &&
-        i.cantidad > 0
-    );
+    const items = datos.items
+      .map((item): ItemCarrito | null => {
+        const i = item as Partial<ItemCarrito> & { precioCup?: number };
+        const precio = Number.isFinite(i.precio)
+          ? Number(i.precio)
+          : Number(i.precioCup);
+        if (
+          !i ||
+          typeof i.productoId !== "string" ||
+          typeof i.nombre !== "string" ||
+          typeof i.vendedorId !== "string" ||
+          !Number.isFinite(precio) ||
+          !Number.isFinite(i.cantidad) ||
+          Number(i.cantidad) <= 0
+        ) {
+          return null;
+        }
+        return {
+          productoId: i.productoId,
+          slug: typeof i.slug === "string" ? i.slug : "",
+          nombre: i.nombre,
+          moneda: i.moneda === "USD" ? "USD" : "CUP",
+          precio,
+          cantidad: Number(i.cantidad),
+          fotoUrl: typeof i.fotoUrl === "string" ? i.fotoUrl : null,
+          vendedorId: i.vendedorId,
+          vendedorNombre:
+            typeof i.vendedorNombre === "string" ? i.vendedorNombre : "",
+          vendedorSlug:
+            typeof i.vendedorSlug === "string" ? i.vendedorSlug : "",
+          telefono: typeof i.telefono === "string" ? i.telefono : null,
+        };
+      })
+      .filter((i): i is ItemCarrito => i !== null);
     if (!items.length) return;
     estado = {
       ...VACIO,
@@ -114,11 +140,13 @@ function fusionar(items: ItemCarrito[], item: ItemCarrito): ItemCarrito[] {
 }
 
 function itemDesde(producto: Producto, cooperativa: Cooperativa | null, fotoUrl?: string | null): ItemCarrito {
+  const precio = precioProducto(producto);
   return {
     productoId: producto.id,
     slug: producto.slug,
     nombre: producto.nombre,
-    precioCup: producto.precio_cup,
+    moneda: precio.moneda,
+    precio: precio.valor,
     cantidad: 1,
     fotoUrl: fotoUrl ?? null,
     vendedorId: producto.vendedor_id,
@@ -218,9 +246,13 @@ export function totalesCarrito(items: ItemCarrito[]) {
   return items.reduce(
     (acc, item) => {
       acc.unidades += item.cantidad;
-      acc.total += item.precioCup * item.cantidad;
+      if (item.moneda === "USD") {
+        acc.totalUsd += item.precio * item.cantidad;
+      } else {
+        acc.totalCup += item.precio * item.cantidad;
+      }
       return acc;
     },
-    { unidades: 0, total: 0 }
+    { unidades: 0, totalCup: 0, totalUsd: 0 }
   );
 }

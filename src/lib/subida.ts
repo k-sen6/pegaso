@@ -83,3 +83,19 @@ export async function subirFoto(
     thumbUrl: url(entradas[2][0]),
   };
 }
+
+/** Sube una imagen única para el avatar cuadrado de la tienda. */
+export async function subirAvatar(
+  sb: SupabaseClient<PegasoTypes>,
+  userId: string,
+  blob: Blob
+): Promise<string> {
+  const ruta = `${userId}/perfil/avatar-${Date.now()}.${extension(blob)}`;
+  const { error } = await sb.storage.from("fotos").upload(ruta, blob, {
+    contentType: blob.type || "image/webp",
+    cacheControl: "31536000",
+    upsert: true,
+  });
+  if (error) throw error;
+  return sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl;
+}

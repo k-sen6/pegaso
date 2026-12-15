@@ -1,8 +1,17 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, MapPin, Navigation, Save, Trash2, MessageCircle } from "lucide-react";
+import {
+  ImagePlus,
+  Loader2,
+  MapPin,
+  MessageCircle,
+  Navigation,
+  Save,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { supabase } from "@/lib/supabase";
@@ -13,6 +22,9 @@ import {
 } from "@/lib/auth";
 import { PROVINCIAS, SECTORES } from "@/lib/perfil-opciones";
 import { enlaceMapa, telefonoValido } from "@/lib/whatsapp";
+import { comprimirAvatar } from "@/lib/compresor";
+import { invalidarCatalogo } from "@/lib/catalogo";
+import { borrarFotosStorage, subirAvatar } from "@/lib/subida";
 
 interface FormPerfil {
   nombre: string;
@@ -24,6 +36,7 @@ interface FormPerfil {
   direccion: string;
   lat: number | null;
   lng: number | null;
+  foto_url: string | null;
 }
 
 const VACIO: FormPerfil = {
@@ -36,6 +49,7 @@ const VACIO: FormPerfil = {
   direccion: "",
   lat: null,
   lng: null,
+  foto_url: null,
 };
 
 export function PerfilTienda() {
@@ -48,6 +62,9 @@ export function PerfilTienda() {
   const [error, setError] = useState<string | null>(null);
   const [geo, setGeo] = useState<string | null>(null);
   const [borrando, setBorrando] = useState(false);
+  const [subiendoFoto, setSubiendoFoto] = useState(false);
+  const [errorFoto, setErrorFoto] = useState<string | null>(null);
+  const fotoRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (cargandoSesion) return;
@@ -74,6 +91,7 @@ export function PerfilTienda() {
           direccion: data.direccion ?? "",
           lat: data.lat ?? null,
           lng: data.lng ?? null,
+          foto_url: data.foto_url ?? null,
         });
       }
       setCargando(false);
@@ -138,12 +156,61 @@ export function PerfilTienda() {
         direccion: form.direccion.trim(),
         lat: form.lat,
         lng: form.lng,
+        foto_url: form.foto_url,
       });
+      invalidarCatalogo();
       setMensaje("Perfil actualizado. Los compradores ya pueden contactarte.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo guardar.");
     } finally {
       setGuardando(false);
+    }
+  }
+
+  async function cambiarFoto(file: File | undefined) {
+    if (!file || !supabase || subiendoFoto) return;
+    setErrorFoto(null);
+    setSubiendoFoto(true);
+    try {
+      const blob = await comprimirAvatar(file);
+      const url = await subirAvatar(supabase, userId, blob);
+      const anterior = form.foto_url;
+      try {
+        await actualizarPerfilVendedor(userId, { foto_url: url });
+      } catch (err) {
+        await borrarFotosStorage(supabase, [url]);
+        throw err;
+      }
+      setForm((p) => ({ ...p, foto_url: url }));
+      if (anterior) await borrarFotosStorage(supabase, [anterior]);
+      invalidarCatalogo();
+      setMensaje("Foto de la tienda actualizada.");
+    } catch (err) {
+      setErrorFoto(
+        err instanceof Error ? err.message : "No se pudo subir la foto."
+      );
+    } finally {
+      setSubiendoFoto(false);
+      if (fotoRef.current) fotoRef.current.value = "";
+    }
+  }
+
+  async function quitarFoto() {
+    if (!supabase || subiendoFoto) return;
+    const anterior = form.foto_url;
+    setSubiendoFoto(true);
+    setErrorFoto(null);
+    try {
+      await actualizarPerfilVendedor(userId, { foto_url: null });
+      setForm((p) => ({ ...p, foto_url: null }));
+      if (anterior) await borrarFotosStorage(supabase, [anterior]);
+      invalidarCatalogo();
+    } catch (err) {
+      setErrorFoto(
+        err instanceof Error ? err.message : "No se pudo quitar la foto."
+      );
+    } finally {
+      setSubiendoFoto(false);
     }
   }
 
@@ -185,6 +252,64 @@ export function PerfilTienda() {
       )}
 
       <form onSubmit={guardar} className="grid gap-4 rounded-3xl bg-card p-5 shadow-card sm:p-6">
+        <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-surface-2 p-3">
+          <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-card text-2xl font-semibold text-muted-foreground shadow-card">
+            {form.foto_url ? (
+              <img
+                src={form.foto_url}
+                alt={`Foto de ${form.nombre || "la tienda"}`}
+                className="size-full object-cover"
+              />
+            ) : (
+              (form.nombre || "P").charAt(0).toUpperCase()
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">Foto de la tienda</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              Se recorta al centro y se muestra cuadrada en tu perfil y en las
+              búsquedas.
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <input
+                ref={fotoRef}
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(e) => void cambiarFoto(e.target.files?.[0])}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={subiendoFoto}
+                onClick={() => fotoRef.current?.click()}
+              >
+                {subiendoFoto ? (
+                  <Loader2 className="mr-1 size-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <ImagePlus className="mr-1 size-4" aria-hidden="true" />
+                )}
+                {form.foto_url ? "Cambiar foto" : "Añadir foto"}
+              </Button>
+              {form.foto_url && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={subiendoFoto}
+                  onClick={() => void quitarFoto()}
+                >
+                  Quitar
+                </Button>
+              )}
+            </div>
+            {errorFoto && (
+              <p className="mt-2 text-xs text-destructive">{errorFoto}</p>
+            )}
+          </div>
+        </div>
+
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1.5 text-sm">
             <span className="font-medium">Nombre de la tienda</span>

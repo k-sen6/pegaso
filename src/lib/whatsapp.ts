@@ -1,5 +1,5 @@
 // Utilidades de WhatsApp y ubicación. Sin dependencias ni red.
-import { formatoPrecioCup } from "@/lib/precio";
+import { formatearPrecio, type MonedaProducto } from "@/lib/precio";
 
 /**
  * Normaliza un teléfono cubano a dígitos internacionales sin "+".
@@ -40,12 +40,13 @@ export function enlaceWhatsApp(
 export function mensajeProducto(opciones: {
   vendedor?: string | null;
   producto: string;
-  precioCup: number;
+  moneda: MonedaProducto;
+  precio: number;
   url?: string;
   direccion?: string | null;
   mapa?: string | null;
 }): string {
-  return `Hola${opciones.vendedor ? ` ${opciones.vendedor}` : ""}, me interesa ${opciones.producto} (${formatoPrecioCup(opciones.precioCup)}). ¿Está disponible?`;
+  return `Hola${opciones.vendedor ? ` ${opciones.vendedor}` : ""}, me interesa ${opciones.producto} (${formatearPrecio(opciones.moneda, opciones.precio)}). ¿Está disponible?`;
 }
 
 export function enlaceMapa(opciones: {
@@ -95,15 +96,30 @@ export function mensajeTienda(opciones: {
 
 export function mensajeCarrito(opciones: {
   vendedor?: string | null;
-  items: { nombre: string; cantidad: number; precioCup: number }[];
-  total: number;
+  items: {
+    nombre: string;
+    cantidad: number;
+    moneda: MonedaProducto;
+    precio: number;
+  }[];
+  totalCup: number;
+  totalUsd: number;
 }): string {
   const lineas = [
     `Hola${opciones.vendedor ? ` ${opciones.vendedor}` : ""}, quiero pedir:`,
     ...opciones.items.map(
-      (i) => `- ${i.cantidad} × ${i.nombre} — ${formatoPrecioCup(i.precioCup * i.cantidad)}`
+      (i) =>
+        `- ${i.cantidad} × ${i.nombre} — ${formatearPrecio(
+          i.moneda,
+          i.precio * i.cantidad
+        )}`
     ),
-    `Total: ${formatoPrecioCup(opciones.total)}`,
   ];
+  if (opciones.totalCup > 0) {
+    lineas.push(`Total CUP: ${formatearPrecio("CUP", opciones.totalCup)}`);
+  }
+  if (opciones.totalUsd > 0) {
+    lineas.push(`Total USD: ${formatearPrecio("USD", opciones.totalUsd)}`);
+  }
   return lineas.join("\n");
 }

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { borrarCachePorPrefijo, guardarCache, leerCache } from "@/lib/db-local";
 import { rutaLocal } from "@/lib/base";
+import { esMoneda, precioProducto, type MonedaProducto } from "@/lib/precio";
 
 export interface Cooperativa {
   id: string;
@@ -33,13 +34,16 @@ export interface Producto {
   slug: string;
   nombre: string;
   descripcion: string;
+  moneda: MonedaProducto;
   precio_cup: number;
+  precio_usd: number | null;
   sector: string;
   destacado: boolean;
   hue: number;
   vendedor_id: string;
   created_at: string;
   precio_anterior_cup?: number | null;
+  precio_anterior_usd?: number | null;
   condicion?: CondicionProducto | null;
   valoracion_promedio?: number | null;
   valoraciones_count?: number;
@@ -65,6 +69,8 @@ export interface FiltrosCatalogo {
   q?: string;
   sector?: string;
   provincia?: string;
+  moneda?: MonedaProducto | "";
+  precioMin?: number | null;
   precioMax?: number | null;
   orden?: OrdenCatalogo;
   vendedorId?: string;
@@ -89,8 +95,8 @@ const CLAVE_DESCARGA = "snapshot:offline";
 const MAX_DESCARGA = 5000;
 
 const CAMPOS =
-  "id,slug,nombre,descripcion,precio_cup,sector,destacado,hue,vendedor_id,created_at,updated_at," +
-  "precio_anterior_cup,condicion,valoracion_promedio,valoraciones_count,envio_disponible,garantia_dias,etiquetas," +
+  "id,slug,nombre,descripcion,moneda,precio_cup,precio_usd,sector,destacado,hue,vendedor_id,created_at,updated_at," +
+  "precio_anterior_cup,precio_anterior_usd,condicion,valoracion_promedio,valoraciones_count,envio_disponible,garantia_dias,etiquetas," +
   "vendedor_slug,vendedor_nombre,vendedor_sector,provincia,municipio,vendedor_descripcion,verificacion," +
   "vendedor_foto_url,telefono,direccion,lat,lng,vendedor_created_at,foto_thumb,foto_card,foto_full";
 
@@ -99,7 +105,9 @@ type FilaCatalogo = {
   slug: string;
   nombre: string;
   descripcion: string;
+  moneda: string | null;
   precio_cup: number;
+  precio_usd: number | null;
   sector: string;
   destacado: boolean;
   hue: number;
@@ -107,6 +115,7 @@ type FilaCatalogo = {
   created_at: string;
   updated_at: string;
   precio_anterior_cup: number | null;
+  precio_anterior_usd: number | null;
   condicion: string | null;
   valoracion_promedio: number | string | null;
   valoraciones_count: number;
@@ -179,6 +188,8 @@ export function claveFiltros(filtros: FiltrosCatalogo): string {
     sector: filtros.sector && filtros.sector !== "todos" ? filtros.sector : "",
     provincia:
       filtros.provincia && filtros.provincia !== "todas" ? filtros.provincia : "",
+    moneda: esMoneda(filtros.moneda) ? filtros.moneda : "",
+    precioMin: filtros.precioMin ?? null,
     precioMax: filtros.precioMax ?? null,
     orden: filtros.orden ?? "relevancia",
     vendedorId: filtros.vendedorId ?? "",
@@ -186,7 +197,7 @@ export function claveFiltros(filtros: FiltrosCatalogo): string {
 }
 
 function clavePagina(clave: string, offset: number): string {
-  return `cat:v2:${clave}:${offset}`;
+  return `cat:v3:${clave}:${offset}`;
 }
 
 function fotoDesdeFila(fila: FilaCatalogo): FotoProducto | null {
@@ -217,13 +228,16 @@ function mapFilas(filas: FilaCatalogo[]): PaginaCatalogo {
       slug: fila.slug,
       nombre: fila.nombre,
       descripcion: fila.descripcion,
+      moneda: fila.moneda === "USD" ? "USD" : "CUP",
       precio_cup: fila.precio_cup,
+      precio_usd: fila.precio_usd ?? null,
       sector: fila.sector,
       destacado: fila.destacado,
       hue: fila.hue ?? 225,
       vendedor_id: fila.vendedor_id,
       created_at: fila.created_at,
       precio_anterior_cup: fila.precio_anterior_cup ?? null,
+      precio_anterior_usd: fila.precio_anterior_usd ?? null,
       condicion: (fila.condicion as CondicionProducto | null) ?? null,
       valoracion_promedio:
         fila.valoracion_promedio == null ? null : Number(fila.valoracion_promedio),
@@ -283,13 +297,17 @@ function mapVendedor(fila: FilaVendedor): Cooperativa {
   return cooperativa;
 }
 
-function ordenarProductos(productos: Producto[], orden: OrdenCatalogo): Producto[] {
+function ordenarProductos(
+  productos: Producto[],
+  orden: OrdenCatalogo
+): Producto[] {
+  const precio = (p: Producto) => precioProducto(p).valor;
   return [...productos].sort((a, b) => {
     switch (orden) {
       case "precio-asc":
-        return a.precio_cup - b.precio_cup;
+        return precio(a) - precio(b);
       case "precio-desc":
-        return b.precio_cup - a.precio_cup;
+        return precio(b) - precio(a);
       case "nombre":
         return a.nombre.localeCompare(b.nombre, "es");
       default:
@@ -322,7 +340,12 @@ function paginaDesdeSnapshot(
       coop.provincia !== filtros.provincia
     )
       return false;
-    if (filtros.precioMax != null && producto.precio_cup > filtros.precioMax) return false;
+    const moneda = esMoneda(filtros.moneda) ? filtros.moneda : null;
+    const monedaProducto = producto.moneda === "USD" ? "USD" : "CUP";
+    if (moneda && monedaProducto !== moneda) return false;
+    const valor = precioProducto(producto).valor;
+    if (filtros.precioMin != null && valor < filtros.precioMin) return false;
+    if (filtros.precioMax != null && valor > filtros.precioMax) return false;
     if (
       texto &&
       !normalizarBusqueda(`${producto.nombre} ${producto.descripcion}`).includes(texto)
@@ -393,22 +416,34 @@ export async function traerPagina(
     consulta = consulta.eq("sector", filtros.sector);
   if (filtros.provincia && filtros.provincia !== "todas")
     consulta = consulta.eq("provincia", filtros.provincia);
-  if (filtros.precioMax != null)
-    consulta = consulta.lte("precio_cup", filtros.precioMax);
+  const moneda = esMoneda(filtros.moneda) ? filtros.moneda : null;
+  const campoPrecio = moneda === "USD" ? "precio_usd" : moneda === "CUP" ? "precio_cup" : null;
+  if (moneda) consulta = consulta.eq("moneda", moneda);
+  if (campoPrecio && filtros.precioMin != null)
+    consulta = consulta.gte(campoPrecio, filtros.precioMin);
+  if (campoPrecio && filtros.precioMax != null)
+    consulta = consulta.lte(campoPrecio, filtros.precioMax);
 
   const texto = normalizarBusqueda(filtros.q ?? "");
   if (texto) consulta = consulta.ilike("busqueda", `%${texto}%`);
 
-  switch (filtros.orden ?? "relevancia") {
+  const orden = filtros.orden ?? "relevancia";
+  switch (orden) {
     case "precio-asc":
-      consulta = consulta
-        .order("precio_cup", { ascending: true })
-        .order("id", { ascending: true });
+      consulta = campoPrecio
+        ? consulta.order(campoPrecio, { ascending: true }).order("id", { ascending: true })
+        : consulta
+            .order("destacado", { ascending: false })
+            .order("created_at", { ascending: false })
+            .order("id", { ascending: true });
       break;
     case "precio-desc":
-      consulta = consulta
-        .order("precio_cup", { ascending: false })
-        .order("id", { ascending: true });
+      consulta = campoPrecio
+        ? consulta.order(campoPrecio, { ascending: false }).order("id", { ascending: true })
+        : consulta
+            .order("destacado", { ascending: false })
+            .order("created_at", { ascending: false })
+            .order("id", { ascending: true });
       break;
     case "nombre":
       consulta = consulta
@@ -685,6 +720,7 @@ export function invalidarCatalogo(): void {
   memoriaCoops.clear();
   ultimaPagina = null;
   promesaSemilla = null;
+  void borrarCachePorPrefijo("cat:v3:").catch(() => {});
   void borrarCachePorPrefijo("cat:v2:").catch(() => {});
 }
 

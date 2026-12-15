@@ -13,15 +13,16 @@ import {
   type OrdenCatalogo,
   type Sector,
 } from "@/lib/catalogo";
+import { formatearPrecio, type MonedaProducto } from "@/lib/precio";
+import { SECTORES as SECTORES_CATALOGO } from "@/lib/perfil-opciones";
 import { cn } from "cn";
 
 type Orden = OrdenCatalogo;
 
-const PRECIOS: { valor: string; etiqueta: string; max: number | null }[] = [
-  { valor: "sin-limite", etiqueta: "Sin límite", max: null },
-  { valor: "1000", etiqueta: "Hasta 1 000 CUP", max: 1_000 },
-  { valor: "3000", etiqueta: "Hasta 3 000 CUP", max: 3_000 },
-  { valor: "6000", etiqueta: "Hasta 6 000 CUP", max: 6_000 },
+const MONEDAS_FILTRO: { valor: string; etiqueta: string }[] = [
+  { valor: "todas", etiqueta: "Todas" },
+  { valor: "CUP", etiqueta: "CUP" },
+  { valor: "USD", etiqueta: "USD" },
 ];
 
 const ORDENES: { valor: Orden; etiqueta: string }[] = [
@@ -33,11 +34,10 @@ const ORDENES: { valor: Orden; etiqueta: string }[] = [
 
 const SECTORES: { valor: string; etiqueta: string }[] = [
   { valor: "todos", etiqueta: "Todos" },
-  { valor: "agroalimentario", etiqueta: "Agroalimentario" },
-  { valor: "textil", etiqueta: "Textil" },
-  { valor: "artesania", etiqueta: "Artesanía" },
-  { valor: "servicios", etiqueta: "Servicios" },
-  { valor: "tic", etiqueta: "TIC" },
+  ...SECTORES_CATALOGO.map((sector) => ({
+    valor: sector.valor,
+    etiqueta: sector.etiqueta,
+  })),
 ];
 
 function GrupoFiltro({
@@ -92,16 +92,33 @@ function ChipActivo({ etiqueta, onQuitar }: { etiqueta: string; onQuitar: () => 
   );
 }
 
+function textoRangoPrecio(
+  min: number | null,
+  max: number | null,
+  moneda: MonedaProducto | ""
+): string | null {
+  if (!moneda || (min == null && max == null)) return null;
+  if (min != null && max != null) {
+    return `${formatearPrecio(moneda, min)} – ${formatearPrecio(moneda, max)}`;
+  }
+  if (min != null) return `Desde ${formatearPrecio(moneda, min)}`;
+  return `Hasta ${formatearPrecio(moneda, max!)}`;
+}
+
 export function Catalogo() {
   const [texto, setTexto] = useState("");
   const [sector, setSector] = useState<"todos" | Sector>("todos");
   const [provincia, setProvincia] = useState("todas");
+  const [moneda, setMoneda] = useState<MonedaProducto | "">("");
+  const [precioMin, setPrecioMin] = useState<null | number>(null);
   const [precioMax, setPrecioMax] = useState<null | number>(null);
   const [orden, setOrden] = useState<Orden>("relevancia");
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
   const [sectorBorrador, setSectorBorrador] = useState<"todos" | Sector>("todos");
   const [provinciaBorrador, setProvinciaBorrador] = useState("todas");
-  const [precioBorrador, setPrecioBorrador] = useState<null | number>(null);
+  const [monedaBorrador, setMonedaBorrador] = useState<MonedaProducto | "">("");
+  const [precioMinBorrador, setPrecioMinBorrador] = useState<null | number>(null);
+  const [precioMaxBorrador, setPrecioMaxBorrador] = useState<null | number>(null);
   const [ordenBorrador, setOrdenBorrador] = useState<Orden>("relevancia");
   const [textoDebounced, setTextoDebounced] = useState("");
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -110,6 +127,8 @@ export function Catalogo() {
       q: textoDebounced,
       sector,
       provincia,
+      moneda,
+      precioMin,
       precioMax,
       orden,
     });
@@ -136,6 +155,12 @@ export function Catalogo() {
   }, [hayMas, cargarMas]);
 
   useEffect(() => {
+    if (!moneda && (orden === "precio-asc" || orden === "precio-desc")) {
+      setOrden("relevancia");
+    }
+  }, [moneda, orden]);
+
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const s = params.get("sector");
     if (s) setSector(s);
@@ -144,20 +169,25 @@ export function Catalogo() {
   }, []);
 
   const filtrosActivos =
-    Number(sector !== "todos") + Number(provincia !== "todas") + Number(precioMax !== null);
+    Number(sector !== "todos") +
+    Number(provincia !== "todas") +
+    Number(Boolean(moneda)) +
+    Number(precioMin !== null || precioMax !== null);
   const hayFiltros =
     Boolean(texto) ||
     filtrosActivos > 0 ||
     orden !== "relevancia";
 
   const etiquetaSector = SECTORES.find((s) => s.valor === sector)?.etiqueta ?? sector;
-  const etiquetaPrecio = PRECIOS.find((p) => p.max === precioMax)?.etiqueta;
   const etiquetaOrden = ORDENES.find((o) => o.valor === orden)?.etiqueta;
+  const etiquetaPrecio = textoRangoPrecio(precioMin, precioMax, moneda);
 
   function limpiar() {
     setTexto("");
     setSector("todos");
     setProvincia("todas");
+    setMoneda("");
+    setPrecioMin(null);
     setPrecioMax(null);
     setOrden("relevancia");
   }
@@ -165,7 +195,9 @@ export function Catalogo() {
   function abrirFiltros() {
     setSectorBorrador(sector);
     setProvinciaBorrador(provincia);
-    setPrecioBorrador(precioMax);
+    setMonedaBorrador(moneda);
+    setPrecioMinBorrador(precioMin);
+    setPrecioMaxBorrador(precioMax);
     setOrdenBorrador(orden);
     setFiltrosAbiertos(true);
   }
@@ -173,15 +205,29 @@ export function Catalogo() {
   function limpiarBorrador() {
     setSectorBorrador("todos");
     setProvinciaBorrador("todas");
-    setPrecioBorrador(null);
+    setMonedaBorrador("");
+    setPrecioMinBorrador(null);
+    setPrecioMaxBorrador(null);
     setOrdenBorrador("relevancia");
   }
 
   function aplicarFiltros() {
+    let min = precioMinBorrador;
+    let max = precioMaxBorrador;
+    if (min != null && max != null && min > max) {
+      [min, max] = [max, min];
+    }
+    const ordenFinal =
+      !monedaBorrador &&
+      (ordenBorrador === "precio-asc" || ordenBorrador === "precio-desc")
+        ? "relevancia"
+        : ordenBorrador;
     setSector(sectorBorrador);
     setProvincia(provinciaBorrador);
-    setPrecioMax(precioBorrador);
-    setOrden(ordenBorrador);
+    setMoneda(monedaBorrador);
+    setPrecioMin(monedaBorrador ? min : null);
+    setPrecioMax(monedaBorrador ? max : null);
+    setOrden(ordenFinal);
     setFiltrosAbiertos(false);
   }
 
@@ -243,7 +289,14 @@ export function Catalogo() {
             className="h-11 w-full rounded-full border-border-subtle bg-card pl-10 pr-4 text-sm text-foreground shadow-card"
           >
             {ORDENES.map((o) => (
-              <option key={o.valor} value={o.valor}>
+              <option
+                key={o.valor}
+                value={o.valor}
+                disabled={
+                  !moneda &&
+                  (o.valor === "precio-asc" || o.valor === "precio-desc")
+                }
+              >
                 {o.etiqueta}
               </option>
             ))}
@@ -259,8 +312,27 @@ export function Catalogo() {
             {provincia !== "todas" && (
               <ChipActivo etiqueta={provincia} onQuitar={() => setProvincia("todas")} />
             )}
-            {precioMax !== null && etiquetaPrecio && (
-              <ChipActivo etiqueta={etiquetaPrecio} onQuitar={() => setPrecioMax(null)} />
+            {moneda && (
+              <ChipActivo
+                etiqueta={`Moneda: ${moneda}`}
+                onQuitar={() => {
+                  setMoneda("");
+                  setPrecioMin(null);
+                  setPrecioMax(null);
+                  if (orden === "precio-asc" || orden === "precio-desc") {
+                    setOrden("relevancia");
+                  }
+                }}
+              />
+            )}
+            {etiquetaPrecio && (
+              <ChipActivo
+                etiqueta={etiquetaPrecio}
+                onQuitar={() => {
+                  setPrecioMin(null);
+                  setPrecioMax(null);
+                }}
+              />
             )}
             {orden !== "relevancia" && etiquetaOrden && (
               <ChipActivo etiqueta={`Orden: ${etiquetaOrden}`} onQuitar={() => setOrden("relevancia")} />
@@ -383,18 +455,93 @@ export function Catalogo() {
             ]}
           />
           <GrupoFiltro
-            titulo="Precio"
-            activo={precioBorrador === null ? "sin-limite" : String(precioBorrador)}
-            alCambiar={(v) =>
-              setPrecioBorrador(v === "sin-limite" ? null : Number(v))
-            }
-            opciones={PRECIOS}
+            titulo="Moneda"
+            activo={monedaBorrador || "todas"}
+            alCambiar={(v) => {
+              const valor = v === "CUP" || v === "USD" ? v : "";
+              setMonedaBorrador(valor);
+              if (!valor) {
+                setPrecioMinBorrador(null);
+                setPrecioMaxBorrador(null);
+                if (
+                  ordenBorrador === "precio-asc" ||
+                  ordenBorrador === "precio-desc"
+                ) {
+                  setOrdenBorrador("relevancia");
+                }
+              }
+            }}
+            opciones={MONEDAS_FILTRO}
           />
+          <section>
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-sm font-semibold tracking-[-0.01em]">
+                Precio personalizado
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setPrecioMinBorrador(null);
+                  setPrecioMaxBorrador(null);
+                }}
+                className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Cualquier precio
+              </button>
+            </div>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              {monedaBorrador
+                ? "Escribe un mínimo, un máximo o ambos."
+                : "Elige CUP o USD para filtrar por precio."}
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <label className="grid gap-1 text-xs text-muted-foreground">
+                <span>Desde</span>
+                <Input
+                  type="number"
+                  min="0"
+                  step={monedaBorrador === "USD" ? "0.01" : "1"}
+                  inputMode={monedaBorrador === "USD" ? "decimal" : "numeric"}
+                  disabled={!monedaBorrador}
+                  value={precioMinBorrador ?? ""}
+                  onChange={(e) =>
+                    setPrecioMinBorrador(
+                      e.target.value === "" ? null : Number(e.target.value)
+                    )
+                  }
+                  placeholder="Mínimo"
+                  className="h-11 rounded-xl border-border-subtle bg-card"
+                />
+              </label>
+              <label className="grid gap-1 text-xs text-muted-foreground">
+                <span>Hasta</span>
+                <Input
+                  type="number"
+                  min="0"
+                  step={monedaBorrador === "USD" ? "0.01" : "1"}
+                  inputMode={monedaBorrador === "USD" ? "decimal" : "numeric"}
+                  disabled={!monedaBorrador}
+                  value={precioMaxBorrador ?? ""}
+                  onChange={(e) =>
+                    setPrecioMaxBorrador(
+                      e.target.value === "" ? null : Number(e.target.value)
+                    )
+                  }
+                  placeholder="Máximo"
+                  className="h-11 rounded-xl border-border-subtle bg-card"
+                />
+              </label>
+            </div>
+          </section>
           <GrupoFiltro
             titulo="Ordenar por"
             activo={ordenBorrador}
             alCambiar={(v) => setOrdenBorrador(v as Orden)}
-            opciones={ORDENES}
+            opciones={ORDENES.filter(
+              (o) =>
+                monedaBorrador ||
+                (o.valor !== "precio-asc" && o.valor !== "precio-desc")
+            )}
           />
         </div>
       </Sheet>

@@ -7,7 +7,8 @@ import { ProductCard } from "@/components/product-card";
 import { PortadaOptin } from "@/components/portada-optin";
 import { Container, Section, SectionHeader } from "@/components/ui/layout";
 import { useInicio } from "@/lib/catalogo";
-import { formatoPrecioCup } from "@/lib/precio";
+import { precioProducto } from "@/lib/precio";
+import { SECTOR_LABELS } from "@/lib/perfil-opciones";
 
 const PASOS = [
   {
@@ -131,7 +132,7 @@ export default function Home() {
                     <div className="min-w-0">
                       <p className="truncate text-lg font-semibold leading-snug">{portada.nombre}</p>
                       <p className="mt-1 font-mono text-sm text-white/85">
-                        {formatoPrecioCup(portada.precio_cup)}
+                        {precioProducto(portada).texto}
                       </p>
                     </div>
                     <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium backdrop-blur-sm transition-colors group-hover:bg-white/25">
@@ -303,12 +304,5 @@ export default function Home() {
 }
 
 function etiquetaSector(sector: string): string {
-  const mapa: Record<string, string> = {
-    agroalimentario: "Agroalimentario",
-    textil: "Textil",
-    artesania: "Artesanía",
-    servicios: "Servicios",
-    tic: "TIC",
-  };
-  return mapa[sector] ?? sector;
+  return SECTOR_LABELS[sector] ?? sector;
 }

@@ -38,13 +38,16 @@ export interface PegasoTypes {
         slug: string;
         nombre: string;
         descripcion: string;
+        moneda: "CUP" | "USD";
         precio_cup: number;
+        precio_usd: number | null;
         sector: string;
         destacado: boolean;
         hue: number;
         vendedor_id: string;
         created_at: string;
         precio_anterior_cup: number | null;
+        precio_anterior_usd: number | null;
         condicion: "nuevo" | "usado" | "reacondicionado" | null;
         valoracion_promedio: number | null;
         valoraciones_count: number;
@@ -80,7 +83,9 @@ export interface PegasoTypes {
         slug: string;
         nombre: string;
         descripcion: string;
+        moneda: "CUP" | "USD";
         precio_cup: number;
+        precio_usd: number | null;
         sector: string;
         destacado: boolean;
         hue: number;
@@ -88,6 +93,7 @@ export interface PegasoTypes {
         created_at: string;
         updated_at: string;
         precio_anterior_cup: number | null;
+        precio_anterior_usd: number | null;
         condicion: string | null;
         valoracion_promedio: number | string | null;
         valoraciones_count: number;

@@ -1,7 +1,7 @@
 // Genera un snapshot reducido del catálogo para el primer arranque sin red.
 // Uso: node tools/snapshot-catalogo.mjs
 // Escribe public/data/catalogo.json (se copia a out/ en el build).
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const URL_BASE =
   process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://guptzbnzkprdrgilrdrx.supabase.co";
@@ -91,13 +91,16 @@ async function main() {
         slug: p.slug,
         nombre: p.nombre,
         descripcion: p.descripcion,
+        moneda: p.moneda === "USD" ? "USD" : "CUP",
         precio_cup: p.precio_cup,
+        precio_usd: p.precio_usd ?? null,
         sector: p.sector,
         destacado: p.destacado,
         hue: p.hue ?? 225,
         vendedor_id: p.vendedor_id,
         created_at: p.created_at,
         precio_anterior_cup: p.precio_anterior_cup ?? null,
+        precio_anterior_usd: p.precio_anterior_usd ?? null,
         condicion: p.condicion ?? null,
         valoracion_promedio:
           p.valoracion_promedio == null ? null : Number(p.valoracion_promedio),
@@ -126,8 +129,23 @@ async function main() {
     console.warn(`snapshot: sin datos (${e.message}); se usa vacío`);
   }
 
+  const ruta = "public/data/catalogo.json";
+  if (snap.productos.length === 0 && existsSync(ruta)) {
+    try {
+      const previo = JSON.parse(readFileSync(ruta, "utf8"));
+      if (Array.isArray(previo.productos) && previo.productos.length > 0) {
+        console.warn(
+          `snapshot: la consulta devolvió 0 productos; se conserva ${ruta} (${previo.productos.length})`
+        );
+        return;
+      }
+    } catch {
+      // Snapshot anterior ilegible: se reemplaza por uno vacío.
+    }
+  }
+
   mkdirSync("public/data", { recursive: true });
-  writeFileSync("public/data/catalogo.json", JSON.stringify(snap));
+  writeFileSync(ruta, JSON.stringify(snap));
   console.log(
     `ok public/data/catalogo.json (${snap.vendedores.length} vendedores, ${snap.productos.length} productos)`
   );

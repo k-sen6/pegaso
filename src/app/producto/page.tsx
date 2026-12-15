@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link";
 import { Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
@@ -22,7 +23,8 @@ import { VerificacionBadge } from "@/components/coop-card";
 import { AddToCart } from "@/components/carrito/add-to-cart";
 import { FavoriteButton } from "@/components/favorite-button";
 import { Container } from "@/components/ui/layout";
-import { formatoPrecioCup } from "@/lib/precio";
+import { precioProducto } from "@/lib/precio";
+import { SECTOR_LABELS } from "@/lib/perfil-opciones";
 import {
   condicionTexto,
   etiquetasProducto,
@@ -72,10 +74,6 @@ function FichaProducto() {
   const condicion = producto ? condicionTexto(producto.condicion) : null;
   const envio = producto ? Boolean(producto.envio_disponible) : false;
   const garantia = producto ? garantiaTexto(producto.garantia_dias) : null;
-  const precioAnterior = producto?.precio_anterior_cup;
-  const mostrarPrecioAnterior =
-    producto && precioAnterior != null && precioAnterior > producto.precio_cup;
-
   const barraCompraRef = useRef<HTMLDivElement>(null);
   const [barraAlto, setBarraAlto] = useState(0);
 
@@ -118,6 +116,7 @@ function FichaProducto() {
   }
 
   const p = producto;
+  const precio = precioProducto(p);
   const mapa = v
     ? enlaceMapa({
         direccion: v.direccion,
@@ -130,7 +129,8 @@ function FichaProducto() {
   const mensaje = mensajeProducto({
     vendedor: v?.nombre,
     producto: p.nombre,
-    precioCup: p.precio_cup,
+    moneda: precio.moneda,
+    precio: precio.valor,
   });
 
   return (
@@ -167,11 +167,11 @@ function FichaProducto() {
           </h1>
           <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <p className="font-mono text-3xl font-semibold">
-              {formatoPrecioCup(p.precio_cup)}
+              {precio.texto}
             </p>
-            {mostrarPrecioAnterior && (
+            {precio.textoAnterior && (
               <p className="font-mono text-base text-muted-foreground line-through">
-                {formatoPrecioCup(precioAnterior)}
+                {precio.textoAnterior}
               </p>
             )}
           </div>
@@ -242,16 +242,30 @@ function FichaProducto() {
                   href={`/vendedor?slug=${v.slug}`}
                   className="mt-2 flex items-start justify-between gap-3"
                 >
-                  <span className="min-w-0">
-                    <span className="flex items-center gap-1.5 font-medium">
-                      {v.nombre}
-                      {v.verificacion === "verificado" && (
-                        <BadgeCheck className="size-4 text-success" aria-label="Verificado" />
+                  <span className="flex min-w-0 items-start gap-3">
+                    <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-accent text-lg font-semibold text-accent-foreground">
+                      {v.foto_url ? (
+                        <img
+                          src={v.foto_url}
+                          alt=""
+                          loading="lazy"
+                          className="size-full object-cover"
+                        />
+                      ) : (
+                        v.nombre.charAt(0)
                       )}
                     </span>
-                    <span className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-                      <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-                      {v.municipio}, {v.provincia}
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-1.5 font-medium">
+                        {v.nombre}
+                        {v.verificacion === "verificado" && (
+                          <BadgeCheck className="size-4 text-success" aria-label="Verificado" />
+                        )}
+                      </span>
+                      <span className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
+                        <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                        {v.municipio}, {v.provincia}
+                      </span>
                     </span>
                   </span>
                   <span className="shrink-0 text-sm font-medium text-primary">Ver tienda</span>
@@ -311,7 +325,7 @@ function FichaProducto() {
         <div className="mx-auto flex max-w-md items-center gap-2 rounded-2xl bg-card/95 p-2 shadow-float ring-1 ring-border-subtle backdrop-blur-xl">
           <div className="min-w-0 flex-1 pl-2">
             <p className="truncate text-[11px] text-muted-foreground">{p.nombre}</p>
-            <p className="font-mono text-sm font-semibold">{formatoPrecioCup(p.precio_cup)}</p>
+            <p className="font-mono text-sm font-semibold">{precio.texto}</p>
           </div>
           <BotonWhatsApp telefono={v?.telefono} mensaje={mensaje} compacto />
           <AddToCart
@@ -354,12 +368,5 @@ function FichaProducto() {
 }
 
 function etiquetaSector(sector: string): string {
-  const mapa: Record<string, string> = {
-    agroalimentario: "Agroalimentario",
-    textil: "Textil",
-    artesania: "Artesanía",
-    servicios: "Servicios",
-    tic: "TIC",
-  };
-  return mapa[sector] ?? sector;
+  return SECTOR_LABELS[sector] ?? sector;
 }

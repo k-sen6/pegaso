@@ -53,8 +53,11 @@ interface ProductoRow {
   id: string;
   nombre: string;
   descripcion: string;
+  moneda: "CUP" | "USD";
   precio_cup: number;
+  precio_usd: number | null;
   precio_anterior_cup: number | null;
+  precio_anterior_usd: number | null;
   condicion: CondicionProducto | null;
   envio_disponible: boolean;
   garantia_dias: number | null;
@@ -126,7 +129,7 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
           const { data, error: errProducto } = await sb
             .from("productos")
             .select(
-              "id, nombre, descripcion, precio_cup, precio_anterior_cup, condicion, envio_disponible, garantia_dias, sector, destacado"
+              "id, nombre, descripcion, moneda, precio_cup, precio_usd, precio_anterior_cup, precio_anterior_usd, condicion, envio_disponible, garantia_dias, sector, destacado"
             )
             .eq("id", productoId)
             .eq("vendedor_id", vendedorId)
@@ -157,8 +160,11 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
             ...FORM_VACIO,
             nombre: producto.nombre,
             descripcion: producto.descripcion,
+            moneda: producto.moneda === "USD" ? "USD" : "CUP",
             precio_cup: producto.precio_cup,
+            precio_usd: Number(producto.precio_usd ?? 0),
             precio_anterior_cup: producto.precio_anterior_cup ?? 0,
+            precio_anterior_usd: Number(producto.precio_anterior_usd ?? 0),
             condicion: producto.condicion ?? "",
             envio_disponible: producto.envio_disponible ?? false,
             garantia_dias: producto.garantia_dias ?? 0,
@@ -337,8 +343,10 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
       setRevisando(false);
       return;
     }
-    if (!form.precio_cup || form.precio_cup <= 0) {
-      setError("El precio debe ser mayor a 0.");
+    const precioSeleccionado =
+      form.moneda === "USD" ? form.precio_usd : form.precio_cup;
+    if (!Number.isFinite(precioSeleccionado) || precioSeleccionado <= 0) {
+      setError(`El precio en ${form.moneda} debe ser mayor a 0.`);
       setPaso(3);
       setRevisando(false);
       return;
@@ -366,13 +374,23 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
 
       const productoIdFinal = productoId ?? nuevoId();
       const fotoId = form.fotoId ?? (form.blob ? nuevoId() : null);
+      const esUsd = form.moneda === "USD";
+      const precioActual = esUsd ? form.precio_usd : form.precio_cup;
+      const precioAnterior = esUsd
+        ? form.precio_anterior_usd
+        : form.precio_anterior_cup;
+      const redondearUsd = (valor: number) => Math.round(valor * 100) / 100;
       const baseDatos = {
         nombre: form.nombre.trim(),
         descripcion: form.descripcion.trim(),
-        precio_cup: form.precio_cup,
+        moneda: form.moneda,
+        precio_cup: esUsd ? 0 : form.precio_cup,
+        precio_usd: esUsd ? redondearUsd(form.precio_usd) : null,
         precio_anterior_cup:
-          form.precio_anterior_cup > form.precio_cup
-            ? form.precio_anterior_cup
+          !esUsd && precioAnterior > precioActual ? precioAnterior : null,
+        precio_anterior_usd:
+          esUsd && precioAnterior > precioActual
+            ? redondearUsd(precioAnterior)
             : null,
         condicion: form.condicion || null,
         envio_disponible: form.envio_disponible,
@@ -470,8 +488,11 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
       const productoData = {
         nombre: datos.nombre,
         descripcion: datos.descripcion,
+        moneda: datos.moneda,
         precio_cup: datos.precio_cup,
+        precio_usd: datos.precio_usd,
         precio_anterior_cup: datos.precio_anterior_cup,
+        precio_anterior_usd: datos.precio_anterior_usd,
         condicion: datos.condicion,
         envio_disponible: datos.envio_disponible,
         garantia_dias: datos.garantia_dias,

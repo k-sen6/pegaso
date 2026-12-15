@@ -1,7 +1,9 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { BadgeCheck, ChevronRight, MapPin } from "lucide-react";
 import type { Cooperativa } from "@/lib/catalogo";
 import { cn } from "cn";
+import { SECTOR_LABELS } from "@/lib/perfil-opciones";
 
 const VERIFICACION_UI: Record<
   Cooperativa["verificacion"],
@@ -50,11 +52,17 @@ export function CoopCard({ cooperativa }: { cooperativa: Cooperativa }) {
       href={`/vendedor?slug=${cooperativa.slug}`}
       className="group flex items-center gap-4 rounded-2xl bg-card p-4 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-premium"
     >
-      <span
-        aria-hidden="true"
-        className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-lg font-semibold text-accent-foreground"
-      >
-        {cooperativa.nombre.charAt(0)}
+      <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-accent text-lg font-semibold text-accent-foreground">
+        {cooperativa.foto_url ? (
+          <img
+            src={cooperativa.foto_url}
+            alt=""
+            loading="lazy"
+            className="size-full object-cover"
+          />
+        ) : (
+          cooperativa.nombre.charAt(0)
+        )}
       </span>
 
       <span className="min-w-0 flex-1">
@@ -83,12 +91,5 @@ export function CoopCard({ cooperativa }: { cooperativa: Cooperativa }) {
 }
 
 function etiquetaSector(sector: string): string {
-  const mapa: Record<string, string> = {
-    agroalimentario: "Agroalimentario",
-    textil: "Textil",
-    artesania: "Artesanía",
-    servicios: "Servicios",
-    tic: "TIC",
-  };
-  return mapa[sector] ?? sector;
+  return SECTOR_LABELS[sector] ?? sector;
 }

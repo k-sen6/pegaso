@@ -1,4 +1,5 @@
 import type { CondicionProducto, Producto } from "@/lib/catalogo";
+import { precioProducto, type ProductoConPrecio } from "@/lib/precio";
 
 export type TonoEtiqueta = "primary" | "accent" | "warning" | "neutral";
 
@@ -18,15 +19,8 @@ function normalizar(valor: string): string {
     .replace(/[\u0300-\u036f]/g, "");
 }
 
-export function descuentoProducto(
-  producto: Pick<Producto, "precio_cup" | "precio_anterior_cup">
-): number | null {
-  const anterior = producto.precio_anterior_cup;
-  if (!anterior || anterior <= producto.precio_cup || producto.precio_cup <= 0) {
-    return null;
-  }
-  const porcentaje = Math.round((1 - producto.precio_cup / anterior) * 100);
-  return porcentaje > 0 && porcentaje < 100 ? porcentaje : null;
+export function descuentoProducto(producto: ProductoConPrecio): number | null {
+  return precioProducto(producto).descuento;
 }
 
 export function esProductoNuevo(

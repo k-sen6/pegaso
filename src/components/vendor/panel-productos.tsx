@@ -23,7 +23,7 @@ import { guardarPendiente, listarPendientes } from "@/lib/db-local";
 import { invalidarCatalogo } from "@/lib/catalogo";
 import { rutaLocal } from "@/lib/base";
 import { esDuplicado } from "@/lib/ids";
-import { formatoPrecioCup } from "@/lib/precio";
+import { precioProducto } from "@/lib/precio";
 import { SECTOR_LABELS } from "@/lib/perfil-opciones";
 import { borrarFotosStorage, MAX_PRODUCTOS_POR_VENDEDOR } from "@/lib/subida";
 import { formTieneDatos } from "@/lib/producto-form";
@@ -38,7 +38,11 @@ interface ProductoRow {
   slug: string;
   nombre: string;
   descripcion: string;
+  moneda: "CUP" | "USD";
   precio_cup: number;
+  precio_usd: number | null;
+  precio_anterior_cup: number | null;
+  precio_anterior_usd: number | null;
   sector: string;
   destacado: boolean;
   vendedor_id: string;
@@ -366,7 +370,7 @@ export default function PanelProductosVendedor({
                   </span>
                 </div>
                 <p className="mb-2 font-mono text-xl font-semibold tracking-[-0.02em]">
-                  {formatoPrecioCup(p.precio_cup)}
+                  {precioProducto(p).texto}
                 </p>
                 <p className="mb-1 line-clamp-2 text-sm text-muted-foreground">
                   {p.descripcion}
