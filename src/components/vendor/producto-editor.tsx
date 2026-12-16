@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { ProductoWizard } from "@/components/vendor/producto-wizard";
 import { supabase } from "@/lib/supabase";
 import { comprimirFoto, formatoPeso } from "@/lib/compresor";
-import { asegurarPerfilVendedor } from "@/lib/auth";
 import {
   borrarFotosStorage,
   MAX_FOTO_PESO_BYTES,
@@ -80,6 +79,7 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
   const [usuarioId, setUsuarioId] = useState<string | null>(null);
   const [cargando, setCargando] = useState(true);
   const [sinSesion, setSinSesion] = useState(false);
+  const [sinPlan, setSinPlan] = useState(false);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const [subiendo, setSubiendo] = useState(false);
   const [comprimiendo, setComprimiendo] = useState(false);
@@ -124,8 +124,23 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
       setUsuarioId(user.id);
 
       try {
+        const { data: plan, error: errPlan } = await sb
+          .from("suscripciones")
+          .select("id")
+          .eq("vendedor_id", user.id)
+          .eq("estado", "activo")
+          .gt("vence_en", new Date().toISOString())
+          .limit(1)
+          .maybeSingle();
+        if (errPlan) throw errPlan;
+        if (!plan) {
+          if (activo) setSinPlan(true);
+          return;
+        }
+        if (activo) setSinPlan(false);
+
         if (productoId) {
-          const vendedorId = await asegurarPerfilVendedor(user, null);
+          const vendedorId = user.id;
           const { data, error: errProducto } = await sb
             .from("productos")
             .select(
@@ -372,6 +387,25 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
         return;
       }
 
+      if (navigator.onLine) {
+        const { data: plan, error: errPlan } = await sb
+          .from("suscripciones")
+          .select("id")
+          .eq("vendedor_id", user.id)
+          .eq("estado", "activo")
+          .gt("vence_en", new Date().toISOString())
+          .limit(1)
+          .maybeSingle();
+        if (errPlan) throw errPlan;
+        if (!plan) {
+          setSinPlan(true);
+          setError(
+            "Tu Plan Vendedor no está activo. Renueva para publicar o editar productos."
+          );
+          return;
+        }
+      }
+
       const productoIdFinal = productoId ?? nuevoId();
       const fotoId = form.fotoId ?? (form.blob ? nuevoId() : null);
       const esUsd = form.moneda === "USD";
@@ -439,13 +473,7 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
         return;
       }
 
-      let vendedorId: string;
-      try {
-        vendedorId = await asegurarPerfilVendedor(user, null);
-      } catch {
-        setError("No se pudo preparar tu perfil de vendedor.");
-        return;
-      }
+      const vendedorId = user.id;
 
       if (!productoId) {
         const { count } = await sb
@@ -600,7 +628,7 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
       <EstadoEditor
         icono={<PackageSearch className="size-7" aria-hidden="true" />}
         titulo="Inicia sesión para publicar"
-        detalle="Necesitas una cuenta de vendedor para crear o editar productos."
+        detalle="Entra a tu cuenta para crear o editar productos."
         acciones={
           <>
             <Button asChild size="lg">
@@ -608,6 +636,26 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
             </Button>
             <Button asChild size="lg" variant="outline">
               <Link href="/mi-cuenta/productos">Volver</Link>
+            </Button>
+          </>
+        }
+      />
+    );
+  }
+
+  if (sinPlan) {
+    return (
+      <EstadoEditor
+        icono={<Sparkles className="size-7" aria-hidden="true" />}
+        titulo="Activa tu Plan Vendedor"
+        detalle="Para publicar o editar productos necesitas un Plan Vendedor activo. Si ya enviaste tu pago, espera la aprobación."
+        acciones={
+          <>
+            <Button asChild size="lg">
+              <Link href="/vender">Ver Plan Vendedor</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href="/mi-cuenta">Volver a mi cuenta</Link>
             </Button>
           </>
         }

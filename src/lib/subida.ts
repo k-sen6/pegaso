@@ -99,3 +99,34 @@ export async function subirAvatar(
   if (error) throw error;
   return sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl;
 }
+
+export const MAX_COMPROBANTE_BYTES = 2 * 1024 * 1024;
+
+/** Sube un comprobante al bucket privado y devuelve su ruta interna. */
+export async function subirComprobante(
+  sb: SupabaseClient<PegasoTypes>,
+  userId: string,
+  file: File
+): Promise<string> {
+  const ruta = `${userId}/pago-${Date.now()}.${extension(file)}`;
+  const { error } = await sb.storage.from("comprobantes").upload(ruta, file, {
+    contentType: file.type || "image/jpeg",
+    cacheControl: "3600",
+    upsert: false,
+  });
+  if (error) throw error;
+  return ruta;
+}
+
+/** URL firmada temporal para que el admin o el dueño vea un comprobante. */
+export async function urlComprobante(
+  sb: SupabaseClient<PegasoTypes>,
+  ruta: string | null | undefined
+): Promise<string | null> {
+  if (!ruta) return null;
+  const { data, error } = await sb.storage
+    .from("comprobantes")
+    .createSignedUrl(ruta, 3600);
+  if (error || !data?.signedUrl) return null;
+  return data.signedUrl;
+}

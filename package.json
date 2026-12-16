@@ -8,7 +8,6 @@
     "build": "next build",
     "build:apk": "NEXT_TARGET=apk next build",
     "snapshot": "node tools/snapshot-catalogo.mjs",
-    "seed:demo": "node tools/seed-demo.mjs",
     "icons:android": "node tools/iconos-android.mjs",
     "apk:sync": "npx cap sync android",
     "apk:debug": "cd android && ./gradlew assembleDebug",

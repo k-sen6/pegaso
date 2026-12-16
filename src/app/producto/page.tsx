@@ -21,6 +21,7 @@ import { ProductTags } from "@/components/product-tags";
 import { VerificacionBadge } from "@/components/coop-card";
 import { AddToCart } from "@/components/carrito/add-to-cart";
 import { FavoriteButton } from "@/components/favorite-button";
+import { ResenasProducto } from "@/components/resenas-producto";
 import { Container } from "@/components/ui/layout";
 import { precioProducto } from "@/lib/precio";
 import { SECTOR_LABELS } from "@/lib/perfil-opciones";
@@ -191,7 +192,7 @@ function FichaProducto() {
 
           <div className="mt-4 rounded-2xl bg-surface-2 p-4 text-xs leading-relaxed text-muted-foreground">
             <p className="font-medium text-foreground">Cómo comprar</p>
-            <p className="mt-1">1) Añade al carrito o escribe por WhatsApp. 2) Acorda pago y entrega con {v?.nombre ?? "el vendedor"}. 3) Pegaso no cobra comisiones.</p>
+            <p className="mt-1">1) Añade al carrito o escribe por WhatsApp (puedes comprar como invitado). 2) Acorda pago y entrega con {v?.nombre ?? "el vendedor"}. 3) Pegaso no cobra comisiones.</p>
           </div>
 
           <div className="mt-8 rounded-3xl bg-surface-2 p-5">
@@ -276,6 +277,13 @@ function FichaProducto() {
           </div>
         </div>
       </div>
+
+      <ResenasProducto
+        productoId={p.id}
+        vendedorId={p.vendedor_id}
+        valoracionInicial={p.valoracion_promedio}
+        countInicial={p.valoraciones_count}
+      />
 
       {relacionados.length > 0 && (
         <section className="mt-14 border-t border-border-subtle pt-8" aria-labelledby="relacionados">

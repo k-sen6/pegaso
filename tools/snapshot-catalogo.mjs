@@ -1,7 +1,7 @@
 // Genera un snapshot reducido del catálogo para el primer arranque sin red.
 // Uso: node tools/snapshot-catalogo.mjs
 // Escribe public/data/catalogo.json (se copia a out/ en el build).
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 
 const URL_BASE =
   process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://guptzbnzkprdrgilrdrx.supabase.co";
@@ -46,9 +46,25 @@ function vendedorDesdeFila(v) {
   };
 }
 
+async function migracionDisponible() {
+  const res = await fetch(`${URL_BASE}/rest/v1/suscripciones?select=id&limit=1`, {
+    headers: CABECERAS,
+    signal: AbortSignal.timeout(15000),
+  });
+  if (res.ok) return true;
+  // Antes de 0011 la tabla no existe (404 PGRST205). Después existe pero
+  // anon no tiene permiso de tabla (401/403): el backend ya está actualizado.
+  return res.status === 401 || res.status === 403;
+}
+
 async function main() {
   let snap = vacio();
   try {
+    // Si la migración 0011 aún no está aplicada, no se empaqueta el catálogo
+    // demo antiguo: el snapshot queda vacío hasta que el backend esté listo.
+    if (!(await migracionDisponible())) {
+      throw new Error("migración 0011 no aplicada");
+    }
     const [filasProductos, filasVendedores] = await Promise.all([
       traer(
         `catalogo_productos?select=*&order=destacado.desc,created_at.desc&limit=${MAX_PRODUCTOS}`
@@ -102,6 +118,8 @@ async function main() {
         precio_anterior_cup: p.precio_anterior_cup ?? null,
         precio_anterior_usd: p.precio_anterior_usd ?? null,
         condicion: p.condicion ?? null,
+        valoracion_promedio: p.valoracion_promedio ?? null,
+        valoraciones_count: p.valoraciones_count ?? 0,
         envio_disponible: p.envio_disponible ?? false,
         garantia_dias: p.garantia_dias ?? null,
         etiquetas: p.etiquetas ?? [],
@@ -127,20 +145,6 @@ async function main() {
   }
 
   const ruta = "public/data/catalogo.json";
-  if (snap.productos.length === 0 && existsSync(ruta)) {
-    try {
-      const previo = JSON.parse(readFileSync(ruta, "utf8"));
-      if (Array.isArray(previo.productos) && previo.productos.length > 0) {
-        console.warn(
-          `snapshot: la consulta devolvió 0 productos; se conserva ${ruta} (${previo.productos.length})`
-        );
-        return;
-      }
-    } catch {
-      // Snapshot anterior ilegible: se reemplaza por uno vacío.
-    }
-  }
-
   mkdirSync("public/data", { recursive: true });
   writeFileSync(ruta, JSON.stringify(snap));
   console.log(

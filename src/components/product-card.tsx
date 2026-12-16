@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BadgeCheck, MapPin, Package, ShieldCheck, Truck } from "lucide-react";
+import { BadgeCheck, MapPin, Package, ShieldCheck, Star, Truck } from "lucide-react";
 import type { Cooperativa, Producto } from "@/lib/catalogo";
 import { precioProducto } from "@/lib/precio";
 import {
@@ -113,6 +113,20 @@ export function ProductCard({
             {producto.nombre}
           </Link>
         </h3>
+
+        {typeof producto.valoracion_promedio === "number" &&
+          (producto.valoraciones_count ?? 0) > 0 && (
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+              <Star
+                className="size-3 fill-current text-warning"
+                aria-hidden="true"
+              />
+              <span className="font-medium text-foreground">
+                {producto.valoracion_promedio.toFixed(1)}
+              </span>
+              <span>({producto.valoraciones_count})</span>
+            </p>
+          )}
 
         <div className="mt-auto pt-1.5">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">

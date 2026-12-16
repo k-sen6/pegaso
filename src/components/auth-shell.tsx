@@ -1,10 +1,10 @@
 import { Container } from "@/components/ui/layout";
 
 const VENTAJAS = [
-  "Tus productos siguen publicados hasta que tú decidas quitarlos.",
-  "Rápida y ligera, pensada para conexiones lentas.",
+  "Compra como invitado o crea una cuenta para guardar favoritos.",
+  "Si vendes, activa el Plan Vendedor de 1500 CUP al mes.",
   "Pedidos directos por WhatsApp, sin intermediarios.",
-  "Funciona sin conexión y sincroniza al volver la señal.",
+  "Rápida y ligera, pensada para conexiones lentas.",
 ];
 
 export function AuthShell({
@@ -49,7 +49,7 @@ export function AuthShell({
       <aside className="hidden overflow-hidden rounded-[2rem] bg-primary p-9 text-primary-foreground shadow-premium lg:col-span-5 lg:block">
         <p className="text-sm font-medium opacity-80">Pegaso</p>
         <p className="mt-6 text-2xl font-semibold leading-snug tracking-[-0.03em]">
-          Tu tienda, tus precios y tus pedidos en un solo lugar.
+          Compra, guarda favoritos o vende. Tú decides hasta dónde llegar.
         </p>
         <div className="mt-8 grid gap-4 border-t border-primary-foreground/20 pt-6 text-sm opacity-90">
           {VENTAJAS.map((v) => (

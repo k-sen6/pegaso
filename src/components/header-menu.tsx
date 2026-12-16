@@ -68,7 +68,9 @@ export function HeaderMenu({
               {autenticado ? "Mi cuenta" : "Entrar o crear cuenta"}
             </span>
             <span className="mt-0.5 block text-xs text-muted-foreground">
-              {autenticado ? "Gestiona tu tienda y tus productos" : "Publica y compra en Pegaso"}
+              {autenticado
+                ? "Tus favoritos, tu cuenta y tu tienda"
+                : "Compra, guarda favoritos o vende en Pegaso"}
             </span>
           </span>
           <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -83,6 +85,20 @@ export function HeaderMenu({
             <Heart className="size-4" aria-hidden="true" />
           </span>
           <span className="flex-1">Favoritos</span>
+          <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+        </Link>
+
+        <Link
+          href="/vender"
+          onClick={onCerrar}
+          className="flex min-h-12 items-center gap-3 rounded-2xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
+        >
+          <span className="grid size-9 place-items-center rounded-full bg-surface-2 text-primary">
+            <Store className="size-4" aria-hidden="true" />
+          </span>
+          <span className="flex-1">
+            {autenticado ? "Plan Vendedor" : "Quiero vender"}
+          </span>
           <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
         </Link>
 

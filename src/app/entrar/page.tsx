@@ -35,7 +35,7 @@ export default function PaginaEntrar() {
   return (
     <AuthShell
       title="Iniciar sesión"
-      description="Accede para gestionar tu tienda y tus productos."
+      description="Entra para ver tus favoritos, tu cuenta y, si vendes, tu tienda y productos."
       footer={
         <p>
           ¿No tienes cuenta?{" "}

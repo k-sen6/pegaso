@@ -73,8 +73,31 @@ async function ejecutarPendientes(): Promise<number> {
   const pendientes = await listarPendientes();
   let completados = 0;
 
+  let planActivo = false;
+  try {
+    const {
+      data: { session },
+    } = await sb.auth.getSession();
+    const user = session?.user;
+    if (user) {
+      const { data: plan } = await sb
+        .from("suscripciones")
+        .select("id")
+        .eq("vendedor_id", user.id)
+        .eq("estado", "activo")
+        .gt("vence_en", new Date().toISOString())
+        .limit(1)
+        .maybeSingle();
+      planActivo = Boolean(plan);
+    }
+  } catch {
+    return 0;
+  }
+
   for (const p of pendientes) {
     try {
+      if (!planActivo && p.tipo !== "producto-borrar") continue;
+
       if (p.tipo === "producto-borrar" && p.productoId) {
         const { data: fotosPrev } = await sb
           .from("fotos")

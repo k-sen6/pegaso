@@ -92,7 +92,7 @@ export default function Home() {
                 <Link href="/productos">Ver productos</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link href="/registro">Abrir mi tienda</Link>
+                <Link href="/vender">Activar Plan Vendedor</Link>
               </Button>
             </div>
 
@@ -147,12 +147,12 @@ export default function Home() {
                 <div>
                   <p className="text-sm font-medium">El catálogo está empezando</p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    Todavía no hay productos publicados. Si tienes un negocio, puedes
-                    abrir tu tienda y ser de los primeros.
+                    Todavía no hay productos publicados. Si tienes un negocio, activa
+                    tu Plan Vendedor y sé de los primeros.
                   </p>
                 </div>
                 <Button asChild className="mt-6 w-fit">
-                  <Link href="/registro">Crear mi cuenta</Link>
+                  <Link href="/vender">Ver Plan Vendedor</Link>
                 </Button>
               </div>
             )}
@@ -290,12 +290,12 @@ export default function Home() {
               ¿Tienes un negocio? Empieza hoy.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Publica tus productos, recibe pedidos por WhatsApp y solicita
-              financiamiento NAE desde tu cuenta.
+              Publica tus productos, recibe pedidos por WhatsApp y activa tu
+              Plan Vendedor desde tu cuenta.
             </p>
           </div>
           <Button asChild size="lg" className="relative w-fit">
-            <Link href="/registro">Registrar mi negocio</Link>
+            <Link href="/vender">Quiero vender</Link>
           </Button>
         </Container>
       </section>

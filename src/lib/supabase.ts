@@ -32,6 +32,7 @@ export interface PegasoTypes {
         lat: number | null;
         lng: number | null;
         created_at: string;
+        updated_at: string;
       }>;
       productos: Tabla<{
         id: string;
@@ -46,9 +47,12 @@ export interface PegasoTypes {
         hue: number;
         vendedor_id: string;
         created_at: string;
+        updated_at: string;
         precio_anterior_cup: number | null;
         precio_anterior_usd: number | null;
         condicion: "nuevo" | "usado" | "reacondicionado" | null;
+        valoracion_promedio: number | null;
+        valoraciones_count: number;
         envio_disponible: boolean;
         garantia_dias: number | null;
         etiquetas: string[];
@@ -74,6 +78,47 @@ export interface PegasoTypes {
         sincronizado: boolean;
         created_at: string;
       }>;
+      perfiles: Tabla<{
+        id: string;
+        nombre: string;
+        telefono: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      administradores: Tabla<{
+        user_id: string;
+        creado_en: string;
+      }>;
+      pagos: Tabla<{
+        id: string;
+        vendedor_id: string;
+        monto_cup: number;
+        metodo: string;
+        referencia: string | null;
+        comprobante_url: string | null;
+        estado: "pendiente" | "aprobado" | "rechazado";
+        nota_admin: string | null;
+        creado_en: string;
+        revisado_en: string | null;
+        revisado_por: string | null;
+      }>;
+      suscripciones: Tabla<{
+        id: string;
+        vendedor_id: string;
+        pago_id: string | null;
+        estado: "activo" | "vencido" | "cancelado";
+        inicio_en: string;
+        vence_en: string;
+        creado_en: string;
+      }>;
+      resenas: Tabla<{
+        id: string;
+        producto_id: string;
+        usuario_id: string;
+        calificacion: number;
+        creado_en: string;
+        actualizado_en: string;
+      }>;
     };
     Views: {
       catalogo_productos: Vista<{
@@ -93,6 +138,8 @@ export interface PegasoTypes {
         precio_anterior_cup: number | null;
         precio_anterior_usd: number | null;
         condicion: string | null;
+        valoracion_promedio: number | null;
+        valoraciones_count: number;
         envio_disponible: boolean;
         garantia_dias: number | null;
         etiquetas: string[];
@@ -139,6 +186,38 @@ export interface PegasoTypes {
     };
     Functions: {
       eliminar_mi_cuenta: { Args: Record<string, never>; Returns: null };
+      es_admin: { Args: { uid: string }; Returns: boolean };
+      plan_activo: { Args: { uid: string }; Returns: boolean };
+      aprobar_pago: { Args: { pago_id: string }; Returns: null };
+      rechazar_pago: {
+        Args: { pago_id: string; nota?: string | null };
+        Returns: null;
+      };
+      listar_pagos_admin: {
+        Args: Record<string, never>;
+        Returns: Array<{
+          pago_id: string;
+          vendedor_id: string;
+          email: string | null;
+          nombre_cuenta: string;
+          tienda_nombre: string;
+          tienda_slug: string;
+          telefono: string | null;
+          direccion: string | null;
+          provincia: string;
+          municipio: string;
+          monto_cup: number;
+          metodo: string;
+          referencia: string | null;
+          comprobante_url: string | null;
+          estado: "pendiente" | "aprobado" | "rechazado";
+          nota_admin: string | null;
+          creado_en: string;
+          revisado_en: string | null;
+          vence_en: string | null;
+          plan_activo: boolean;
+        }>;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

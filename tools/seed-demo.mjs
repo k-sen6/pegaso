@@ -1,7 +1,8 @@
-// Siembra un catálogo grande de demostración en Supabase.
+// Siembra un catálogo grande de demostración en Supabase (solo desarrollo).
+// Deshabilitada por defecto para no reintroducir datos falsos en producción.
 //
 // Uso:
-//   SUPABASE_SERVICE_KEY=eyJ... npm run seed:demo
+//   PERMITIR_SEED_DEMO=1 SUPABASE_SERVICE_KEY=eyJ... node tools/seed-demo.mjs
 //
 // Genera 24 vendedores y 1200 productos con portadas reales (los AVIF de
 // public/img), usando las columnas de moneda/precio de la migración 0010.
@@ -13,6 +14,13 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+
+if (process.env.PERMITIR_SEED_DEMO !== "1") {
+  console.error(
+    "Semilla demo deshabilitada. Usa PERMITIR_SEED_DEMO=1 solo en un entorno de desarrollo."
+  );
+  process.exit(1);
+}
 
 const URL_BASE =
   process.env.SUPABASE_URL ?? "https://guptzbnzkprdrgilrdrx.supabase.co";

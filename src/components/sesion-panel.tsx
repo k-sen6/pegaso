@@ -14,7 +14,7 @@ export function SesionPanel() {
     return (
       <div className="mt-6 flex flex-wrap items-center gap-2 rounded-2xl bg-surface-2 p-4">
         <p className="mr-auto text-sm text-muted-foreground">
-          Inicia sesión para publicar y gestionar tus productos.
+          Inicia sesión para ver tus favoritos y gestionar tu cuenta.
         </p>
         <Button asChild size="sm">
           <Link href="/entrar">

@@ -17,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { EmptyState } from "@/components/empty-state";
 import { supabase } from "@/lib/supabase";
-import { asegurarPerfilVendedor } from "@/lib/auth";
 import { nuevoPendiente, procesarPendientes } from "@/lib/outbox";
 import { guardarPendiente, listarPendientes } from "@/lib/db-local";
 import { invalidarCatalogo } from "@/lib/catalogo";
@@ -62,6 +61,8 @@ export default function PanelProductosVendedor({
   const [aBorrar, setABorrar] = useState<ProductoRow | null>(null);
   const [borrando, setBorrando] = useState(false);
   const [usuarioId, setUsuarioId] = useState<string | null>(null);
+  const [sinSesion, setSinSesion] = useState(false);
+  const [sinPlan, setSinPlan] = useState(false);
   const [borrador, setBorrador] = useState<BorradorProducto | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -121,6 +122,8 @@ export default function PanelProductosVendedor({
     const sb = supabase;
     if (!sb) {
       setUsuarioId(null);
+      setSinSesion(false);
+      setSinPlan(false);
       setCargando(false);
       return;
     }
@@ -129,14 +132,33 @@ export default function PanelProductosVendedor({
     } = await sb.auth.getUser();
     if (!user) {
       setUsuarioId(null);
+      setSinSesion(true);
+      setSinPlan(false);
       setProductos([]);
       setCargando(false);
       return;
     }
+    setSinSesion(false);
     setUsuarioId(user.id);
     setCargando(true);
     try {
-      const vendedorId = await asegurarPerfilVendedor(user, null);
+      const { data: plan, error: errPlan } = await sb
+        .from("suscripciones")
+        .select("id")
+        .eq("vendedor_id", user.id)
+        .eq("estado", "activo")
+        .gt("vence_en", new Date().toISOString())
+        .limit(1)
+        .maybeSingle();
+      if (errPlan) throw errPlan;
+      if (!plan) {
+        setSinPlan(true);
+        setProductos([]);
+        setFotos(new Map());
+        return;
+      }
+      setSinPlan(false);
+      const vendedorId = user.id;
       const { data, error } = await sb
         .from("productos")
         .select("*")
@@ -239,6 +261,51 @@ export default function PanelProductosVendedor({
       borrandoRef.current = false;
       setBorrando(false);
     }
+  }
+
+  if (cargando) {
+    return (
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 3 }, (_, i) => (
+          <div key={i} className="overflow-hidden rounded-2xl bg-card p-2 shadow-card">
+            <div className="aspect-[4/3] w-full animate-pulse rounded-xl bg-surface-2" />
+            <div className="space-y-2 px-2 pb-2 pt-3">
+              <div className="h-4 w-3/4 animate-pulse rounded bg-surface-2" />
+              <div className="h-5 w-1/3 animate-pulse rounded bg-surface-2" />
+              <div className="h-3 w-full animate-pulse rounded bg-surface-2" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (sinSesion) {
+    return (
+      <EmptyState
+        titulo="Inicia sesión"
+        mensaje="Entra a tu cuenta para gestionar tus productos."
+        accion={
+          <Button asChild>
+            <Link href="/entrar">Iniciar sesión</Link>
+          </Button>
+        }
+      />
+    );
+  }
+
+  if (sinPlan) {
+    return (
+      <EmptyState
+        titulo="Necesitas el Plan Vendedor"
+        mensaje="Para publicar o editar productos necesitas un Plan Vendedor activo. Si ya pagaste, espera la aprobación."
+        accion={
+          <Button asChild>
+            <Link href="/vender">Ver Plan Vendedor</Link>
+          </Button>
+        }
+      />
+    );
   }
 
   return (

@@ -118,6 +118,11 @@ export function CartSheet() {
                 Revisa el pedido antes de enviarlo por WhatsApp a{" "}
                 <strong className="text-foreground">{vendedorNombre || "el vendedor"}</strong>.
               </p>
+              <p className="mt-2 rounded-2xl bg-primary/5 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+                No necesitas cuenta para comprar: puedes enviar tu pedido como
+                invitado. La cuenta solo es necesaria para guardar favoritos,
+                valorar con estrellas o vender.
+              </p>
               <ul className="mt-5 divide-y divide-border-subtle border-y border-border-subtle">
                 {items.map((item) => (
                   <li key={item.productoId} className="flex items-baseline justify-between gap-3 py-3 text-sm">

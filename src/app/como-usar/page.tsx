@@ -5,15 +5,15 @@ import { Container, Section, SectionHeader } from "@/components/ui/layout";
 
 export const metadata = {
   title: "Cómo usar Pegaso",
-  description: "Aprende a crear tu tienda, publicar productos y recibir pedidos por WhatsApp.",
+  description: "Aprende a activar tu Plan Vendedor, publicar productos y recibir pedidos por WhatsApp.",
 };
 
 const PASOS = [
   {
     icon: CircleUserRound,
-    titulo: "Crea tu cuenta",
+    titulo: "Crea tu cuenta y activa tu plan",
     texto:
-      "Registra tu tienda con nombre, provincia y WhatsApp. Ese número es el que los clientes usarán para escribirte.",
+      "Regístrate con tu correo y activa el Plan Vendedor (1500 CUP por 30 días). Completa los datos de tu tienda: nombre, provincia y WhatsApp.",
   },
   {
     icon: Camera,
@@ -56,7 +56,7 @@ export default function PaginaComoUsar() {
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Button asChild size="lg">
-            <Link href="/registro">Crear mi cuenta</Link>
+            <Link href="/vender">Quiero vender</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
             <Link href="/productos">Ver productos</Link>
@@ -110,7 +110,7 @@ export default function PaginaComoUsar() {
               ya no los tengas. Nada se borra solo.
             </p>
             <Button asChild className="mt-6 w-full" size="lg">
-              <Link href="/registro">Empezar ahora</Link>
+              <Link href="/vender">Empezar ahora</Link>
             </Button>
           </aside>
         </div>

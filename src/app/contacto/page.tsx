@@ -12,7 +12,7 @@ export default function PaginaContacto() {
         Abre tu tienda en Pegaso
       </h1>
       <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-        Cuéntanos qué vendes y te ayudamos a crear tu cuenta de vendedor. También
+        Cuéntanos qué vendes y te ayudamos a activar tu Plan Vendedor. También
         puedes escribirnos si tienes un problema con un pedido o tu publicación.
       </p>
 
