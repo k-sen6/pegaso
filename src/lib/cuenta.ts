@@ -162,6 +162,25 @@ function valorConsulta<T>(
   return resultado.value.data ?? null;
 }
 
+function conTiempo<T>(promesa: PromiseLike<T>, ms = 10000): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const id = globalThis.setTimeout(
+      () => reject(new Error("Consulta de cuenta agotada.")),
+      ms
+    );
+    Promise.resolve(promesa).then(
+      (valor) => {
+        globalThis.clearTimeout(id);
+        resolve(valor);
+      },
+      (error) => {
+        globalThis.clearTimeout(id);
+        reject(error);
+      }
+    );
+  });
+}
+
 export function useEstadoCuenta(): EstadoCuenta {
   const { session, cargando: cargandoSesion } = useSesion();
   const [cargando, setCargando] = useState(true);
@@ -222,25 +241,29 @@ export function useEstadoCuenta(): EstadoCuenta {
 
     const ahora = new Date().toISOString();
     const resultados = await Promise.allSettled([
-      sb.from("perfiles").select("*").eq("id", userId).maybeSingle(),
-      sb.from("vendedores").select("*").eq("id", userId).maybeSingle(),
-      sb
-        .from("pagos")
-        .select("*")
-        .eq("vendedor_id", userId)
-        .order("creado_en", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      sb
-        .from("suscripciones")
-        .select("*")
-        .eq("vendedor_id", userId)
-        .eq("estado", "activo")
-        .gt("vence_en", ahora)
-        .order("vence_en", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      sb.rpc("es_admin", { uid: userId }),
+      conTiempo(sb.from("perfiles").select("*").eq("id", userId).maybeSingle()),
+      conTiempo(sb.from("vendedores").select("*").eq("id", userId).maybeSingle()),
+      conTiempo(
+        sb
+          .from("pagos")
+          .select("*")
+          .eq("vendedor_id", userId)
+          .order("creado_en", { ascending: false })
+          .limit(1)
+          .maybeSingle()
+      ),
+      conTiempo(
+        sb
+          .from("suscripciones")
+          .select("*")
+          .eq("vendedor_id", userId)
+          .eq("estado", "activo")
+          .gt("vence_en", ahora)
+          .order("vence_en", { ascending: false })
+          .limit(1)
+          .maybeSingle()
+      ),
+      conTiempo(sb.rpc("es_admin", { uid: userId })),
     ]);
 
     if (actual !== peticion.current) return;

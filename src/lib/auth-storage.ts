@@ -1,6 +1,7 @@
 import { ES_APK } from "@/lib/base";
 
 const PREFIJO = "pegaso.auth.";
+const TIEMPO_PREFERENCIAS_MS = 1500;
 
 function esNativo(): boolean {
   return ES_APK && typeof window !== "undefined";
@@ -9,6 +10,25 @@ function esNativo(): boolean {
 async function preferencias() {
   const { Preferences } = await import("@capacitor/preferences");
   return Preferences;
+}
+
+function conTiempo<T>(promesa: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const id = globalThis.setTimeout(
+      () => reject(new Error("Preferences no respondió a tiempo.")),
+      ms
+    );
+    promesa.then(
+      (valor) => {
+        globalThis.clearTimeout(id);
+        resolve(valor);
+      },
+      (error) => {
+        globalThis.clearTimeout(id);
+        reject(error);
+      }
+    );
+  });
 }
 
 function leerLocal(clave: string): string | null {
@@ -44,39 +64,45 @@ export const almacenamientoAuth = {
   async getItem(clave: string): Promise<string | null> {
     if (esNativo()) {
       try {
-        const { value } = await (await preferencias()).get({
-          key: PREFIJO + clave,
-        });
+        const { value } = await conTiempo(
+          preferencias().then((p) => p.get({ key: PREFIJO + clave })),
+          TIEMPO_PREFERENCIAS_MS
+        );
         if (value !== null) return value;
       } catch {
-        // Si Preferences falla, se intenta localStorage.
+        // Si Preferences falla o tarda, se intenta localStorage.
       }
     }
     return leerLocal(clave);
   },
 
   async setItem(clave: string, valor: string): Promise<void> {
+    escribirLocal(clave, valor);
     if (esNativo()) {
       try {
-        await (await preferencias()).set({
-          key: PREFIJO + clave,
-          value: valor,
-        });
+        await conTiempo(
+          preferencias().then((p) =>
+            p.set({ key: PREFIJO + clave, value: valor })
+          ),
+          TIEMPO_PREFERENCIAS_MS
+        );
       } catch {
         // localStorage queda como respaldo.
       }
     }
-    escribirLocal(clave, valor);
   },
 
   async removeItem(clave: string): Promise<void> {
+    borrarLocal(clave);
     if (esNativo()) {
       try {
-        await (await preferencias()).remove({ key: PREFIJO + clave });
+        await conTiempo(
+          preferencias().then((p) => p.remove({ key: PREFIJO + clave })),
+          TIEMPO_PREFERENCIAS_MS
+        );
       } catch {
-        // localStorage se limpia igualmente.
+        // localStorage ya quedó limpio.
       }
     }
-    borrarLocal(clave);
   },
 };

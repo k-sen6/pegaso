@@ -111,9 +111,19 @@ function iniciarSesionStore(): void {
     return;
   }
 
+  // Si el almacenamiento nativo o la red se atascan, la UI no debe quedar
+  // cargando para siempre: se libera como sesión nula y luego se corrige
+  // cuando llegue el evento real de Supabase.
+  const esperaMaxima = globalThis.setTimeout(() => {
+    if (estadoSesion.cargando) {
+      actualizarSesion(estadoSesion.session, false);
+    }
+  }, 4000);
+
   // Un único listener para toda la app. INITIAL_SESSION evita la carrera
   // entre getSession() y los eventos de auth.
   sb.auth.onAuthStateChange((_evento, session) => {
+    globalThis.clearTimeout(esperaMaxima);
     actualizarSesion(session, false);
   });
 

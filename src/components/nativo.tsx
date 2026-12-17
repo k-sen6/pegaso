@@ -71,14 +71,26 @@ export function Nativo() {
         import("@capacitor/network"),
       ]);
 
+      let quitarAtras: (() => void) | undefined;
+
+      if (Capacitor.isNativePlatform()) {
+        // El splash nunca debe depender de que la red o los listeners nativos
+        // respondan: se oculta en paralelo en cuanto el WebView está listo.
+        window.setTimeout(() => {
+          void import("@capacitor/splash-screen")
+            .then(({ SplashScreen }) =>
+              SplashScreen.hide({ fadeOutDuration: 260 })
+            )
+            .catch(() => {});
+        }, 250);
+      }
+
       const quitarRed = await red.Network.addListener(
         "networkStatusChange",
         (s) => actualizarRed(s.connected)
       );
       const inicial = await red.Network.getStatus();
       actualizarRed(inicial.connected);
-
-      let quitarAtras: (() => void) | undefined;
 
       if (Capacitor.isNativePlatform()) {
         const [splash, status, app, keyboard] = await Promise.all([

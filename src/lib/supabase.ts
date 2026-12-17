@@ -234,6 +234,26 @@ const anon =
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1cHR6Ym56a3ByZHJnaWxyZHJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQwMTc0NDcsImV4cCI6MjEwOTU5MzQ0N30.-lIwFwPSCOp77QiiemTJL8PlR6fPaa3ir4-T-GnSpiE";
 
+const TIEMPO_RED_MS = 12000;
+
+const fetchConTiempo: typeof fetch = (input, init) => {
+  const controlador = new AbortController();
+  const senalExterna = init?.signal;
+  const abortar = () => controlador.abort();
+
+  if (senalExterna) {
+    if (senalExterna.aborted) controlador.abort();
+    else senalExterna.addEventListener("abort", abortar, { once: true });
+  }
+
+  const temporizador = globalThis.setTimeout(abortar, TIEMPO_RED_MS);
+
+  return fetch(input, { ...init, signal: controlador.signal }).finally(() => {
+    globalThis.clearTimeout(temporizador);
+    senalExterna?.removeEventListener("abort", abortar);
+  });
+};
+
 /** null sin backend configurado → la PWA sigue 100% offline con mocks. */
 export const supabase: SupabaseClient<PegasoTypes> | null =
   url && anon
@@ -243,6 +263,9 @@ export const supabase: SupabaseClient<PegasoTypes> | null =
           persistSession: true,
           autoRefreshToken: true,
           detectSessionInUrl: !ES_APK,
+        },
+        global: {
+          fetch: fetchConTiempo,
         },
       })
     : null;
