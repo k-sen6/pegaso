@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { supabasePublico as supabase } from "@/lib/supabase";
 import { borrarCachePorPrefijo, guardarCache, leerCache } from "@/lib/db-local";
 import { rutaLocal } from "@/lib/base";
 import { esMoneda, precioProducto, type MonedaProducto } from "@/lib/precio";

@@ -1,6 +1,6 @@
 "use client";
 
-import { supabase } from "@/lib/supabase";
+import { supabase, supabasePublico } from "@/lib/supabase";
 
 export interface Resena {
   id: string;
@@ -24,8 +24,8 @@ export function resumenResenas(resenas: Resena[]): {
 }
 
 export async function listarResenas(productoId: string): Promise<Resena[]> {
-  if (!supabase) throw new Error("Backend no disponible.");
-  const { data, error } = await supabase
+  if (!supabasePublico) throw new Error("Backend no disponible.");
+  const { data, error } = await supabasePublico
     .from("resenas")
     .select("id, producto_id, usuario_id, calificacion, creado_en, actualizado_en")
     .eq("producto_id", productoId)

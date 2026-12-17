@@ -162,7 +162,7 @@ function valorConsulta<T>(
   return resultado.value.data ?? null;
 }
 
-function conTiempo<T>(promesa: PromiseLike<T>, ms = 60000): Promise<T> {
+function conTiempo<T>(promesa: PromiseLike<T>, ms = 30000): Promise<T> {
   return new Promise((resolve, reject) => {
     const id = globalThis.setTimeout(
       () => reject(new Error("Consulta de cuenta agotada.")),

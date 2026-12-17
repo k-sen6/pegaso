@@ -1,6 +1,7 @@
 "use client";
 
 import { supabase } from "@/lib/supabase";
+import { hidratarSesion } from "@/lib/sesion";
 import {
   borrarPendiente,
   guardarPendiente,
@@ -69,16 +70,17 @@ async function ejecutarPendientes(): Promise<number> {
   if (!supabase || typeof navigator === "undefined" || !navigator.onLine) {
     return 0;
   }
-  const sb = supabase;
   const pendientes = await listarPendientes();
+  // Sin cola no se toca auth ni la red: evita bloquear el arranque.
+  if (pendientes.length === 0) return 0;
+
+  const sb = supabase;
   let completados = 0;
 
   let planActivo = false;
   try {
-    const {
-      data: { session },
-    } = await sb.auth.getSession();
-    const user = session?.user;
+    const sesion = await hidratarSesion();
+    const user = sesion?.user;
     if (user) {
       const { data: plan } = await sb
         .from("suscripciones")

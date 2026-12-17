@@ -54,6 +54,7 @@ const VACIO: FormPerfil = {
 
 export function PerfilTienda() {
   const { session, cargando: cargandoSesion } = useSesion();
+  const userId = session?.user?.id ?? null;
   const router = useRouter();
   const [form, setForm] = useState<FormPerfil>(VACIO);
   const [cargando, setCargando] = useState(true);
@@ -68,43 +69,48 @@ export function PerfilTienda() {
 
   useEffect(() => {
     if (cargandoSesion) return;
-    if (!session?.user || !supabase) {
+    if (!userId || !supabase) {
       setCargando(false);
       return;
     }
     let vivo = true;
+    setCargando(true);
     (async () => {
-      const { data } = await supabase
-        .from("vendedores")
-        .select("*")
-        .eq("id", session.user.id)
-        .maybeSingle();
-      if (!vivo) return;
-      if (data) {
-        setForm({
-          nombre: data.nombre ?? "",
-          sector: data.sector ?? "servicios",
-          provincia: data.provincia ?? "La Habana",
-          municipio: data.municipio ?? "",
-          descripcion: data.descripcion ?? "",
-          telefono: data.telefono ?? "",
-          direccion: data.direccion ?? "",
-          lat: data.lat ?? null,
-          lng: data.lng ?? null,
-          foto_url: data.foto_url ?? null,
-        });
+      try {
+        const { data } = await supabase
+          .from("vendedores")
+          .select("*")
+          .eq("id", userId)
+          .maybeSingle();
+        if (!vivo) return;
+        if (data) {
+          setForm({
+            nombre: data.nombre ?? "",
+            sector: data.sector ?? "servicios",
+            provincia: data.provincia ?? "La Habana",
+            municipio: data.municipio ?? "",
+            descripcion: data.descripcion ?? "",
+            telefono: data.telefono ?? "",
+            direccion: data.direccion ?? "",
+            lat: data.lat ?? null,
+            lng: data.lng ?? null,
+            foto_url: data.foto_url ?? null,
+          });
+        }
+      } catch {
+        // Si falla la red, el resto de la cuenta sigue funcionando.
+      } finally {
+        if (vivo) setCargando(false);
       }
-      setCargando(false);
     })();
     return () => {
       vivo = false;
     };
-  }, [session, cargandoSesion]);
+  }, [userId, cargandoSesion]);
 
   if (cargandoSesion || cargando) return null;
-  if (!session?.user) return null;
-
-  const userId = session.user.id;
+  if (!userId) return null;
+  const idUsuario = userId;
   const mapa = enlaceMapa(form);
   const sinTelefono = !telefonoValido(form.telefono);
 
@@ -146,7 +152,7 @@ export function PerfilTienda() {
     }
     setGuardando(true);
     try {
-      await actualizarPerfilVendedor(userId, {
+      await actualizarPerfilVendedor(idUsuario, {
         nombre: form.nombre.trim(),
         sector: form.sector,
         provincia: form.provincia,
@@ -173,10 +179,10 @@ export function PerfilTienda() {
     setSubiendoFoto(true);
     try {
       const blob = await comprimirAvatar(file);
-      const url = await subirAvatar(supabase, userId, blob);
+      const url = await subirAvatar(supabase, idUsuario, blob);
       const anterior = form.foto_url;
       try {
-        await actualizarPerfilVendedor(userId, { foto_url: url });
+        await actualizarPerfilVendedor(idUsuario, { foto_url: url });
       } catch (err) {
         await borrarFotosStorage(supabase, [url]);
         throw err;
@@ -201,7 +207,7 @@ export function PerfilTienda() {
     setSubiendoFoto(true);
     setErrorFoto(null);
     try {
-      await actualizarPerfilVendedor(userId, { foto_url: null });
+      await actualizarPerfilVendedor(idUsuario, { foto_url: null });
       setForm((p) => ({ ...p, foto_url: null }));
       if (anterior) await borrarFotosStorage(supabase, [anterior]);
       invalidarCatalogo();

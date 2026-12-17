@@ -2,7 +2,16 @@
 
 import { useSyncExternalStore } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { supabase } from "@/lib/supabase";
+import { supabase, supabaseAuth } from "@/lib/supabase";
+import {
+  fijarSesion,
+  fijarSesionExterna,
+  hidratarSesion,
+  obtenerAccessToken,
+  obtenerSesionActual,
+  revalidarSesion as revalidarSesionNube,
+  suscribirSesion as suscribirSesionNube,
+} from "@/lib/sesion";
 
 export interface PerfilVendedor {
   nombre: string;
@@ -32,8 +41,8 @@ export async function registrar(
   password: string,
   nombre?: string
 ): Promise<ResultadoRegistro> {
-  if (!supabase) throw new Error("Backend no disponible.");
-  const { data, error } = await supabase.auth.signUp({
+  if (!supabaseAuth) throw new Error("Backend no disponible.");
+  const { data, error } = await supabaseAuth.auth.signUp({
     email,
     password,
     options: {
@@ -43,15 +52,16 @@ export async function registrar(
   if (error) throw error;
 
   if (data.session?.user) {
+    fijarSesion(data.session, { persistir: true });
     return { requiereConfirmacion: false };
   }
 
   // Si el backend no devuelve sesión (p. ej. "Confirm email" activo), pero el
   // usuario ya quedó confirmado, intentamos entrar de inmediato.
-  const { data: login, error: errLogin } = await supabase.auth.signInWithPassword(
-    { email, password }
-  );
+  const { data: login, error: errLogin } =
+    await supabaseAuth.auth.signInWithPassword({ email, password });
   if (!errLogin && login.user) {
+    if (login.session) fijarSesion(login.session, { persistir: true });
     return { requiereConfirmacion: false };
   }
 
@@ -59,18 +69,25 @@ export async function registrar(
 }
 
 export async function iniciarSesion(email: string, password: string) {
-  if (!supabase) throw new Error("Backend no disponible.");
-  const { data, error } = await supabase.auth.signInWithPassword({
+  if (!supabaseAuth) throw new Error("Backend no disponible.");
+  const { data, error } = await supabaseAuth.auth.signInWithPassword({
     email,
     password,
   });
   if (error) throw error;
+  if (data.session) fijarSesion(data.session, { persistir: true });
   return data.session;
 }
 
 export async function cerrarSesion() {
-  if (!supabase) return;
-  await supabase.auth.signOut();
+  if (!supabaseAuth) return;
+  try {
+    await supabaseAuth.auth.signOut();
+  } catch {
+    // Aunque falle la red, la sesión local debe quedar cerrada.
+  } finally {
+    fijarSesion(null, { persistir: true });
+  }
 }
 
 interface EstadoSesion {
@@ -92,48 +109,64 @@ function actualizarSesion(session: Session | null, cargando = false): void {
   oyentesSesion.forEach((oyente) => oyente());
 }
 
-function revalidarSesion(): void {
-  const sb = supabase;
-  if (!sb) return;
-  void sb.auth.getSession().then(({ data }) => {
-    // Si falla un refresh transitorio, no borrar una sesión que la UI ya tiene.
-    if (data.session) actualizarSesion(data.session, false);
-  });
-}
-
 function iniciarSesionStore(): void {
   if (sesionIniciada) return;
   sesionIniciada = true;
 
-  const sb = supabase;
+  const sb = supabaseAuth;
   if (!sb) {
     actualizarSesion(null, false);
     return;
   }
 
-  // Si el almacenamiento nativo o la red se atascan, la UI no debe quedar
-  // cargando para siempre: se libera como sesión nula y luego se corrige
-  // cuando llegue el evento real de Supabase.
+  let esperaResuelta = false;
   const esperaMaxima = globalThis.setTimeout(() => {
-    if (estadoSesion.cargando) {
-      actualizarSesion(estadoSesion.session, false);
+    if (!esperaResuelta) {
+      esperaResuelta = true;
+      actualizarSesion(obtenerSesionActual(), false);
     }
-  }, 4000);
+  }, 5000);
 
-  // Un único listener para toda la app. INITIAL_SESSION evita la carrera
-  // entre getSession() y los eventos de auth.
-  sb.auth.onAuthStateChange((_evento, session) => {
+  function terminarEspera(): void {
+    if (esperaResuelta) return;
+    esperaResuelta = true;
     globalThis.clearTimeout(esperaMaxima);
-    actualizarSesion(session, false);
+  }
+
+  // El gestor de sesión avisa tanto de la hidratación como de los refrescos.
+  suscribirSesionNube((sesionActual) => {
+    terminarEspera();
+    actualizarSesion(sesionActual, false);
+  });
+
+  void hidratarSesion()
+    .then((sesionActual) => {
+      terminarEspera();
+      actualizarSesion(sesionActual, false);
+    })
+    .catch(() => {
+      terminarEspera();
+      actualizarSesion(obtenerSesionActual(), false);
+    });
+
+  // Eventos de login, logout, recuperación y INITIAL_SESSION de supabase-auth.
+  sb.auth.onAuthStateChange((evento, sesionAuth) => {
+    fijarSesionExterna(sesionAuth, evento);
+    terminarEspera();
+    actualizarSesion(obtenerSesionActual(), false);
   });
 
   if (typeof document !== "undefined") {
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") revalidarSesion();
+      if (document.visibilityState === "visible") {
+        void revalidarSesionNube();
+      }
     });
   }
   if (typeof window !== "undefined") {
-    window.addEventListener("online", revalidarSesion);
+    window.addEventListener("online", () => {
+      void revalidarSesionNube();
+    });
   }
 }
 
@@ -192,7 +225,7 @@ export async function actualizarPerfilVendedor(
 
 /** Envía el correo de recuperación de contraseña. */
 export async function enviarRecuperacion(email: string): Promise<void> {
-  if (!supabase) throw new Error("Backend no disponible.");
+  if (!supabaseAuth) throw new Error("Backend no disponible.");
   const origen =
     typeof window !== "undefined" ? window.location.origin : "";
   const ruta =
@@ -200,7 +233,7 @@ export async function enviarRecuperacion(email: string): Promise<void> {
       ? window.location.pathname.replace(/\/$/, "")
       : "";
   const base = ruta.slice(0, ruta.lastIndexOf("/"));
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+  const { error } = await supabaseAuth.auth.resetPasswordForEmail(email, {
     redirectTo: `${origen}${base}/recuperar/`,
   });
   if (error) throw error;
@@ -208,18 +241,20 @@ export async function enviarRecuperacion(email: string): Promise<void> {
 
 /** Fija una contraseña nueva (con la sesión de recuperación activa). */
 export async function actualizarPassword(password: string): Promise<void> {
-  if (!supabase) throw new Error("Backend no disponible.");
-  const { error } = await supabase.auth.updateUser({ password });
+  if (!supabaseAuth) throw new Error("Backend no disponible.");
+  const { error } = await supabaseAuth.auth.updateUser({ password });
   if (error) throw error;
 }
 
 /** Borra archivos del usuario en Storage y elimina su cuenta. */
 export async function eliminarCuenta(): Promise<void> {
-  if (!supabase) throw new Error("Backend no disponible.");
+  if (!supabase || !supabaseAuth) throw new Error("Backend no disponible.");
   const sb = supabase;
+  const token = await obtenerAccessToken();
+  if (!token) throw new Error("No hay sesión activa.");
   const {
     data: { user },
-  } = await sb.auth.getUser();
+  } = await supabaseAuth.auth.getUser(token);
   if (!user) throw new Error("No hay sesión activa.");
 
   const listar = async (
@@ -257,5 +292,11 @@ export async function eliminarCuenta(): Promise<void> {
 
   const { error } = await sb.rpc("eliminar_mi_cuenta");
   if (error) throw error;
-  await sb.auth.signOut();
+  try {
+    await supabaseAuth.auth.signOut();
+  } catch {
+    // La cuenta ya fue eliminada; cerramos la sesión local igualmente.
+  } finally {
+    fijarSesion(null, { persistir: true });
+  }
 }

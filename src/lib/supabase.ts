@@ -3,6 +3,13 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { almacenamientoAuth } from "@/lib/auth-storage";
 import { ES_APK } from "@/lib/base";
+import { obtenerAccessToken } from "@/lib/sesion";
+import {
+  CLAVE_SESION_AUTH,
+  NUBE_CONFIGURADA,
+  SUPABASE_ANON_KEY,
+  SUPABASE_URL,
+} from "@/lib/supabase-config";
 
 type Tabla<Row> = {
   Row: Row;
@@ -226,25 +233,21 @@ export interface PegasoTypes {
   };
 }
 
-// Claves públicas de Supabase (la anon está diseñada para el cliente).
-const url =
-  process.env.NEXT_PUBLIC_SUPABASE_URL ??
-  "https://guptzbnzkprdrgilrdrx.supabase.co";
-const anon =
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1cHR6Ym56a3ByZHJnaWxyZHJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQwMTc0NDcsImV4cCI6MjEwOTU5MzQ0N30.-lIwFwPSCOp77QiiemTJL8PlR6fPaa3ir4-T-GnSpiE";
-
-const TIEMPO_RED_MS = 60000;
+const TIEMPO_RED_MS = 15000;
 const TIEMPO_STORAGE_MS = 180000;
 
-function esSubidaStorage(input: RequestInfo | URL): boolean {
-  const url =
-    typeof input === "string"
-      ? input
-      : input instanceof URL
-        ? input.href
-        : input.url;
-  return url.includes("/storage/v1/");
+function urlDeEntrada(input: RequestInfo | URL): string {
+  return typeof input === "string"
+    ? input
+    : input instanceof URL
+      ? input.href
+      : input.url;
+}
+
+function tiempoDeEspera(input: RequestInfo | URL): number {
+  const url = urlDeEntrada(input);
+  if (url.includes("/storage/v1/")) return TIEMPO_STORAGE_MS;
+  return TIEMPO_RED_MS;
 }
 
 const fetchConTiempo: typeof fetch = (input, init) => {
@@ -259,7 +262,7 @@ const fetchConTiempo: typeof fetch = (input, init) => {
 
   const temporizador = globalThis.setTimeout(
     abortar,
-    esSubidaStorage(input) ? TIEMPO_STORAGE_MS : TIEMPO_RED_MS
+    tiempoDeEspera(input)
   );
 
   return fetch(input, { ...init, signal: controlador.signal }).finally(() => {
@@ -268,14 +271,19 @@ const fetchConTiempo: typeof fetch = (input, init) => {
   });
 };
 
-/** null sin backend configurado → la PWA sigue 100% offline con mocks. */
-export const supabase: SupabaseClient<PegasoTypes> | null =
-  url && anon
-    ? createClient<PegasoTypes>(url, anon, {
+/**
+ * Cliente de auth real (login, logout, recuperación). No se usa para datos:
+ * su refresco automático queda desactivado y la app gestiona la renovación en
+ * `sesion.ts` con un timeout corto y single-flight.
+ */
+export const supabaseAuth: SupabaseClient<PegasoTypes> | null =
+  NUBE_CONFIGURADA
+    ? createClient<PegasoTypes>(SUPABASE_URL, SUPABASE_ANON_KEY, {
         auth: {
           storage: almacenamientoAuth,
+          storageKey: CLAVE_SESION_AUTH,
           persistSession: true,
-          autoRefreshToken: true,
+          autoRefreshToken: false,
           detectSessionInUrl: !ES_APK,
         },
         global: {
@@ -284,4 +292,42 @@ export const supabase: SupabaseClient<PegasoTypes> | null =
       })
     : null;
 
-export const NUBE_CONFIGURADA = Boolean(supabase);
+/**
+ * Cliente de datos autenticados. Usa el token en memoria de `sesion.ts` en
+ * lugar de auth.getSession(): así ninguna consulta espera a la inicialización
+ * de GoTrue ni a un refresco largo.
+ */
+export const supabase: SupabaseClient<PegasoTypes> | null =
+  NUBE_CONFIGURADA
+    ? createClient<PegasoTypes>(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        accessToken: obtenerAccessToken,
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false,
+        },
+        global: {
+          fetch: fetchConTiempo,
+        },
+      })
+    : null;
+
+/**
+ * Cliente anónimo para catálogo, vendedores y reseñas públicas. Nunca espera
+ * sesión ni refresco de auth.
+ */
+export const supabasePublico: SupabaseClient<PegasoTypes> | null =
+  NUBE_CONFIGURADA
+    ? createClient<PegasoTypes>(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false,
+        },
+        global: {
+          fetch: fetchConTiempo,
+        },
+      })
+    : null;
+
+export { NUBE_CONFIGURADA };

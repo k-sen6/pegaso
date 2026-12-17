@@ -5,7 +5,7 @@ import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { CoopCard } from "@/components/coop-card";
 import { EmptyState } from "@/components/empty-state";
-import { supabase } from "@/lib/supabase";
+import { supabasePublico as supabase } from "@/lib/supabase";
 import type { Cooperativa, Sector } from "@/lib/catalogo";
 import { SECTORES } from "@/lib/perfil-opciones";
 import { cn } from "cn";

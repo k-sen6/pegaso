@@ -15,6 +15,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { ProductoWizard } from "@/components/vendor/producto-wizard";
 import { supabase } from "@/lib/supabase";
+import { useSesion } from "@/lib/auth";
+import { ERROR_SESION_SIN_CONEXION } from "@/lib/sesion";
 import { comprimirFoto, formatoPeso } from "@/lib/compresor";
 import {
   borrarFotosStorage,
@@ -76,7 +78,8 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
   const [paso, setPaso] = useState(0);
   const [revisando, setRevisando] = useState(false);
   const [direccion, setDireccion] = useState<1 | -1>(1);
-  const [usuarioId, setUsuarioId] = useState<string | null>(null);
+  const { session, cargando: cargandoSesion } = useSesion();
+  const userId = session?.user?.id ?? null;
   const [cargando, setCargando] = useState(true);
   const [sinSesion, setSinSesion] = useState(false);
   const [sinPlan, setSinPlan] = useState(false);
@@ -97,7 +100,9 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
   }, [form, paso, revisando]);
 
   useEffect(() => {
+    if (cargandoSesion) return;
     let activo = true;
+    const idUsuario = userId;
 
     async function cargar() {
       const sb = supabase;
@@ -109,34 +114,24 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
         return;
       }
 
-      const respuesta = await conTiempo(
-        sb.auth.getSession(),
-        30000,
-        "No se pudo comprobar la sesión."
-      ).catch(() => null);
-      if (!activo) return;
-      if (!respuesta) {
-        setErrorCarga(
-          "No se pudo comprobar tu sesión. Revisa la conexión e intenta de nuevo."
-        );
-        setCargando(false);
-        return;
-      }
-      const user = respuesta.data.session?.user;
-
-      if (!user) {
+      if (!idUsuario) {
+        if (!activo) return;
         setSinSesion(true);
+        setSinPlan(false);
         setCargando(false);
         return;
       }
 
-      setUsuarioId(user.id);
+      setCargando(true);
+      setErrorCarga(null);
+      setSinSesion(false);
+      setSinPlan(false);
 
       try {
         const { data: plan, error: errPlan } = await sb
           .from("suscripciones")
           .select("id")
-          .eq("vendedor_id", user.id)
+          .eq("vendedor_id", idUsuario)
           .eq("estado", "activo")
           .gt("vence_en", new Date().toISOString())
           .limit(1)
@@ -149,14 +144,13 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
         if (activo) setSinPlan(false);
 
         if (productoId) {
-          const vendedorId = user.id;
           const { data, error: errProducto } = await sb
             .from("productos")
             .select(
               "id, nombre, descripcion, moneda, precio_cup, precio_usd, precio_anterior_cup, precio_anterior_usd, condicion, envio_disponible, garantia_dias, sector, destacado"
             )
             .eq("id", productoId)
-            .eq("vendedor_id", vendedorId)
+            .eq("vendedor_id", idUsuario)
             .maybeSingle();
 
           if (errProducto) throw errProducto;
@@ -197,7 +191,7 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
             fotoActual: foto?.thumb_url ?? foto?.url ?? null,
           });
         } else {
-          const guardado = await leerBorrador(user.id);
+          const guardado = await leerBorrador(idUsuario);
           if (!activo) return;
           if (guardado && formTieneDatos(guardado.form)) {
             setForm({ ...FORM_VACIO, ...guardado.form });
@@ -205,12 +199,14 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
             setRevisando(Boolean(guardado.revisando));
           }
         }
-      } catch {
+      } catch (e) {
         if (activo) {
           setErrorCarga(
-            editando
-              ? "No se pudo cargar el producto. Revisa la conexión e intenta de nuevo."
-              : "No se pudo preparar el editor. Revisa la conexión e intenta de nuevo."
+            e instanceof Error && e.message === ERROR_SESION_SIN_CONEXION
+              ? "No se pudo comprobar tu sesión. Revisa la conexión e intenta de nuevo."
+              : editando
+                ? "No se pudo cargar el producto. Revisa la conexión e intenta de nuevo."
+                : "No se pudo preparar el editor. Revisa la conexión e intenta de nuevo."
           );
         }
       } finally {
@@ -222,28 +218,28 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
     return () => {
       activo = false;
     };
-  }, [productoId, editando]);
+  }, [cargandoSesion, userId, productoId, editando]);
 
   useEffect(() => {
-    if (productoId || !usuarioId || subiendo || cargando) return;
+    if (productoId || !userId || subiendo || cargando) return;
     const temporizador = window.setTimeout(() => {
       if (!formTieneDatos(form)) {
-        void borrarBorrador(usuarioId);
+        void borrarBorrador(userId);
         return;
       }
-      void guardarBorrador(usuarioId, { form, paso, revisando });
+      void guardarBorrador(userId, { form, paso, revisando });
     }, 700);
     return () => window.clearTimeout(temporizador);
-  }, [productoId, usuarioId, subiendo, cargando, form, paso, revisando]);
+  }, [productoId, userId, subiendo, cargando, form, paso, revisando]);
 
   useEffect(() => {
-    if (productoId || !usuarioId) return;
+    if (productoId || !userId) return;
 
     const guardar = () => {
       if (publicadoRef.current) return;
       const actual = borradorRef.current;
       if (formTieneDatos(actual.form)) {
-        void guardarBorrador(usuarioId, actual);
+        void guardarBorrador(userId, actual);
       }
     };
 
@@ -252,15 +248,15 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
       window.removeEventListener("pagehide", guardar);
       guardar();
     };
-  }, [productoId, usuarioId]);
+  }, [productoId, userId]);
 
   const cerrar = useCallback(() => {
     if (subiendo) return;
-    if (!productoId && usuarioId && formTieneDatos(form)) {
-      void guardarBorrador(usuarioId, { form, paso, revisando });
+    if (!productoId && userId && formTieneDatos(form)) {
+      void guardarBorrador(userId, { form, paso, revisando });
     }
     router.push("/mi-cuenta/productos");
-  }, [subiendo, productoId, usuarioId, form, paso, revisando, router]);
+  }, [subiendo, productoId, userId, form, paso, revisando, router]);
 
   function actualizarForm(parcial: Partial<ProductoForm>) {
     setForm((prev) => ({ ...prev, ...parcial }));
@@ -387,9 +383,6 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
     setError(null);
 
     try {
-      const {
-        data: { session },
-      } = await sb.auth.getSession();
       const user = session?.user;
       if (!user) {
         setError("No hay sesión de usuario activa.");
@@ -473,7 +466,7 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
           )
         );
         publicadoRef.current = true;
-        if (usuarioId) await borrarBorrador(usuarioId);
+        if (userId) await borrarBorrador(userId);
         setResultado({
           tipo: "offline",
           nombre: datosOffline.nombre,
@@ -591,7 +584,7 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
       }
 
       publicadoRef.current = true;
-      if (!productoId && usuarioId) await borrarBorrador(usuarioId);
+      if (!productoId && userId) await borrarBorrador(userId);
       invalidarCatalogo();
       setResultado({
         tipo: productoId ? "editado" : "creado",
@@ -619,7 +612,7 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
     setError(null);
     setErrorImagen(null);
     setResultado(null);
-    if (usuarioId) void borrarBorrador(usuarioId);
+    if (userId) void borrarBorrador(userId);
   }
 
   if (cargando) {

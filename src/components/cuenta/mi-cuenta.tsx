@@ -275,15 +275,6 @@ function TarjetaPlan({ cuenta }: { cuenta: ReturnType<typeof useEstadoCuenta> })
 export function MiCuenta() {
   const cuenta = useEstadoCuenta();
 
-  if (cuenta.cargando) {
-    return (
-      <Container className="max-w-3xl py-8 sm:py-12">
-        <div className="h-8 w-44 animate-pulse rounded-lg bg-surface-2" />
-        <div className="mt-6 h-44 animate-pulse rounded-3xl bg-surface-2" />
-      </Container>
-    );
-  }
-
   return (
     <Container className="max-w-3xl py-8 sm:py-12">
       <h1 className="text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">Mi cuenta</h1>
@@ -344,7 +335,7 @@ export function MiCuenta() {
         </section>
       )}
 
-      {cuenta.session && (
+      {(cuenta.session || cuenta.cargando) && (
         <section className="mt-12 border-t border-border-subtle pt-8" aria-labelledby="productos">
           <h2 id="productos" className="scroll-mt-28 text-xl font-semibold tracking-tight">
             Mis productos
