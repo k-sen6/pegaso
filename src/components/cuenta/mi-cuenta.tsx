@@ -330,33 +330,33 @@ export function MiCuenta() {
         </div>
       </section>
 
-      {cuenta.session && cuenta.planActivo && (
-        <>
-          <section className="mt-10 border-t border-border-subtle pt-8" aria-labelledby="perfil">
-            <h2 id="perfil" className="scroll-mt-28 text-xl font-semibold tracking-tight">
-              Perfil de la tienda
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Estos datos aparecen en tu tienda y en el mensaje de WhatsApp.
-            </p>
-            <div className="mt-5">
-              <PerfilTienda />
-            </div>
-          </section>
+      {cuenta.session && (cuenta.planActivo || cuenta.tienda) && (
+        <section className="mt-10 border-t border-border-subtle pt-8" aria-labelledby="perfil">
+          <h2 id="perfil" className="scroll-mt-28 text-xl font-semibold tracking-tight">
+            Perfil de la tienda
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Estos datos aparecen en tu tienda y en el mensaje de WhatsApp.
+          </p>
+          <div className="mt-5">
+            <PerfilTienda />
+          </div>
+        </section>
+      )}
 
-          <section className="mt-12 border-t border-border-subtle pt-8" aria-labelledby="productos">
-            <h2 id="productos" className="scroll-mt-28 text-xl font-semibold tracking-tight">
-              Mis productos
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Sube productos con imagen, precio y descripción. Se guardan en tu
-              catálogo y se ven en la tienda.
-            </p>
-            <div className="mt-5">
-              <PanelProductosVendedor mostrarTitulo={false} />
-            </div>
-          </section>
-        </>
+      {cuenta.session && (
+        <section className="mt-12 border-t border-border-subtle pt-8" aria-labelledby="productos">
+          <h2 id="productos" className="scroll-mt-28 text-xl font-semibold tracking-tight">
+            Mis productos
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Sube productos con imagen, precio y descripción. Se guardan en tu
+            catálogo y se ven en la tienda.
+          </p>
+          <div className="mt-5">
+            <PanelProductosVendedor mostrarTitulo={false} />
+          </div>
+        </section>
       )}
 
       {cuenta.session && !cuenta.planActivo && (

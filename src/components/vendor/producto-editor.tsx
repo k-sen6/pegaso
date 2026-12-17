@@ -109,12 +109,21 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
         return;
       }
 
-      const {
-        data: { session },
-      } = await sb.auth.getSession();
-      const user = session?.user;
-
+      const respuesta = await conTiempo(
+        sb.auth.getSession(),
+        30000,
+        "No se pudo comprobar la sesión."
+      ).catch(() => null);
       if (!activo) return;
+      if (!respuesta) {
+        setErrorCarga(
+          "No se pudo comprobar tu sesión. Revisa la conexión e intenta de nuevo."
+        );
+        setCargando(false);
+        return;
+      }
+      const user = respuesta.data.session?.user;
+
       if (!user) {
         setSinSesion(true);
         setCargando(false);

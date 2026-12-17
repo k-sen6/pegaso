@@ -21,7 +21,7 @@ import { nuevoPendiente, procesarPendientes } from "@/lib/outbox";
 import { guardarPendiente, listarPendientes } from "@/lib/db-local";
 import { invalidarCatalogo } from "@/lib/catalogo";
 import { rutaLocal } from "@/lib/base";
-import { esDuplicado } from "@/lib/ids";
+import { conTiempo, esDuplicado } from "@/lib/ids";
 import { precioProducto } from "@/lib/precio";
 import { SECTOR_LABELS } from "@/lib/perfil-opciones";
 import { borrarFotosStorage, MAX_PRODUCTOS_POR_VENDEDOR } from "@/lib/subida";
@@ -127,10 +127,29 @@ export default function PanelProductosVendedor({
       setCargando(false);
       return;
     }
-    const {
-      data: { session: sesionActual },
-    } = await sb.auth.getSession();
-    const user = sesionActual?.user;
+
+    setError(null);
+    setCargando(true);
+    let user: { id: string } | undefined;
+    try {
+      const {
+        data: { session: sesionActual },
+      } = await conTiempo(
+        sb.auth.getSession(),
+        30000,
+        "No se pudo comprobar la sesión."
+      );
+      user = sesionActual?.user;
+    } catch {
+      setUsuarioId(null);
+      setSinSesion(false);
+      setSinPlan(false);
+      setProductos([]);
+      setError("No se pudo comprobar tu sesión. Revisa la conexión e intenta de nuevo.");
+      setCargando(false);
+      return;
+    }
+
     if (!user) {
       setUsuarioId(null);
       setSinSesion(true);
@@ -141,7 +160,6 @@ export default function PanelProductosVendedor({
     }
     setSinSesion(false);
     setUsuarioId(user.id);
-    setCargando(true);
     try {
       const { data: plan, error: errPlan } = await sb
         .from("suscripciones")
@@ -190,7 +208,11 @@ export default function PanelProductosVendedor({
         setFotos(new Map());
       }
     } catch {
-      // sin red
+      setProductos([]);
+      setFotos(new Map());
+      setError(
+        "No se pudieron cargar tus productos. Revisa la conexión e intenta de nuevo."
+      );
     } finally {
       setCargando(false);
     }
@@ -398,6 +420,17 @@ export default function PanelProductosVendedor({
               </div>
             </div>
           ))
+        ) : error ? (
+          <EmptyState
+            className="col-span-full"
+            titulo="No se pudieron cargar tus productos"
+            mensaje="Revisa la conexión e intenta de nuevo."
+            accion={
+              <Button type="button" onClick={() => void cargar()}>
+                Reintentar
+              </Button>
+            }
+          />
         ) : productos.length === 0 ? (
           <EmptyState
             className="col-span-full"

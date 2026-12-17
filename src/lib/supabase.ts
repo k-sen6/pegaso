@@ -234,7 +234,18 @@ const anon =
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1cHR6Ym56a3ByZHJnaWxyZHJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQwMTc0NDcsImV4cCI6MjEwOTU5MzQ0N30.-lIwFwPSCOp77QiiemTJL8PlR6fPaa3ir4-T-GnSpiE";
 
-const TIEMPO_RED_MS = 12000;
+const TIEMPO_RED_MS = 60000;
+const TIEMPO_STORAGE_MS = 180000;
+
+function esSubidaStorage(input: RequestInfo | URL): boolean {
+  const url =
+    typeof input === "string"
+      ? input
+      : input instanceof URL
+        ? input.href
+        : input.url;
+  return url.includes("/storage/v1/");
+}
 
 const fetchConTiempo: typeof fetch = (input, init) => {
   const controlador = new AbortController();
@@ -246,7 +257,10 @@ const fetchConTiempo: typeof fetch = (input, init) => {
     else senalExterna.addEventListener("abort", abortar, { once: true });
   }
 
-  const temporizador = globalThis.setTimeout(abortar, TIEMPO_RED_MS);
+  const temporizador = globalThis.setTimeout(
+    abortar,
+    esSubidaStorage(input) ? TIEMPO_STORAGE_MS : TIEMPO_RED_MS
+  );
 
   return fetch(input, { ...init, signal: controlador.signal }).finally(() => {
     globalThis.clearTimeout(temporizador);
