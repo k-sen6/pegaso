@@ -2,7 +2,7 @@ import { SECTORES } from "@/lib/perfil-opciones";
 import type { CondicionProducto } from "@/lib/catalogo";
 import type { MonedaProducto } from "@/lib/precio";
 
-export const PASOS_PRODUCTO = 6;
+export const PASOS_PRODUCTO = 5;
 
 export interface ProductoForm {
   nombre: string;
@@ -16,7 +16,6 @@ export interface ProductoForm {
   envio_disponible: boolean;
   garantia_dias: number;
   sector: string;
-  destacado: boolean;
   miniatura: string | null;
   fotoActual: string | null;
   blob: Blob | null;
@@ -44,7 +43,6 @@ export const FORM_VACIO: ProductoForm = {
   envio_disponible: false,
   garantia_dias: 0,
   sector: "agroalimentario",
-  destacado: false,
   miniatura: null,
   fotoActual: null,
   blob: null,
@@ -101,7 +99,6 @@ export function formTieneDatos(form: ProductoForm): boolean {
       form.miniatura ||
       form.fotoActual ||
       form.blob ||
-      form.destacado ||
       form.sector !== FORM_VACIO.sector
   );
 }

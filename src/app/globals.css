@@ -442,7 +442,23 @@
   }
 }
 
+@keyframes home-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .home-reveal {
+    animation: home-reveal 520ms var(--ease-out-quart) both;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+
   .page-enter {
     animation: page-in 200ms var(--ease-out-quart) both;
   }

@@ -374,7 +374,6 @@ async function main() {
         precio_anterior_cup: esUsd ? null : precioAnteriorCup,
         precio_anterior_usd: esUsd ? precioAnteriorUsd : null,
         sector: base.sector,
-        destacado: variante === 0 || (indice % 53 === 0),
         hue: (base.hue + variante * 11) % 360,
         vendedor_id: ids.get(vendedor.slug),
         condicion,

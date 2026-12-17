@@ -67,7 +67,7 @@ async function main() {
     }
     const [filasProductos, filasVendedores] = await Promise.all([
       traer(
-        `catalogo_productos?select=*&order=destacado.desc,created_at.desc&limit=${MAX_PRODUCTOS}`
+        `catalogo_productos?select=*&order=created_at.desc&limit=${MAX_PRODUCTOS}`
       ),
       traer(
         `catalogo_vendedores?select=*&order=productos_count.desc&limit=${MAX_VENDEDORES}`
@@ -111,7 +111,6 @@ async function main() {
         precio_cup: p.precio_cup,
         precio_usd: p.precio_usd ?? null,
         sector: p.sector,
-        destacado: p.destacado,
         hue: p.hue ?? 225,
         vendedor_id: p.vendedor_id,
         created_at: p.created_at,

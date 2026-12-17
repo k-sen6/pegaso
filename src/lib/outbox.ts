@@ -24,7 +24,6 @@ export type DatosProducto = {
   envio_disponible?: boolean;
   garantia_dias?: number | null;
   sector: string;
-  destacado: boolean;
   vendedor_id: string;
   slug?: string;
 };
@@ -148,7 +147,6 @@ async function ejecutarPendientes(): Promise<number> {
             envio_disponible: datos.envio_disponible ?? false,
             garantia_dias: datos.garantia_dias ?? null,
             sector: datos.sector,
-            destacado: datos.destacado,
             vendedor_id: datos.vendedor_id,
             slug: datos.slug ?? `producto-${Date.now().toString(36)}`,
           });
@@ -168,7 +166,6 @@ async function ejecutarPendientes(): Promise<number> {
               envio_disponible: datos.envio_disponible ?? false,
               garantia_dias: datos.garantia_dias ?? null,
               sector: datos.sector,
-              destacado: datos.destacado,
             })
             .eq("id", productoId);
           if (error) throw error;

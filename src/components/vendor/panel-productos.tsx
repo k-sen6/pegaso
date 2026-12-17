@@ -45,7 +45,6 @@ interface ProductoRow {
   precio_anterior_cup: number | null;
   precio_anterior_usd: number | null;
   sector: string;
-  destacado: boolean;
   vendedor_id: string;
   created_at: string;
 }
@@ -309,7 +308,6 @@ export default function PanelProductosVendedor({
               descripcion: p.descripcion,
               precio_cup: p.precio_cup,
               sector: p.sector,
-              destacado: p.destacado,
               vendedor_id: p.vendedor_id,
             },
             { productoId: p.id }
@@ -526,11 +524,6 @@ export default function PanelProductosVendedor({
                   className="size-full object-cover"
                   loading="lazy"
                 />
-                {p.destacado && (
-                  <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
-                    Destacado
-                  </span>
-                )}
               </div>
               <div className="px-2 pb-2 pt-3">
                 <div className="mb-1 flex items-start justify-between gap-2">

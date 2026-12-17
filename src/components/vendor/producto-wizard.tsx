@@ -113,7 +113,6 @@ const TITULOS = [
   "Cuéntanos un poco sobre tu producto",
   "¿Cuál será el precio y la moneda?",
   "¡Añade una imagen a tu producto!",
-  "¿Quieres destacar este producto?",
 ];
 
 const AYUDAS = [
@@ -122,7 +121,6 @@ const AYUDAS = [
   "Describe qué es, cómo se hace y qué lo hace especial. Un buen detalle ayuda a vender.",
   "Elige CUP o USD e indica el precio final. No se convierte: el comprador verá exactamente esa moneda.",
   "Una foto clara y bien iluminada hace que tu producto destaque. Se optimiza automáticamente para ahorrar datos y almacenamiento.",
-  "Los productos destacados aparecen con mayor visibilidad en el catálogo. Es opcional.",
 ];
 
 const CONDICIONES: { valor: CondicionProducto | ""; etiqueta: string }[] = [
@@ -330,9 +328,6 @@ export function ProductoWizard({
                           onQuitarImagen={onQuitarImagen}
                         />
                       )}
-                      {paso === 5 && (
-                        <PasoDestacado form={form} onCambiar={onCambiar} />
-                      )}
                     </div>
                   </>
                 )}
@@ -417,7 +412,9 @@ export function ProductoWizard({
                       disabled={subiendo || comprimiendo}
                       className="ml-auto min-w-0 flex-1 sm:flex-none"
                     >
-                      {paso === 5 ? "Revisar producto" : "Continuar"}
+                      {paso === PASOS_PRODUCTO - 1
+                        ? "Revisar producto"
+                        : "Continuar"}
                       <ArrowRight className="size-4" aria-hidden="true" />
                     </Button>
                   </>
@@ -1010,80 +1007,6 @@ function PasoFoto({
   );
 }
 
-function PasoDestacado({
-  form,
-  onCambiar,
-}: {
-  form: ProductoForm;
-  onCambiar: (parcial: Partial<ProductoForm>) => void;
-}) {
-  return (
-    <div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={form.destacado}
-        onClick={() => onCambiar({ destacado: !form.destacado })}
-        className={cn(
-          "flex w-full items-start gap-4 rounded-3xl p-5 text-left outline-none transition-all duration-200 focus-visible:ring-3 focus-visible:ring-ring/30",
-          form.destacado
-            ? "bg-primary/10 shadow-card ring-1 ring-primary/30"
-            : "bg-card hover:bg-surface-2"
-        )}
-      >
-        <span
-          className={cn(
-            "grid size-12 shrink-0 place-items-center rounded-full transition-colors",
-            form.destacado
-              ? "bg-primary text-primary-foreground"
-              : "bg-surface-2 text-muted-foreground"
-          )}
-        >
-          <Sparkles className="size-5" aria-hidden="true" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-base font-semibold">
-            Destacar en el catálogo
-          </span>
-          <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
-            Dale mayor visibilidad a tu producto. Aparecerá con una marca
-            especial y podrá llamar más la atención de los compradores.
-          </span>
-          <span
-            className={cn(
-              "mt-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold",
-              form.destacado
-                ? "bg-primary/10 text-primary"
-                : "bg-surface-2 text-muted-foreground"
-            )}
-          >
-            {form.destacado ? "Sí, quiero destacarlo" : "No, publicar normal"}
-          </span>
-        </span>
-        <span
-          className={cn(
-            "relative mt-1 h-7 w-12 shrink-0 rounded-full transition-colors duration-200",
-            form.destacado ? "bg-primary" : "bg-muted"
-          )}
-          aria-hidden="true"
-        >
-          <span
-            className={cn(
-              "absolute top-1 size-5 rounded-full bg-white shadow-sm transition-all duration-200",
-              form.destacado ? "left-6" : "left-1"
-            )}
-          />
-        </span>
-      </button>
-
-      <p className="mt-3 px-1 text-xs leading-relaxed text-muted-foreground">
-        Esta opción es opcional y puedes cambiarla más tarde desde la edición
-        del producto.
-      </p>
-    </div>
-  );
-}
-
 function Revision({
   form,
   preview,
@@ -1153,12 +1076,6 @@ function Revision({
                   {condicionTexto(form.condicion)}
                 </span>
               )}
-              {form.destacado && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
-                  <Sparkles className="size-3" aria-hidden="true" />
-                  Destacado
-                </span>
-              )}
             </div>
             <h4 className="mt-3 break-words text-xl font-semibold leading-snug tracking-[-0.03em]">
               {form.nombre.trim() || "Producto sin nombre"}
@@ -1226,15 +1143,6 @@ function Revision({
               : "Sin fotografía"
           }
           onEditar={() => onEditarPaso(4)}
-        />
-        <RevisionItem
-          icono={Sparkles}
-          etiqueta="Catálogo"
-          valor={
-            form.destacado ? "Producto destacado" : "Publicación normal"
-          }
-          onEditar={() => onEditarPaso(5)}
-          className="sm:col-span-2"
         />
       </div>
     </div>

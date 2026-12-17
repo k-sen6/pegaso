@@ -5,7 +5,7 @@ import "./globals.css";
 import { Providers } from "@/components/providers";
 import { AppShell } from "@/components/app-shell";
 import { Nativo } from "@/components/nativo";
-import { BASE, ES_APK } from "@/lib/base";
+import { BASE, ES_APK, VERSION_ICONOS } from "@/lib/base";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,31 +22,41 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Pegaso — Vendedores, marketplace y financiamiento de Cuba",
+    default: "Pegaso — Compra y vende cerca en Cuba",
     template: "%s — Pegaso",
   },
   description:
-    "Conectamos vendedores cubanos verificados con compradores nacionales y financiamiento internacional.",
+    "Compra productos de tiendas cubanas verificadas o publica tu catálogo y recibe pedidos por WhatsApp. Funciona con conexión lenta o sin señal.",
   manifest: `${BASE}/manifest.json`,
   icons: {
     icon: [
       {
-        url: `${BASE}/icons/favicon-light-32.png`,
+        url: `${BASE}/favicon.ico?v=${VERSION_ICONOS}`,
+        type: "image/x-icon",
+        sizes: "any",
+      },
+      {
+        url: `${BASE}/icons/favicon-light-32.png?v=${VERSION_ICONOS}`,
         type: "image/png",
         sizes: "32x32",
         media: "(prefers-color-scheme: light)",
       },
       {
-        url: `${BASE}/icons/favicon-dark-32.png`,
+        url: `${BASE}/icons/favicon-dark-32.png?v=${VERSION_ICONOS}`,
         type: "image/png",
         sizes: "32x32",
         media: "(prefers-color-scheme: dark)",
       },
-      { url: `${BASE}/icons/icon-192.png`, type: "image/png", sizes: "192x192" },
+      {
+        url: `${BASE}/icons/icon-192.png?v=${VERSION_ICONOS}`,
+        type: "image/png",
+        sizes: "192x192",
+      },
     ],
+    shortcut: `${BASE}/favicon.ico?v=${VERSION_ICONOS}`,
     apple: [
       {
-        url: `${BASE}/icons/apple-touch-icon.png`,
+        url: `${BASE}/icons/apple-touch-icon.png?v=${VERSION_ICONOS}`,
         sizes: "180x180",
         type: "image/png",
       },

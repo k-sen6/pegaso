@@ -39,7 +39,6 @@ export interface Producto {
   precio_cup: number;
   precio_usd: number | null;
   sector: string;
-  destacado: boolean;
   hue: number;
   vendedor_id: string;
   created_at: string;
@@ -97,7 +96,7 @@ const CLAVE_DESCARGA = "snapshot:offline";
 const MAX_DESCARGA = 5000;
 
 const CAMPOS =
-  "id,slug,nombre,descripcion,moneda,precio_cup,precio_usd,sector,destacado,hue,vendedor_id,created_at,updated_at," +
+  "id,slug,nombre,descripcion,moneda,precio_cup,precio_usd,sector,hue,vendedor_id,created_at,updated_at," +
   "precio_anterior_cup,precio_anterior_usd,condicion,valoracion_promedio,valoraciones_count,envio_disponible,garantia_dias,etiquetas," +
   "vendedor_slug,vendedor_nombre,vendedor_sector,provincia,municipio,vendedor_descripcion,verificacion," +
   "vendedor_foto_url,telefono,direccion,lat,lng,vendedor_created_at,foto_thumb,foto_card,foto_full";
@@ -111,7 +110,6 @@ type FilaCatalogo = {
   precio_cup: number;
   precio_usd: number | null;
   sector: string;
-  destacado: boolean;
   hue: number;
   vendedor_id: string;
   created_at: string;
@@ -235,7 +233,6 @@ function mapFilas(filas: FilaCatalogo[]): PaginaCatalogo {
       precio_cup: fila.precio_cup,
       precio_usd: fila.precio_usd ?? null,
       sector: fila.sector,
-      destacado: fila.destacado,
       hue: fila.hue ?? 225,
       vendedor_id: fila.vendedor_id,
       created_at: fila.created_at,
@@ -316,10 +313,7 @@ function ordenarProductos(
       case "nombre":
         return a.nombre.localeCompare(b.nombre, "es");
       default:
-        return (
-          Number(b.destacado) - Number(a.destacado) ||
-          b.created_at.localeCompare(a.created_at)
-        );
+        return b.created_at.localeCompare(a.created_at);
     }
   });
 }
@@ -440,7 +434,6 @@ export async function traerPagina(
       consulta = campoPrecio
         ? consulta.order(campoPrecio, { ascending: true }).order("id", { ascending: true })
         : consulta
-            .order("destacado", { ascending: false })
             .order("created_at", { ascending: false })
             .order("id", { ascending: true });
       break;
@@ -448,7 +441,6 @@ export async function traerPagina(
       consulta = campoPrecio
         ? consulta.order(campoPrecio, { ascending: false }).order("id", { ascending: true })
         : consulta
-            .order("destacado", { ascending: false })
             .order("created_at", { ascending: false })
             .order("id", { ascending: true });
       break;
@@ -459,7 +451,6 @@ export async function traerPagina(
       break;
     default:
       consulta = consulta
-        .order("destacado", { ascending: false })
         .order("created_at", { ascending: false })
         .order("id", { ascending: true });
   }
@@ -494,19 +485,134 @@ export async function traerProducto(slug: string): Promise<DetalleProducto | nul
   };
 }
 
-export async function traerDestacados(limite = 8): Promise<PaginaCatalogo> {
+function mezclar<T>(items: T[]): T[] {
+  const copia = [...items];
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+
+async function traerFilasRango(
+  inicio: number,
+  fin: number
+): Promise<FilaCatalogo[]> {
   const sb = cliente();
   const { data, error } = await sb
     .from("catalogo_productos")
     .select(CAMPOS)
-    .eq("destacado", true)
-    .order("created_at", { ascending: false })
     .order("id", { ascending: true })
-    .limit(limite);
+    .range(inicio, fin);
   if (error) throw error;
-  const pagina = mapFilas((data ?? []) as unknown as FilaCatalogo[]);
-  pagina.total = pagina.productos.length;
+  return (data ?? []) as unknown as FilaCatalogo[];
+}
+
+async function contarProductos(): Promise<number> {
+  const sb = cliente();
+  const { count, error } = await sb
+    .from("catalogo_productos")
+    .select("*", { count: "exact", head: true });
+  if (error) throw error;
+  return count ?? 0;
+}
+
+/**
+ * Selección aleatoria para la portada. Usa ventanas por offset para no
+ * descargar todo el catálogo y evita repetir los productos ya visibles.
+ */
+export async function traerInicio(
+  limite = 9,
+  totalConocido?: number,
+  excluir: string[] = []
+): Promise<PaginaCatalogo> {
+  const total = totalConocido ?? (await contarProductos());
+  if (total <= 0) return paginaVacia();
+
+  const excluidos = new Set(excluir);
+  const cantidad = Math.max(1, Math.min(limite, total));
+  let filas: FilaCatalogo[] = [];
+
+  if (total <= cantidad * 3) {
+    filas = await traerFilasRango(0, total - 1);
+  } else {
+    const ventana = Math.max(6, Math.ceil(cantidad / 2));
+    const vistos = new Set<string>();
+
+    for (let intento = 0; intento < 2; intento++) {
+      const consultas = Array.from({ length: 3 }, (_, i) => {
+        const desde = Math.floor((total * i) / 3);
+        const hasta = Math.floor((total * (i + 1)) / 3);
+        const maxInicio = Math.max(desde, hasta - ventana);
+        const inicio = desde + Math.floor(Math.random() * (maxInicio - desde + 1));
+        return traerFilasRango(
+          inicio,
+          Math.min(total - 1, inicio + ventana - 1)
+        );
+      });
+
+      for (const lote of await Promise.all(consultas)) {
+        for (const fila of lote) {
+          if (vistos.has(fila.id)) continue;
+          vistos.add(fila.id);
+          filas.push(fila);
+        }
+      }
+
+      const disponibles = filas.filter((fila) => !excluidos.has(fila.id));
+      if (disponibles.length >= cantidad) break;
+    }
+  }
+
+  const barajadas = mezclar(filas);
+  const nuevas = barajadas.filter((fila) => !excluidos.has(fila.id));
+  const elegidas = nuevas.slice(0, cantidad);
+  if (elegidas.length < cantidad) {
+    const yaElegidos = new Set(elegidas.map((fila) => fila.id));
+    for (const fila of barajadas) {
+      if (elegidas.length >= cantidad) break;
+      if (yaElegidos.has(fila.id)) continue;
+      yaElegidos.add(fila.id);
+      elegidas.push(fila);
+    }
+  }
+
+  if (elegidas.length === 0) return paginaVacia();
+
+  const pagina = mapFilas(elegidas);
+  pagina.total = total;
   return pagina;
+}
+
+function paginaAleatoriaDesdeSnapshot(
+  snap: CatalogoSnapshot,
+  limite: number
+): PaginaCatalogo {
+  const cooperativas = new Map(snap.vendedores.map((v) => [v.id, v]));
+  const productos = mezclar(
+    snap.productos.filter((producto) => {
+      const coop = cooperativas.get(producto.vendedor_id);
+      return Boolean(coop && coop.verificacion !== "rechazado");
+    })
+  ).slice(0, Math.max(0, limite));
+  const coops = new Map<string, Cooperativa>();
+  const fotos = new Map<string, FotoProducto>();
+
+  for (const producto of productos) {
+    const coop = cooperativas.get(producto.vendedor_id);
+    if (!coop) continue;
+    coops.set(coop.id, coop);
+    const foto = snap.fotos[producto.id];
+    if (foto) fotos.set(producto.id, foto);
+    guardarDetalle({ producto, cooperativa: coop, foto: foto ?? null });
+  }
+
+  return {
+    productos,
+    cooperativas: coops,
+    fotosPorProducto: fotos,
+    total: snap.productos.length,
+  };
 }
 
 export async function traerVendedor(
@@ -673,7 +779,6 @@ export async function descargarCatalogoCompleto(
     const { data, error, count } = await sb
       .from("catalogo_productos")
       .select(CAMPOS, { count: "exact" })
-      .order("destacado", { ascending: false })
       .order("created_at", { ascending: false })
       .order("id", { ascending: true })
       .range(offset, offset + paso - 1);
@@ -1124,47 +1229,6 @@ export function useFavoritosProductos(ids: string[]) {
   return { pagina, cargando };
 }
 
-export function useDestacados(limite = 8) {
-  const [pagina, setPagina] = useState<PaginaCatalogo>(paginaVacia());
-  const [cargando, setCargando] = useState(true);
-
-  useEffect(() => {
-    let activo = true;
-    traerDestacados(limite)
-      .then((res) => {
-        if (!activo) return;
-        setPagina(res);
-        setCargando(false);
-      })
-      .catch(async () => {
-        if (!activo) return;
-        const semilla = await leerSemilla();
-        if (!activo || !semilla) {
-          setCargando(false);
-          return;
-        }
-        const filtrados = ordenarProductos(
-          semilla.productos.filter((p) => p.destacado),
-          "relevancia"
-        ).slice(0, limite);
-        setPagina(
-          paginaDesdeSnapshot(
-            { ...semilla, productos: filtrados },
-            { orden: "relevancia" },
-            0,
-            limite
-          )
-        );
-        setCargando(false);
-      });
-    return () => {
-      activo = false;
-    };
-  }, [limite]);
-
-  return { pagina, cargando };
-}
-
 export function useProvincias() {
   const [provincias, setProvincias] = useState<string[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -1238,25 +1302,29 @@ export function useMunicipios(provincia: string) {
   return { municipios, cargando };
 }
 
-export function useInicio() {
+export function useInicio(limite = 9) {
   const [portada, setPortada] = useState<PaginaCatalogo>(paginaVacia());
   const [vendedores, setVendedores] = useState<Cooperativa[]>([]);
   const [sectores, setSectores] = useState<string[]>([]);
   const [totalVendedores, setTotalVendedores] = useState(0);
   const [totalProductos, setTotalProductos] = useState(0);
   const [cargando, setCargando] = useState(true);
+  const [barajando, setBarajando] = useState(false);
+  const totalRef = useRef(0);
 
   useEffect(() => {
     let activo = true;
 
     async function cargar() {
       try {
-        const [pagina, coops, sectoresRed, conteo] = await Promise.all([
-          traerPagina({ orden: "relevancia" }, 0, 4),
+        const [coops, sectoresRed, conteo] = await Promise.all([
           traerVendedores(5),
           traerSectores(),
           contarCatalogo(),
         ]);
+        if (!activo) return;
+        totalRef.current = conteo.productos;
+        const pagina = await traerInicio(limite, conteo.productos);
         if (!activo) return;
         setPortada(pagina);
         setVendedores(coops);
@@ -1267,7 +1335,6 @@ export function useInicio() {
         const semilla = await leerSemilla();
         if (!activo || !semilla) return;
         const coops = semilla.vendedores.slice(0, 5);
-        const productos = ordenarProductos(semilla.productos, "relevancia").slice(0, 4);
         const unicos = new Set<string>();
         const listaSectores: string[] = [];
         for (const producto of semilla.productos) {
@@ -1276,14 +1343,8 @@ export function useInicio() {
             listaSectores.push(producto.sector);
           }
         }
-        setPortada(
-          paginaDesdeSnapshot(
-            { ...semilla, productos },
-            { orden: "relevancia" },
-            0,
-            4
-          )
-        );
+        totalRef.current = semilla.productos.length;
+        setPortada(paginaAleatoriaDesdeSnapshot(semilla, limite));
         setVendedores(coops);
         setSectores(listaSectores.slice(0, 6));
         setTotalVendedores(semilla.vendedores.length);
@@ -1297,7 +1358,31 @@ export function useInicio() {
     return () => {
       activo = false;
     };
-  }, []);
+  }, [limite]);
+
+  const barajar = useCallback(async () => {
+    if (barajando) return;
+    setBarajando(true);
+    try {
+      const excluir = portada.productos.map((producto) => producto.id);
+      const pagina = await traerInicio(
+        limite,
+        totalRef.current || totalProductos || undefined,
+        excluir
+      );
+      if (pagina.productos.length > 0) {
+        setPortada(pagina);
+        if (pagina.total > 0) {
+          totalRef.current = pagina.total;
+          setTotalProductos(pagina.total);
+        }
+      }
+    } catch {
+      // Si falla, conservamos la selección actual.
+    } finally {
+      setBarajando(false);
+    }
+  }, [barajando, limite, portada.productos, totalProductos]);
 
   return {
     portada,
@@ -1306,5 +1391,7 @@ export function useInicio() {
     totalVendedores,
     totalProductos,
     cargando,
+    barajando,
+    barajar,
   };
 }

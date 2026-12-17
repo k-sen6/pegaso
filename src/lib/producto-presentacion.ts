@@ -71,10 +71,6 @@ export function etiquetasProducto(
     etiquetas.push({ texto: "Nuevo", tono: "accent" });
   }
 
-  if (producto.destacado) {
-    etiquetas.push({ texto: "Destacado", tono: "neutral" });
-  }
-
   if (manuales.has("exclusivo")) {
     etiquetas.push({ texto: "Exclusivo", tono: "neutral" });
   }

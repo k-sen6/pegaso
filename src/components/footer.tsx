@@ -19,8 +19,8 @@ export function Footer() {
         <div className="md:col-span-5">
           <p className="text-base font-semibold tracking-tight">Pegaso</p>
           <p className="mt-2 max-w-sm leading-relaxed text-muted-foreground">
-            Conectamos vendedores locales con compradores y oportunidades de
-            formación y financiamiento.
+            Compra en tiendas locales, guarda tus favoritos y, si vendes,
+            publica tu catálogo para recibir pedidos por WhatsApp.
           </p>
           <p className="mt-5 text-xs text-muted-foreground">
             © 2026 Pegaso · build {BUILD}

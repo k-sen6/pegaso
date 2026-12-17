@@ -30,6 +30,7 @@ import { invalidarCatalogo, type CondicionProducto } from "@/lib/catalogo";
 import { conTiempo, esDuplicado, nuevoId } from "@/lib/ids";
 import {
   FORM_VACIO,
+  PASOS_PRODUCTO,
   formTieneDatos,
   validarPaso,
   type ProductoForm,
@@ -63,7 +64,6 @@ interface ProductoRow {
   envio_disponible: boolean;
   garantia_dias: number | null;
   sector: string;
-  destacado: boolean;
 }
 
 type Resultado =
@@ -147,7 +147,7 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
           const { data, error: errProducto } = await sb
             .from("productos")
             .select(
-              "id, nombre, descripcion, moneda, precio_cup, precio_usd, precio_anterior_cup, precio_anterior_usd, condicion, envio_disponible, garantia_dias, sector, destacado"
+              "id, nombre, descripcion, moneda, precio_cup, precio_usd, precio_anterior_cup, precio_anterior_usd, condicion, envio_disponible, garantia_dias, sector"
             )
             .eq("id", productoId)
             .eq("vendedor_id", idUsuario)
@@ -187,7 +187,6 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
             envio_disponible: producto.envio_disponible ?? false,
             garantia_dias: producto.garantia_dias ?? 0,
             sector: producto.sector,
-            destacado: producto.destacado,
             fotoActual: foto?.thumb_url ?? foto?.url ?? null,
           });
         } else {
@@ -195,7 +194,9 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
           if (!activo) return;
           if (guardado && formTieneDatos(guardado.form)) {
             setForm({ ...FORM_VACIO, ...guardado.form });
-            setPaso(Math.max(0, Math.min(5, guardado.paso)));
+            setPaso(
+              Math.max(0, Math.min(PASOS_PRODUCTO - 1, guardado.paso))
+            );
             setRevisando(Boolean(guardado.revisando));
           }
         }
@@ -272,7 +273,7 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
     }
     setError(null);
     setDireccion(1);
-    if (paso < 5) setPaso(paso + 1);
+    if (paso < PASOS_PRODUCTO - 1) setPaso(paso + 1);
     else setRevisando(true);
   }
 
@@ -282,7 +283,7 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
     if (revisando) {
       setDireccion(-1);
       setRevisando(false);
-      setPaso(5);
+      setPaso(PASOS_PRODUCTO - 1);
       return;
     }
     if (paso > 0) {
@@ -296,7 +297,7 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
     setError(null);
     setDireccion(destino < paso ? -1 : 1);
     setRevisando(false);
-    setPaso(Math.max(0, Math.min(5, destino)));
+    setPaso(Math.max(0, Math.min(PASOS_PRODUCTO - 1, destino)));
   }
 
   async function handleImagen(file: File) {
@@ -432,7 +433,6 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
         envio_disponible: form.envio_disponible,
         garantia_dias: form.garantia_dias > 0 ? form.garantia_dias : null,
         sector: form.sector,
-        destacado: form.destacado,
       };
       const fotoPendiente =
         form.blob && form.cardBlob && form.thumbBlob
@@ -527,7 +527,6 @@ export function ProductoEditor({ productoId }: { productoId?: string }) {
         envio_disponible: datos.envio_disponible,
         garantia_dias: datos.garantia_dias,
         sector: datos.sector,
-        destacado: datos.destacado,
         vendedor_id: vendedorId,
       };
 

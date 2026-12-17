@@ -1,7 +1,8 @@
 "use client";
 
+import { useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product-card";
 import { PortadaOptin } from "@/components/portada-optin";
@@ -12,35 +13,35 @@ import { SECTOR_LABELS } from "@/lib/perfil-opciones";
 
 const PASOS = [
   {
-    titulo: "Crea tu tienda",
-    texto: "Registra tu negocio, sube fotos y fija tus precios. Tus productos quedan publicados hasta que tú decidas quitarlos.",
+    titulo: "Explora a tu ritmo",
+    texto: "Busca por sector, provincia y precio. Guarda tus favoritos y arma tu pedido desde el catálogo.",
   },
   {
-    titulo: "Te descubren",
-    texto: "Los compradores buscan por sector, provincia y precio, y preparan un pedido desde el catálogo.",
+    titulo: "Habla directo con el vendedor",
+    texto: "Envía tu pedido por WhatsApp y acuerda pago y entrega sin intermediarios.",
   },
   {
-    titulo: "Recibes el pedido",
-    texto: "El pedido llega por WhatsApp. Hablas con el cliente y acuerdas pago y entrega directamente.",
+    titulo: "¿Vendes? Publica tu catálogo",
+    texto: "Crea tu cuenta, sube fotos y recibe pedidos directos. Tú decides qué productos mantener activos.",
   },
 ];
 
 const VENTAJAS = [
   {
-    titulo: "Control total",
-    texto: "Tus productos se quedan en tu catálogo hasta que tú los elimines o los pauses.",
+    titulo: "Compra sin vueltas",
+    texto: "Encuentra lo que buscas, guarda favoritos y prepara tu pedido desde el catálogo.",
   },
   {
-    titulo: "Rápida y ligera",
-    texto: "Pensada para cargar bien incluso con conexiones lentas y datos limitados.",
+    titulo: "Control para ambos",
+    texto: "Tú eliges qué comprar; si vendes, mantienes tus productos publicados hasta que decidas quitarlos.",
   },
   {
-    titulo: "Pedido directo",
-    texto: "El comprador te escribe por WhatsApp. Sin intermediarios ni pasos extra.",
+    titulo: "Trato directo",
+    texto: "Comprador y vendedor hablan por WhatsApp. Sin intermediarios ni pasos extra.",
   },
   {
     titulo: "Funciona sin señal",
-    texto: "Puedes revisar y preparar tu catálogo sin conexión; se sincroniza al volver.",
+    texto: "Consulta el catálogo guardado y sigue preparando tu pedido; se actualiza al volver la conexión.",
   },
 ];
 
@@ -52,16 +53,25 @@ export default function Home() {
     totalVendedores,
     totalProductos,
     cargando,
-  } = useInicio();
+    barajando,
+    barajar,
+  } = useInicio(9);
+  const [turno, setTurno] = useState(0);
 
-  const destacados = paginaPortada.productos;
-  const portada = destacados[0] ?? null;
+  const descubiertos = paginaPortada.productos;
+  const portada = descubiertos[0] ?? null;
+  const productosDescubrir = descubiertos.slice(1, 9);
   const portadaCoop = portada
     ? paginaPortada.cooperativas.get(portada.vendedor_id) ?? null
     : null;
   const portadaFoto = portada
     ? paginaPortada.fotosPorProducto.get(portada.id)?.card ?? null
     : null;
+
+  async function verOtros() {
+    await barajar();
+    setTurno((actual) => actual + 1);
+  }
 
   if (cargando) {
     return (
@@ -80,11 +90,12 @@ export default function Home() {
           <div className="lg:col-span-7">
             <p className="inline-flex items-center gap-2 rounded-full bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted-foreground">Mercado local · Cuba</p>
             <h1 className="mt-5 max-w-2xl text-4xl font-semibold leading-[1.03] tracking-[-0.05em] text-balance sm:text-5xl lg:text-[3.5rem]">
-              Compra y vende cerca, con precios claros y pago directo.
+              Compra cerca, con precios claros, y vende directo por WhatsApp.
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Pegaso reúne tiendas y productos de tu provincia. Publica tu catálogo,
-              recibe pedidos directos y mantén el control de tu negocio.
+              Pegaso reúne productos de tiendas de tu provincia. Compra y habla
+              directo con el vendedor; si tienes un negocio, publica tu catálogo
+              y recibe pedidos desde tu cuenta.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -92,7 +103,7 @@ export default function Home() {
                 <Link href="/productos">Ver productos</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link href="/vender">Activar Plan Vendedor</Link>
+                <Link href="/vender">Quiero vender</Link>
               </Button>
             </div>
 
@@ -114,45 +125,51 @@ export default function Home() {
 
           <div className="lg:col-span-5">
             {portada && portadaCoop ? (
-              <Link
-                href={`/producto?slug=${portada.slug}`}
-                className="group relative block overflow-hidden rounded-[2rem] bg-card shadow-card transition-all hover:-translate-y-0.5 hover:shadow-premium"
+              <div
+                key={`${turno}-${portada.id}`}
+                className="home-reveal"
+                style={{ "--reveal-delay": "0ms" } as CSSProperties}
               >
-                <PortadaOptin
-                  temaId="generica"
-                  hue={portada.hue ?? 82}
-                  nombre={portada.nombre}
-                  priorizar
-                  fotoUrl={portadaFoto}
-                  className="aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5]"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-5 pt-16 text-white">
-                  <p className="text-xs font-medium text-white/75">{portadaCoop.nombre}</p>
-                  <div className="mt-1 flex items-end justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-lg font-semibold leading-snug">{portada.nombre}</p>
-                      <p className="mt-1 font-mono text-sm text-white/85">
-                        {precioProducto(portada).texto}
-                      </p>
+                <Link
+                  href={`/producto?slug=${portada.slug}`}
+                  className="group relative block overflow-hidden rounded-[2rem] bg-card shadow-card transition-all hover:-translate-y-0.5 hover:shadow-premium"
+                >
+                  <PortadaOptin
+                    temaId="generica"
+                    hue={portada.hue ?? 82}
+                    nombre={portada.nombre}
+                    priorizar
+                    fotoUrl={portadaFoto}
+                    className="aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5]"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-5 pt-16 text-white">
+                    <p className="text-xs font-medium text-white/75">{portadaCoop.nombre}</p>
+                    <div className="mt-1 flex items-end justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-lg font-semibold leading-snug">{portada.nombre}</p>
+                        <p className="mt-1 font-mono text-sm text-white/85">
+                          {precioProducto(portada).texto}
+                        </p>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium backdrop-blur-sm transition-colors group-hover:bg-white/25">
+                        Ver
+                        <ArrowRight className="size-3.5" aria-hidden="true" />
+                      </span>
                     </div>
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium backdrop-blur-sm transition-colors group-hover:bg-white/25">
-                      Ver
-                      <ArrowRight className="size-3.5" aria-hidden="true" />
-                    </span>
                   </div>
-                </div>
-              </Link>
+                </Link>
+              </div>
             ) : (
               <div className="flex min-h-80 flex-col justify-between rounded-[2rem] bg-surface-2 p-6">
                 <div>
                   <p className="text-sm font-medium">El catálogo está empezando</p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    Todavía no hay productos publicados. Si tienes un negocio, activa
-                    tu Plan Vendedor y sé de los primeros.
+                    Todavía no hay productos publicados. Vuelve pronto para descubrir
+                    el catálogo o, si vendes, activa tu Plan Vendedor y sé de los primeros.
                   </p>
                 </div>
                 <Button asChild className="mt-6 w-fit">
-                  <Link href="/vender">Ver Plan Vendedor</Link>
+                  <Link href="/vender">Quiero vender</Link>
                 </Button>
               </div>
             )}
@@ -182,25 +199,56 @@ export default function Home() {
 
       <Section bordered={false}>
         <SectionHeader
-          title="Productos recientes"
-          description="Lo último publicado por vendedores de la plataforma."
+          title="Productos para descubrir"
+          description="Una selección al azar del catálogo. Pulsa «Ver otros» para descubrir algo nuevo."
           href="/productos"
           hrefLabel="Ver catálogo"
+          action={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void verOtros()}
+              disabled={barajando || totalProductos <= 1}
+            >
+              {barajando ? (
+                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Shuffle className="size-3.5" aria-hidden="true" />
+              )}
+              {barajando ? "Buscando…" : "Ver otros"}
+            </Button>
+          }
         />
-        {destacados.length > 0 ? (
-          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-6 lg:grid-cols-4">
-            {destacados.map((producto) => (
-              <ProductCard
+        {descubiertos.length > 1 ? (
+          <div
+            key={turno}
+            className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-6 lg:grid-cols-4"
+          >
+            {productosDescubrir.map((producto, i) => (
+              <div
                 key={producto.id}
-                producto={producto}
-                cooperativa={paginaPortada.cooperativas.get(producto.vendedor_id) ?? null}
-                fotoUrl={paginaPortada.fotosPorProducto.get(producto.id)?.thumb ?? null}
-              />
+                className="home-reveal h-full"
+                style={
+                  {
+                    "--reveal-delay": `${70 + i * 55}ms`,
+                  } as CSSProperties
+                }
+              >
+                <ProductCard
+                  producto={producto}
+                  cooperativa={paginaPortada.cooperativas.get(producto.vendedor_id) ?? null}
+                  fotoUrl={paginaPortada.fotosPorProducto.get(producto.id)?.thumb ?? null}
+                  className="h-full"
+                />
+              </div>
             ))}
           </div>
         ) : (
           <p className="mt-8 rounded-3xl bg-surface-2 p-10 text-center text-sm text-muted-foreground">
-            Aún no hay productos publicados. Vuelve pronto o abre tu tienda.
+            {descubiertos.length === 1
+              ? "Por ahora solo hay un producto publicado. Vuelve pronto para descubrir más o, si vendes, publica tu catálogo."
+              : "Aún no hay productos publicados. Vuelve pronto o, si vendes, abre tu tienda."}
           </p>
         )}
       </Section>
@@ -208,7 +256,7 @@ export default function Home() {
       <Section>
         <SectionHeader
           title="Por qué usar Pegaso"
-          description="Hecha para vender con calma, incluso con poca conexión."
+          description="Pensada para comprar y vender con calma, incluso con poca conexión."
         />
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {VENTAJAS.map((v) => (
@@ -223,7 +271,7 @@ export default function Home() {
       <Section>
         <SectionHeader
           title="Cómo funciona"
-          description="Tres pasos simples para empezar a vender."
+          description="Compra directo o empieza a vender en pocos pasos."
           href="/como-usar"
           hrefLabel="Ver guía"
         />
@@ -242,7 +290,7 @@ export default function Home() {
         <Section>
           <SectionHeader
             title="Vendedores"
-            description="Tiendas que ya publican en Pegaso."
+            description="Tiendas que ya publican en el catálogo."
             href="/vendedores"
             hrefLabel="Ver directorio"
           />

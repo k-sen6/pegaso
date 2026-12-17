@@ -41,12 +41,14 @@ export function SectionHeader({
   description,
   href,
   hrefLabel = "Ver todo",
+  action,
   className,
 }: {
   title: string;
   description?: string;
   href?: string;
   hrefLabel?: string;
+  action?: React.ReactNode;
   className?: string;
 }) {
   return (
@@ -59,13 +61,18 @@ export function SectionHeader({
           </p>
         )}
       </div>
-      {href && (
-        <Link
-          href={href}
-          className="text-sm font-medium text-primary underline-offset-4 hover:underline"
-        >
-          {hrefLabel}
-        </Link>
+      {(href || action) && (
+        <div className="flex flex-wrap items-center gap-3">
+          {href && (
+            <Link
+              href={href}
+              className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {hrefLabel}
+            </Link>
+          )}
+          {action}
+        </div>
       )}
     </div>
   );
