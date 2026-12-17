@@ -128,8 +128,9 @@ export default function PanelProductosVendedor({
       return;
     }
     const {
-      data: { user },
-    } = await sb.auth.getUser();
+      data: { session: sesionActual },
+    } = await sb.auth.getSession();
+    const user = sesionActual?.user;
     if (!user) {
       setUsuarioId(null);
       setSinSesion(true);

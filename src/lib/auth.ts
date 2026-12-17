@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
@@ -73,26 +73,78 @@ export async function cerrarSesion() {
   await supabase.auth.signOut();
 }
 
-export function useSesion() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [cargando, setCargando] = useState(true);
+interface EstadoSesion {
+  session: Session | null;
+  cargando: boolean;
+}
 
-  useEffect(() => {
-    if (!supabase) {
-      setCargando(false);
-      return;
-    }
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setCargando(false);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_evento, s) => {
-      setSession(s);
-    });
-    return () => sub.subscription.unsubscribe();
-  }, []);
+const ESTADO_INICIAL: EstadoSesion = { session: null, cargando: true };
 
-  return { session, cargando };
+let estadoSesion: EstadoSesion = ESTADO_INICIAL;
+let sesionIniciada = false;
+const oyentesSesion = new Set<() => void>();
+
+function actualizarSesion(session: Session | null, cargando = false): void {
+  if (estadoSesion.session === session && estadoSesion.cargando === cargando) {
+    return;
+  }
+  estadoSesion = { session, cargando };
+  oyentesSesion.forEach((oyente) => oyente());
+}
+
+function revalidarSesion(): void {
+  const sb = supabase;
+  if (!sb) return;
+  void sb.auth.getSession().then(({ data }) => {
+    // Si falla un refresh transitorio, no borrar una sesión que la UI ya tiene.
+    if (data.session) actualizarSesion(data.session, false);
+  });
+}
+
+function iniciarSesionStore(): void {
+  if (sesionIniciada) return;
+  sesionIniciada = true;
+
+  const sb = supabase;
+  if (!sb) {
+    actualizarSesion(null, false);
+    return;
+  }
+
+  // Un único listener para toda la app. INITIAL_SESSION evita la carrera
+  // entre getSession() y los eventos de auth.
+  sb.auth.onAuthStateChange((_evento, session) => {
+    actualizarSesion(session, false);
+  });
+
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") revalidarSesion();
+    });
+  }
+  if (typeof window !== "undefined") {
+    window.addEventListener("online", revalidarSesion);
+  }
+}
+
+function suscribirSesion(oyente: () => void): () => void {
+  oyentesSesion.add(oyente);
+  if (!sesionIniciada) iniciarSesionStore();
+  return () => {
+    oyentesSesion.delete(oyente);
+  };
+}
+
+function obtenerSesion(): EstadoSesion {
+  return estadoSesion;
+}
+
+export function useSesion(): EstadoSesion {
+  return useSyncExternalStore(
+    suscribirSesion,
+    obtenerSesion,
+    () => ESTADO_INICIAL
+  );
 }
 
 

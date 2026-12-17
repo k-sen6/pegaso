@@ -1,6 +1,8 @@
 // Cliente Supabase del frontend (solo claves públicas: URL + anon).
 // El service_role JAMÁS se usa ni se empaqueta en el bundle.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { almacenamientoAuth } from "@/lib/auth-storage";
+import { ES_APK } from "@/lib/base";
 
 type Tabla<Row> = {
   Row: Row;
@@ -234,6 +236,15 @@ const anon =
 
 /** null sin backend configurado → la PWA sigue 100% offline con mocks. */
 export const supabase: SupabaseClient<PegasoTypes> | null =
-  url && anon ? createClient<PegasoTypes>(url, anon) : null;
+  url && anon
+    ? createClient<PegasoTypes>(url, anon, {
+        auth: {
+          storage: almacenamientoAuth,
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: !ES_APK,
+        },
+      })
+    : null;
 
 export const NUBE_CONFIGURADA = Boolean(supabase);

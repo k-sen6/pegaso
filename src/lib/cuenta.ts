@@ -115,6 +115,53 @@ export function fechaCorta(iso: string | null): string {
   });
 }
 
+interface CacheCuenta {
+  perfil: PerfilCuenta | null;
+  tienda: Tienda | null;
+  suscripcion: Suscripcion | null;
+  ultimoPago: PagoPlan | null;
+  esAdmin: boolean;
+  ts: number;
+}
+
+const CACHE_CUENTA_PREFIX = "pegaso:cuenta:";
+
+function leerCacheCuenta(userId: string): CacheCuenta | null {
+  try {
+    const bruto = window.localStorage.getItem(`${CACHE_CUENTA_PREFIX}${userId}`);
+    if (!bruto) return null;
+    const dato = JSON.parse(bruto) as CacheCuenta;
+    if (!dato || typeof dato.ts !== "number") return null;
+    return dato;
+  } catch {
+    return null;
+  }
+}
+
+function guardarCacheCuenta(userId: string, dato: Omit<CacheCuenta, "ts">): void {
+  try {
+    window.localStorage.setItem(
+      `${CACHE_CUENTA_PREFIX}${userId}`,
+      JSON.stringify({ ...dato, ts: Date.now() })
+    );
+  } catch {
+    // La caché es solo para pintar rápido; si no cabe, seguimos sin ella.
+  }
+}
+
+type ResultadoConsulta<T> = PromiseSettledResult<{
+  data: T | null;
+  error: unknown;
+}>;
+
+function valorConsulta<T>(
+  resultado: ResultadoConsulta<T>,
+  anterior: T | null
+): T | null {
+  if (resultado.status !== "fulfilled" || resultado.value.error) return anterior;
+  return resultado.value.data ?? null;
+}
+
 export function useEstadoCuenta(): EstadoCuenta {
   const { session, cargando: cargandoSesion } = useSesion();
   const [cargando, setCargando] = useState(true);
@@ -124,12 +171,27 @@ export function useEstadoCuenta(): EstadoCuenta {
   const [ultimoPago, setUltimoPago] = useState<PagoPlan | null>(null);
   const [esAdmin, setEsAdmin] = useState(false);
   const peticion = useRef(0);
+  const datosRef = useRef<Omit<CacheCuenta, "ts">>({
+    perfil: null,
+    tienda: null,
+    suscripcion: null,
+    ultimoPago: null,
+    esAdmin: false,
+  });
+  const userId = session?.user?.id ?? null;
 
   const recargar = useCallback(async () => {
     const actual = ++peticion.current;
     const sb = supabase;
-    const user = session?.user;
-    if (!sb || !user) {
+    if (!sb || !userId) {
+      const vacio = {
+        perfil: null,
+        tienda: null,
+        suscripcion: null,
+        ultimoPago: null,
+        esAdmin: false,
+      };
+      datosRef.current = vacio;
       setPerfil(null);
       setTienda(null);
       setSuscripcion(null);
@@ -139,49 +201,90 @@ export function useEstadoCuenta(): EstadoCuenta {
       return;
     }
 
-    setCargando(true);
-    try {
-      const ahora = new Date().toISOString();
-      const [perfilRes, tiendaRes, pagoRes, suscripcionRes, adminRes] =
-        await Promise.all([
-          sb.from("perfiles").select("*").eq("id", user.id).maybeSingle(),
-          sb.from("vendedores").select("*").eq("id", user.id).maybeSingle(),
-          sb
-            .from("pagos")
-            .select("*")
-            .eq("vendedor_id", user.id)
-            .order("creado_en", { ascending: false })
-            .limit(1)
-            .maybeSingle(),
-          sb
-            .from("suscripciones")
-            .select("*")
-            .eq("vendedor_id", user.id)
-            .eq("estado", "activo")
-            .gt("vence_en", ahora)
-            .order("vence_en", { ascending: false })
-            .limit(1)
-            .maybeSingle(),
-          sb.rpc("es_admin", { uid: user.id }),
-        ]);
-
-      if (actual !== peticion.current) return;
-      setPerfil((perfilRes.data as PerfilCuenta | null) ?? null);
-      setTienda((tiendaRes.data as Tienda | null) ?? null);
-      setUltimoPago((pagoRes.data as PagoPlan | null) ?? null);
-      setSuscripcion((suscripcionRes.data as Suscripcion | null) ?? null);
-      setEsAdmin(Boolean(adminRes.data));
-    } catch {
-      if (actual !== peticion.current) return;
-      setPerfil(null);
-      setTienda(null);
-      setSuscripcion(null);
-      setUltimoPago(null);
-      setEsAdmin(false);
-    } finally {
-      if (actual === peticion.current) setCargando(false);
+    const cache = leerCacheCuenta(userId);
+    if (cache) {
+      datosRef.current = {
+        perfil: cache.perfil,
+        tienda: cache.tienda,
+        suscripcion: cache.suscripcion,
+        ultimoPago: cache.ultimoPago,
+        esAdmin: cache.esAdmin,
+      };
+      setPerfil(cache.perfil);
+      setTienda(cache.tienda);
+      setSuscripcion(cache.suscripcion);
+      setUltimoPago(cache.ultimoPago);
+      setEsAdmin(cache.esAdmin);
+      setCargando(false);
+    } else {
+      setCargando(true);
     }
-  }, [session]);
+
+    const ahora = new Date().toISOString();
+    const resultados = await Promise.allSettled([
+      sb.from("perfiles").select("*").eq("id", userId).maybeSingle(),
+      sb.from("vendedores").select("*").eq("id", userId).maybeSingle(),
+      sb
+        .from("pagos")
+        .select("*")
+        .eq("vendedor_id", userId)
+        .order("creado_en", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      sb
+        .from("suscripciones")
+        .select("*")
+        .eq("vendedor_id", userId)
+        .eq("estado", "activo")
+        .gt("vence_en", ahora)
+        .order("vence_en", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      sb.rpc("es_admin", { uid: userId }),
+    ]);
+
+    if (actual !== peticion.current) return;
+
+    const [perfilRes, tiendaRes, pagoRes, suscripcionRes, adminRes] =
+      resultados;
+    const anterior = datosRef.current;
+    const nuevoPerfil = valorConsulta<PerfilCuenta>(
+      perfilRes as ResultadoConsulta<PerfilCuenta>,
+      anterior.perfil
+    );
+    const nuevaTienda = valorConsulta<Tienda>(
+      tiendaRes as ResultadoConsulta<Tienda>,
+      anterior.tienda
+    );
+    const nuevoPago = valorConsulta<PagoPlan>(
+      pagoRes as ResultadoConsulta<PagoPlan>,
+      anterior.ultimoPago
+    );
+    const nuevaSuscripcion = valorConsulta<Suscripcion>(
+      suscripcionRes as ResultadoConsulta<Suscripcion>,
+      anterior.suscripcion
+    );
+    const nuevoAdmin =
+      adminRes.status === "fulfilled" && !adminRes.value.error
+        ? Boolean(adminRes.value.data)
+        : anterior.esAdmin;
+
+    const nuevoEstado = {
+      perfil: nuevoPerfil,
+      tienda: nuevaTienda,
+      suscripcion: nuevaSuscripcion,
+      ultimoPago: nuevoPago,
+      esAdmin: nuevoAdmin,
+    };
+    datosRef.current = nuevoEstado;
+    setPerfil(nuevoPerfil);
+    setTienda(nuevaTienda);
+    setUltimoPago(nuevoPago);
+    setSuscripcion(nuevaSuscripcion);
+    setEsAdmin(nuevoAdmin);
+    guardarCacheCuenta(userId, nuevoEstado);
+    setCargando(false);
+  }, [userId]);
 
   useEffect(() => {
     if (cargandoSesion) return;
